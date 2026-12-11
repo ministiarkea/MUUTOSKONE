@@ -306,6 +306,8 @@
         #shareOverlay.show{display:flex;}
         .share-canvas-wrap{background:#0a0a18;border:1px solid var(--border-2);border-radius:20px;overflow:hidden;margin-bottom:20px;max-width:340px;width:100%;}
         #shareCanvas{display:block;width:100%;height:auto;}
+        .share-note{max-width:340px;width:100%;font-size:11px;line-height:1.65;color:var(--text-3);margin:0 0 16px;text-align:left;}
+        .share-note strong{color:var(--text-2);font-weight:500;}
         .share-btns{display:flex;gap:10px;width:100%;max-width:340px;flex-wrap:wrap;}
         .share-btn{flex:1;min-width:120px;background:transparent;border:1px solid var(--border-2);color:var(--text-1);padding:13px 10px;border-radius:12px;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;}
         .share-btn:active{transform:scale(0.98);}
@@ -357,6 +359,8 @@
         .refl-xp{font-size:11px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
         .refl-prompt{font-size:11px;color:var(--text-3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;font-weight:600;}
         .refl-input{background:transparent;border:none;color:var(--text-1);font-size:14px;font-weight:300;outline:none;width:100%;font-family:inherit;resize:none;line-height:1.6;min-height:60px;}
+        .mk-flash{animation:mkFlash 2s ease-out;}
+        @keyframes mkFlash{0%,35%{box-shadow:0 0 0 2px rgba(124,92,191,0.85),0 0 24px rgba(124,92,191,0.45);}100%{box-shadow:0 0 0 0 rgba(124,92,191,0);}}
         #newGoalOverlay{z-index:6000;overflow-y:auto;padding:20px;justify-content:flex-start;align-items:center;-webkit-overflow-scrolling:touch;}
         .ng-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;width:100%;max-width:390px;text-align:left;margin:auto;}
         .ng-card::-webkit-scrollbar{display:none;}
@@ -803,6 +807,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
 <!-- SHARE OVERLAY -->
 <div id="shareOverlay">
     <div class="share-canvas-wrap"><canvas id="shareCanvas" width="680" height="400"></canvas></div>
+    <div class="share-note">Tutkimusten mukaan tavoitteesta kertominen toiselle vie sitä eteenpäin paremmin kuin pelkkä itselle kirjaaminen.</div>
     <div class="share-btns">
         <button class="share-btn share-btn-primary" onclick="doShare()">↗ Jaa</button>
         <button class="share-btn" onclick="downloadShareImg()">↓ Lataa kuva</button>
@@ -840,7 +845,8 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
         </div>
         <div style="background:rgba(124,92,191,0.06);border:1px solid rgba(124,92,191,0.18);border-radius:11px;padding:12px 14px;margin-top:4px;margin-bottom:4px;">
             <div style="font-size:9px;color:var(--purple);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:6px;">Epävarma tasosta?</div>
-            <div style="font-size:12px;color:var(--text-2);line-height:1.6;">Jos oikean vaikeuskertoimen valinta tuntuu hankalalta, voit kysyä neuvoa Strategia-apurilta. Se on tekoäly, joka ehdottaa sopivaa tasoa tavoitteesi ja lähtötilanteesi perusteella.</div>
+            <div style="font-size:12px;color:var(--text-2);line-height:1.6;">Jos oikean vaikeuskertoimen valinta tuntuu hankalalta, voit kysyä neuvoa Strategia-apurilta. Se on tekoäly, joka ehdottaa sopivaa tasoa tavoitteesi ja lähtötilanteesi perusteella. Löydät sen tämän sivun alalaidasta.</div>
+            <button class="btn-ai" onclick="mkGoToStrategy()" style="margin-top:12px;">Siirry Strategia-apuriin ↓</button>
         </div>
         <div class="dg-bottom">
             <button class="btn-ghost" onclick="closeDiffGuide()" style="flex:1;">Sulje</button>
@@ -1080,10 +1086,10 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
         </div>
         <div class="meadow-box"><canvas id="meadowCanvas" onclick="mkMeadowTap(event)" onpointerdown="mkMeadowPress(event)" onpointerup="mkMeadowRelease(event)" onpointerleave="mkMeadowRelease(event)" oncontextmenu="return false"></canvas></div>
         <div class="meadow-legend">
-            <span class="mdl"><i style="background:hsl(340,58%,74%)"></i><b>1 XP</b> ketoneilikka, kissankello</span>
-            <span class="mdl"><i style="background:hsl(218,62%,60%)"></i><b>5 XP</b> päivänkakkara, ruiskaunokki</span>
-            <span class="mdl"><i style="background:hsl(320,44%,62%)"></i><b>20 XP</b> ahdekaunokki, nurmikaunokki</span>
-            <span class="mdl"><i style="background:hsl(288,46%,64%)"></i><b>50 XP</b> maarianohdake</span>
+            <span class="mdl"><i style="background:hsl(340,58%,74%)"></i><b>1 XP</b> ketoneilikka, kissankello, niittyleinikki, puna-apila, siankärsämö</span>
+            <span class="mdl"><i style="background:hsl(218,62%,60%)"></i><b>5 XP</b> päivänkakkara, ruiskaunokki, harakankello, käenkukka, mäkitervakko</span>
+            <span class="mdl"><i style="background:hsl(320,44%,62%)"></i><b>20 XP</b> ahdekaunokki, nurmikaunokki, ruusuruoho, metsäkurjenpolvi</span>
+            <span class="mdl"><i style="background:hsl(288,46%,64%)"></i><b>50 XP</b> huopaohdake, kullero</span>
         </div>
         <div class="meadow-note">Jokainen kuitattu rutiini istuttaa kukan. Napauta kukkaa, niin näet mistä rutiinista ja milloin se on syntynyt. Mehiläiset ovat kertymäkerroin: mitä pidempään jatkat, sitä useampi kerää satoa purkkiin. <span id="meadowVer" style="opacity:.45"></span></div>
     </div>
@@ -1265,6 +1271,8 @@ function getMonthStr(){const d=new Date();return `${d.getFullYear()}-${d.getMont
 
 function migrateGoal(goal){
     if(!goal.weekLog)goal.weekLog={};
+    if(goal.lowestEstimate===undefined)goal.lowestEstimate=null;      /* ilman tätä "Päiviä maaliin" näytti NaN vanhasta varmuuskopiosta tuodulla tavoitteella */
+    if(goal.initialEstimate===undefined)goal.initialEstimate=null;
     if(!goal.passedMilestones)goal.passedMilestones=[];
     if(!goal.why)goal.why='';
     if(!goal.identity)goal.identity='';
@@ -1798,11 +1806,12 @@ const SG={
     tavoitepaiva:{k:'Valinnainen, tehokas',t:'Tavoitepäivä',
         b:['Aseta päivämäärä johon mennessä haluat saavuttaa tavoitteesi.','Tavoitepäivä laskee automaattisesti päivittäisen tarvittavan XP-määrän ja näyttää sen pelisivulla laskurina.'],
         e:['Maraton ensi toukokuussa, tavoitepäivä 13.5.','Kirja valmiina ennen syntymäpäivää, tavoitepäivä 1.8.','Kielikoe syksyllä, tavoitepäivä 25.9.'],
-        tip:'Voit muuttaa tavoitepäivää koska tahansa. Aseta realistinen, mutta älä jätä liian löysää.'},
+        tip:'Voit muuttaa tavoitepäivää koska tahansa. Aseta realistinen, mutta älä jätä liikaa löysää.'},
     rutiinit:{k:'Kenttä 3',t:'Rutiinit',
-        b:['Rutiinit ovat pieniä, päivittäisiä tekoja, joilla liikutat muutoskonetta kohti toteutunutta tavoitetta. Tavoitteet koostuvat sadoista tai tuhansista pienistä päivittäisistä rutiineista.','Aina kun teet jonkin rutiinin, paina nappia! Joka painallus kerryttää XP:tä ja pitää koneen käynnissä.','1 XP, Mikroteko (1–10 min): Pienin mahdollinen teko. Vaikka olisit väsynyt tai kiireinen, tee edes tämä, se pitää koneen käynnissä. 5 XP, Harppaus (15–30 min): Tällä rakennetaan jo kestävä ja varma muutos. 20 XP, Panostus (45–90 min): Tee tämä, kun sinulla on virtaa ja aikaa keskittyä. 50 XP, Uroteko (2–4 h): Intensiivinen syvätyöskentely tai maksimaalinen suoritus.','Päätä jokaiselle rutiinille milloin ja missä teet sen. Tutkimusten mukaan ne, jotka suunnittelevat etukäteen milloin ja miten toimivat, tarttuvat rutiiniin selvästi useammin kuin ne, jotka jättävät sen motivaation varaan. Voit myös pinota uuden rutiinin jo olemassa olevan perään, jolloin se saattaa olla helpompaa: kun olen keittänyt aamukahvin, teen heti [rutiini].','Jos et tiedä mistä aloittaa, käännä ajattelu: millainen ihminen saavuttaisi tämän tavoitteen? Mitä hän tekisi säännöllisesti? Rakenna rutiinit vahvistamaan juuri niitä puolia itsessäsi.'],
+        b:['Rutiinit ovat pieniä, päivittäisiä tekoja, joilla liikutat muutoskonetta kohti toteutunutta tavoitetta. Tavoitteet koostuvat sadoista tai tuhansista pienistä päivittäisistä rutiineista.','Aina kun teet jonkin rutiinin, paina nappia! Joka painallus kerryttää XP:tä ja pitää koneen käynnissä.','1 XP, Mikroteko (1–10 min): Pienin mahdollinen teko. Vaikka olisit väsynyt tai kiireinen, tee edes tämä, se pitää koneen käynnissä. 5 XP, Harppaus (15–30 min): Tällä rakennetaan jo kestävä ja varma muutos. 20 XP, Panostus (45–90 min): Tee tämä, kun sinulla on virtaa ja aikaa keskittyä. 50 XP, Uroteko (2–4 h): Intensiivinen syvätyöskentely tai maksimaalinen suoritus.','Päätä jokaiselle rutiinille milloin ja missä teet sen. Tutkimusten mukaan ne, jotka päättävät etukäteen milloin ja missä toimivat, tarttuvat rutiiniin useammin kuin ne, jotka jättävät sen motivaation varaan. Älä kuitenkaan suunnittele liikaa: aika ja paikka riittävät, yksityiskohtainen suunnitelma ei paranna tulosta. Voit myös pinota uuden rutiinin jo olemassa olevan perään, jolloin se saattaa olla helpompaa: kun olen keittänyt aamukahvin, teen heti [rutiini].','Jos et tiedä mistä aloittaa, käännä ajattelu: millainen ihminen saavuttaisi tämän tavoitteen? Mitä hän tekisi säännöllisesti? Rakenna rutiinit vahvistamaan juuri niitä puolia itsessäsi.'],
         e:['1 XP: Venyttely, vedenjuonti | 5 XP: Kävelylenkki 20 min | 20 XP: Tunnin kuntosalitreeni | 50 XP: Pitkä kestävyysharjoitus','1 XP: Lue 5 sivua | 5 XP: Kirjoita 500 sanaa | 20 XP: Kirjoitussessio 1,5 h | 50 XP: Intensiivinen kirjoituspäivä'],
-        tip:'Anna rutiineille selkeät nimet, jotta muistat mitä sinun pitää tehdä. Jos et tiedä mitkä rutiinit vievät kohti tavoitteesi saavuttamista, Strategia-apuri ehdottaa valmiit rutiinit tavoitteesi perusteella.'},
+        tip:'Anna rutiineille selkeät nimet, jotta muistat mitä sinun pitää tehdä. Jos et tiedä mitkä rutiinit vievät kohti tavoitteesi saavuttamista, Strategia-apuri ehdottaa valmiit rutiinit tavoitteesi perusteella.',
+        apuri:true},
     motivaatio:{k:'Valinnainen',t:'Oma motivaatiolause',
         b:['Lause joka toistuu pelisivulla joka päivä, muistutuksena miksi olet täällä.','Se voi olla oma lauseesi, lainaus joka resonoi, tai yksinkertainen muistutus tavoitteesi ytimestä. Hyvä lause on lyhyt ja terävä, ei kaunis, vaan tosi.'],
         e:['Tee se nyt, kiitä itseäsi myöhemmin.','Pienet teot päivittäin, suuri muutos väistämättä.','En tarvitse motivaatiota, tarvitsen järjestelmän.'],
@@ -1818,10 +1827,30 @@ function openSetupGuide(key){
     let tipHtml=`<div style="background:linear-gradient(135deg,rgba(0,200,240,0.05),rgba(124,92,191,0.04));border:1px solid rgba(0,200,240,0.13);border-radius:10px;padding:12px 14px;margin-top:4px;"><div style="font-size:8px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Vinkki</div><div style="font-size:12px;color:var(--text-2);line-height:1.6;">${escHtml(d.tip)}</div></div>`;
     let chainHtml='';
     if(d.chain){const c=d.chain;const steps=c.steps.map((s,i)=>{const last=i===c.steps.length-1;const lbl=last?'Miksi? (todellinen syy)':'Miksi?';const st=last?'font-size:12px;color:var(--text-1);font-weight:500;line-height:1.5;padding-left:12px;border-left:2px solid var(--purple);':'font-size:12px;color:var(--text-2);line-height:1.5;padding-left:12px;border-left:2px solid rgba(124,92,191,0.25);';return `<div style="font-size:9px;color:var(--purple);letter-spacing:1px;text-transform:uppercase;font-weight:600;margin:8px 0 3px;">${escHtml(lbl)}</div><div style="${st}">${escHtml(s)}</div>`;}).join('');chainHtml=`<div style="background:rgba(124,92,191,0.05);border:1px solid rgba(124,92,191,0.16);border-radius:12px;padding:14px 16px;margin:14px 0;"><div style="font-size:8px;color:var(--purple);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:10px;">Esimerkkipolku</div><div style="font-size:12px;color:var(--text-1);font-weight:600;line-height:1.5;">"${escHtml(c.goal)}"</div>${steps}</div>`;}
-    document.getElementById('sgcBody').innerHTML=bodyHtml+exHtml+chainHtml+tipHtml;
+    let apuriHtml='';
+    if(d.apuri){apuriHtml='<div style="background:rgba(124,92,191,0.06);border:1px solid rgba(124,92,191,0.18);border-radius:11px;padding:12px 14px;margin-top:12px;">'+
+      '<div style="font-size:8px;color:var(--purple);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:6px;">Strategia-apuri</div>'+
+      '<div style="font-size:12px;color:var(--text-2);line-height:1.6;">Strategia-apuri on valmis tekoälykehote. Se ehdottaa tavoitteellesi sopivan vaikeuskertoimen ja rutiinit tilanteesi perusteella. Löydät sen tämän sivun alalaidasta.</div>'+
+      '<button class="btn-ai" onclick="mkGoToStrategy()" style="margin-top:12px;">Siirry Strategia-apuriin ↓</button></div>';}
+    document.getElementById('sgcBody').innerHTML=bodyHtml+exHtml+chainHtml+tipHtml+apuriHtml;
     document.getElementById('setupGuideOverlay').style.display='flex';
 }
 function closeSetupGuide(){document.getElementById('setupGuideOverlay').style.display='none';}
+/* Vie ohjekortista Strategia-apuriin: uuden tavoitteen lomakkeella sen omaan apuriin, muuten aloitussivun apuriin */
+function mkGoToStrategy(){
+    try{closeSetupGuide();}catch(e){}
+    try{closeDiffGuide();}catch(e){}
+    const ng=document.getElementById('newGoalOverlay');
+    const ngAuki=ng&&getComputedStyle(ng).display!=='none';
+    const nappi=document.getElementById(ngAuki?'copyNgAiBtn':'copyAiBtn');
+    if(!nappi)return;
+    const kortti=ngAuki?nappi:(nappi.closest('.card')||nappi);
+    setTimeout(()=>{
+        try{kortti.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){kortti.scrollIntoView();}
+        kortti.classList.remove('mk-flash');void kortti.offsetWidth;kortti.classList.add('mk-flash');
+        setTimeout(()=>kortti.classList.remove('mk-flash'),2200);
+    },80);
+}
 function openIdentityGuide(){document.getElementById('identityGuideOverlay').style.display='flex';}
 function closeIdentityGuide(){document.getElementById('identityGuideOverlay').style.display='none';}
 
@@ -1853,7 +1882,7 @@ ${skipIdentityWhy?'5':'6'}. Mittakaava: Jos tavoite on 5 000 XP tai suurempi ja 
 
 Kysy sitten yksi tärkein puuttuva tai epäselvä asia. Kun kaikki on kunnossa, tuota:
 · Perusteltu vaikeuskerroin (vahvista tai korjaa)
-· Täydennetty rutiinikirjasto kaikille neljälle tasolle (VAIN 1 XP / 5 XP / 20 XP / 50 XP, ei muita arvoja; jokaisella rutiinilla yhden sanan nimi + kattava selitys)
+· Täydennetty rutiinikirjasto kaikille neljälle tasolle (VAIN 1 XP / 5 XP / 20 XP / 50 XP, ei muita arvoja; jokaisella rutiinilla yhden sanan nimi + kattava selitys). Merkitse jokaisen rutiinin perään sen perustelun laatu muodossa [tutkimus], [mittaus], [käytäntö] tai [arvio] ja yhden lauseen perustelu. Rutiini ilman merkintää on virheellinen.
 · Realistinen aikajana (tavoitepäivään tai oma suositus)
 · Ankkurointi: milloin ja missä kukin avainrutiini tehdään ja miten se merkitään kalenteriin, jotta tavoite ei jää muun elämän varjoon
 · Kriittisin yksittäinen muuttuja, joka ratkaisee onnistumisen
@@ -1862,6 +1891,17 @@ Kysy sitten yksi tärkein puuttuva tai epäselvä asia. Kun kaikki on kunnossa, 
 Älä tuota lopputulosta, ennen kuin:
 · Tavoite on konkreettinen
 ${skipIdentityWhy?'':'· Miksi on selkeä yhdellä lauseella\n'}· Lähtötilanne on mitattavissa
+
+VAIKUTTAVIMMAT KEINOT:
+Ennen kuin ehdotat rutiineja, ETSI mikä tässä aiheessa oikeasti toimii. Jos sinulla on haku, käytä sitä aina, älä vain silloin kun aihe tuntuu vieraalta. Melkein kaikesta on olemassa tutkimusta, mittausdataa tai testattuja käytäntöjä, kunhan haet oikealta tasolta: jos juuri tästä kapeasta aiheesta ei löydy mitään, etsi sen alla oleva yleisempi ilmiö. Esimerkiksi UGC-myynnistä ei ehkä ole tutkimusta, mutta kylmäkontaktoinnista, jälkiyhteydenotosta, hinnoittelusta ja aikomuksen ankkuroinnista on paljon. "En tiedä" kelpaa vasta kun olet etsinyt.
+Merkitse jokaisen perustelun laatu yhdellä näistä:
+· [tutkimus] nimetty tutkija, tutkimus tai menetelmä (esim. "Sheeran, Listrom & Gollwitzer 2025, toteutusaikomukset, 642 koetta, d=.36")
+· [mittaus] alan data tai raportti. Nimeä lähde ja aineiston koko, ja kerro suoraan jos sen on tuottanut yritys, joka myy kyseistä palvelua
+· [käytäntö] alalla vakiintunut, laajasti käytetty tapa
+· [arvio] oma päättelysi. Käytä tätä vasta kun olet etsinyt etkä löytänyt
+Älä koskaan kirjoita "perustuu tutkimukseen" nimeämättä sitä, äläkä keksi lähdettä: nimeämätön tutkimus on arvio. Kerro lyhyesti mitä haeskelit. Sovita kaikki neljään tasoon: 1 XP, 5 XP, 20 XP ja 50 XP.
+
+Tarkista ennen vastaamista: onko jokaisessa rutiiniehdotuksessa merkintä [tutkimus], [mittaus], [käytäntö] tai [arvio]? Jos ei ole, korjaa ennen kuin vastaat.
 
 Tyyli: Suora ja lämmin. Ei turhia kierroksia. Aloita arviolla.`;
 }
@@ -1941,7 +1981,12 @@ function copyMentorPrompt(){
     const dgLine=g().dailyGoal?`· Päivätavoite: ${todayXP}/${g().dailyGoal} XP\n`:'';
     const mentorLine=(g().mentors&&g().mentors.length)?`· Tunnistetut asiantuntijat: ${g().mentors.map(m=>m.name+(m.role?' ('+m.role+')':'')).join(', ')}\n`:'';
     const rutiiniLista=`· 1 XP = ${g().r1||'Mikrotehtävä'} (1–10 min)\n· 5 XP = ${g().r5||'Harppaus'} (15–30 min)\n· 20 XP = ${g().r20||'Panostus'} (45–90 min)\n· 50 XP = ${g().r50||'Uroteko'} (2–4 h)`;
-    const txt=`Olet MUUTOSKONE-järjestelmän sparrauskumppani.\n\nJÄRJESTELMÄN LOGIIKKA, EHDOTON:\nMuutoskoneessa on VAIN NELJÄ XP-tasoa. Älä koskaan ehdota muita XP-arvoja kuin näitä:\n· 1 XP = Mikrotehtävä (1–10 min), pienin mahdollinen teko\n· 5 XP = Harppaus (15–30 min), päivittäinen perussuoritus\n· 20 XP = Panostus (45–90 min), merkittävä jakso\n· 50 XP = Uroteko (2–4 h), maksimaalinen suoritus\nEI 10 XP. EI 15 XP. EI 25 XP. EI muita arvoja. Ainoastaan 1, 5, 20 tai 50 XP.\n\nVAIKEUSKERROIN, auta tarvittaessa tarkistamaan, vastaako käyttäjän valitsema vaikeuskerroin tavoitteen laajuutta. Jos ei, sano se suoraan ja ehdota oikeaa tasoa:\n· 1 000 XP, Uusi tapa (pieni muutos): yksittäisen tottumuksen vakiinnuttaminen tai rutiinin luominen. Esim. 10 000 askelta/pv, meditaation aloittaminen, päivittäinen lukeminen, säännöllinen liikuntatottumus.\n· 5 000 XP, Merkittävä muutos (selkeä tulos): selkeä, mitattava tulos, joka vaatii pitkäjänteistä työtä. Esim. 10 kg painonpudotus, uuden kielen perusteet, kirjan ensimmäinen versio, sivubisneksen käynnistäminen (ensimmäinen laskutus).\n· 10 000 XP, Elämänmuutos (identiteettitason muutos): vaatii pitkäjänteistä, systemaattista työtä. Esim. alanvaihto ja uusi ura, yrityksen perustaminen, tutkinnon suorittaminen, nouseminen kilpaurheilutasolle.\n· 100 000 XP, Mestari: perustuu Malcolm Gladwellin 10 000 tunnin sääntöön. Esim. ammattiurheilija, konserttipianisti, huippuasiantuntija alallasi.\n\nOSATAVOITE, valinnainen: Jos käyttäjä kokee tavoitteen liian isoksi tai vauhti hiipuu, ison tavoitteen voi pilkkoa pienempään osatavoitteeseen, jonka käyttäjä ajaa omana muutoskoneenaan (oma vaikeuskerroin, omat rutiinit, oma tavoitepäivä), saavuttaa kokonaan ja tuntee oikean onnistumisen ennen seuraavaan siirtymistä. Tämä EI ole sama kuin virstanpylväät, jotka ovat edistymismerkkejä yhden tavoitteen sisällä. Iso visio säilyy.\n\nTämän käyttäjän rutiinit juuri nyt:\n${rutiiniLista}\n\nTämänhetkinen data:\n· Tavoite: ${g().goal}\n${identityLine}${whyLine}· Edistyminen: ${g().total.toLocaleString('fi-FI')} / ${g().v.toLocaleString('fi-FI')} XP (${pct}%)\n· Päivä: ${g().days} | Putki: ${g().streak} pv | Vauhti: ${momentum}%\n${dgLine}· Keskitahti: ${avg} XP/pv | Tänään: ${todayXP} XP | Paras pv: ${g().bestDay} XP\n· Kertymäkerroin: ×${getMultiplier().toFixed(2)}\n${mentorLine}· Tämän päivän aikomus: "${intentioTxt}"${todayNote?'\n· Päivän muistiinpano: "'+todayNote.slice(0,200)+'"':''}${getBaselinePart()}\n\nTärkeää: Jos ehdotat uusia tai muutettuja rutiineja, käytä AINOASTAAN XP-arvoja 1, 5, 20 tai 50. Jos rutiinit näyttävät liian helpolta suhteessa tavoitteeseen, ehdota korvaavia rutiineja samoilla XP-arvoilla, älä luo uusia XP-tasoja.${(g().mentors&&g().mentors.length)?'\n\nAsiantuntijat: Jos käyttäjä ei ole vielä ottanut yhteyttä listatuille asiantuntijoille, kysy siitä suoraan, mitä estää?':''}\n\nTyyli: Ole lämmin mutta suora. Katse eteenpäin.\n\n1. Kerro yksi positiivinen asia datasta. Kysy: mikä tuntuu haastavimmalta?\n2. Anna 2–3 konkreettista ideaa seuraavaan askeleeseen, käytä vain XP-arvoja 1, 5, 20 tai 50.\n3. Arvioi onko nykyinen tekeminen linjassa tavoitteen kanssa.\n4. Jos vauhti on hiipunut tai käyttäjä kokee tavoitteen liian isoksi, tarjoa mahdollisuutta pilkkoa se pienempään osatavoitteeseen, jonka voi saavuttaa kokonaan ja tuntea onnistumisen. Tee tästä valinnainen, iso tavoite säilyy. Tämä ei ole sama kuin virstanpylväät.\n5. Lopeta yhdellä lauseella.\n\nAloita kohdasta 1.`;
+    const txt=`Olet MUUTOSKONE-järjestelmän sparrauskumppani.\n\nJÄRJESTELMÄN LOGIIKKA, EHDOTON:\nMuutoskoneessa on VAIN NELJÄ XP-tasoa. Älä koskaan ehdota muita XP-arvoja kuin näitä:\n· 1 XP = Mikrotehtävä (1–10 min), pienin mahdollinen teko\n· 5 XP = Harppaus (15–30 min), päivittäinen perussuoritus\n· 20 XP = Panostus (45–90 min), merkittävä jakso\n· 50 XP = Uroteko (2–4 h), maksimaalinen suoritus\nEI 10 XP. EI 15 XP. EI 25 XP. EI muita arvoja. Ainoastaan 1, 5, 20 tai 50 XP.\n\nVAIKEUSKERROIN, auta tarvittaessa tarkistamaan, vastaako käyttäjän valitsema vaikeuskerroin tavoitteen laajuutta. Jos ei, sano se suoraan ja ehdota oikeaa tasoa:\n· 1 000 XP, Uusi tapa (pieni muutos): yksittäisen tottumuksen vakiinnuttaminen tai rutiinin luominen. Esim. 10 000 askelta/pv, meditaation aloittaminen, päivittäinen lukeminen, säännöllinen liikuntatottumus.\n· 5 000 XP, Merkittävä muutos (selkeä tulos): selkeä, mitattava tulos, joka vaatii pitkäjänteistä työtä. Esim. 10 kg painonpudotus, uuden kielen perusteet, kirjan ensimmäinen versio, sivubisneksen käynnistäminen (ensimmäinen laskutus).\n· 10 000 XP, Elämänmuutos (identiteettitason muutos): vaatii pitkäjänteistä, systemaattista työtä. Esim. alanvaihto ja uusi ura, yrityksen perustaminen, tutkinnon suorittaminen, nouseminen kilpaurheilutasolle.\n· 100 000 XP, Mestari: perustuu Malcolm Gladwellin 10 000 tunnin sääntöön. Esim. ammattiurheilija, konserttipianisti, huippuasiantuntija alallasi.\n\nOSATAVOITE, valinnainen: Jos käyttäjä kokee tavoitteen liian isoksi tai vauhti hiipuu, ison tavoitteen voi pilkkoa pienempään osatavoitteeseen, jonka käyttäjä ajaa omana muutoskoneenaan (oma vaikeuskerroin, omat rutiinit, oma tavoitepäivä), saavuttaa kokonaan ja tuntee oikean onnistumisen ennen seuraavaan siirtymistä. Tämä EI ole sama kuin virstanpylväät, jotka ovat edistymismerkkejä yhden tavoitteen sisällä. Iso visio säilyy.\n\nTämän käyttäjän rutiinit juuri nyt:\n${rutiiniLista}\n\nTämänhetkinen data:\n· Tavoite: ${g().goal}\n${identityLine}${whyLine}· Edistyminen: ${g().total.toLocaleString('fi-FI')} / ${g().v.toLocaleString('fi-FI')} XP (${pct}%)\n· Päivä: ${g().days} | Putki: ${g().streak} pv | Vauhti: ${momentum}%\n${dgLine}· Keskitahti: ${avg} XP/pv | Tänään: ${todayXP} XP | Paras pv: ${g().bestDay} XP\n· Kertymäkerroin: ×${getMultiplier().toFixed(2)}\n${mentorLine}· Tämän päivän aikomus: "${intentioTxt}"${todayNote?'\n· Päivän muistiinpano: "'+todayNote.slice(0,200)+'"':''}${getBaselinePart()}\n\nTärkeää: Jos ehdotat uusia tai muutettuja rutiineja, käytä AINOASTAAN XP-arvoja 1, 5, 20 tai 50. Jos rutiinit näyttävät liian helpolta suhteessa tavoitteeseen, ehdota korvaavia rutiineja samoilla XP-arvoilla, älä luo uusia XP-tasoja.${(g().mentors&&g().mentors.length)?'\n\nAsiantuntijat: Jos käyttäjä ei ole vielä ottanut yhteyttä listatuille asiantuntijoille, kysy siitä suoraan, mitä estää?':''}\n\nVAIKUTTAVIMMAT KEINOT:\nEnnen kuin ehdotat rutiineja, ETSI mikä tässä aiheessa oikeasti toimii. Jos sinulla on haku, käytä sitä aina, älä vain silloin kun aihe tuntuu vieraalta. Melkein kaikesta on olemassa tutkimusta, mittausdataa tai testattuja käytäntöjä, kunhan haet oikealta tasolta: jos juuri tästä kapeasta aiheesta ei löydy mitään, etsi sen alla oleva yleisempi ilmiö. Esimerkiksi UGC-myynnistä ei ehkä ole tutkimusta, mutta kylmäkontaktoinnista, jälkiyhteydenotosta, hinnoittelusta ja aikomuksen ankkuroinnista on paljon. "En tiedä" kelpaa vasta kun olet etsinyt.\nMerkitse jokaisen perustelun laatu yhdellä näistä:\n· [tutkimus] nimetty tutkija, tutkimus tai menetelmä (esim. "Sheeran, Listrom & Gollwitzer 2025, toteutusaikomukset, 642 koetta, d=.36")\n· [mittaus] alan data tai raportti. Nimeä lähde ja aineiston koko, ja kerro suoraan jos sen on tuottanut yritys, joka myy kyseistä palvelua\n· [käytäntö] alalla vakiintunut, laajasti käytetty tapa\n· [arvio] oma päättelysi. Käytä tätä vasta kun olet etsinyt etkä löytänyt\nÄlä koskaan kirjoita "perustuu tutkimukseen" nimeämättä sitä, äläkä keksi lähdettä: nimeämätön tutkimus on arvio. Kerro lyhyesti mitä haeskelit. Sovita kaikki neljään tasoon: 1 XP, 5 XP, 20 XP ja 50 XP.\n\nTyyli: Ole lämmin mutta suora. Katse eteenpäin.\n\n1. Kerro yksi positiivinen asia datasta. Kysy: mikä tuntuu haastavimmalta?\n2. Anna 2–3 konkreettista ideaa seuraavaan askeleeseen. Kirjoita jokainen TÄSMÄLLEEN tässä muodossa:
+   <XP> XP – <nimi> – [tutkimus|mittaus|käytäntö|arvio] <yhden lauseen perustelu>
+   Esim: 5 XP – Muistutusviesti – [mittaus] BuzzStream 2025, 8 milj. viestiä: jatkoviestit nostivat vastausmäärää 85 %, mutta data on heidän omansa ja he myyvät jatkoviestityökalua.
+   Vain XP-arvot 1, 5, 20 tai 50. Ehdotus ilman merkintää on virheellinen.\n3. Arvioi onko nykyinen tekeminen linjassa tavoitteen kanssa.\n4. Jos vauhti on hiipunut tai käyttäjä kokee tavoitteen liian isoksi, tarjoa mahdollisuutta pilkkoa se pienempään osatavoitteeseen, jonka voi saavuttaa kokonaan ja tuntea onnistumisen. Tee tästä valinnainen, iso tavoite säilyy. Tämä ei ole sama kuin virstanpylväät.\n5. Lopeta yhdellä lauseella.
+
+Tarkista ennen vastaamista: onko jokaisessa rutiiniehdotuksessa merkintä [tutkimus], [mittaus], [käytäntö] tai [arvio]? Jos ei ole, korjaa ennen kuin vastaat.\n\nAloita kohdasta 1.`;
     navigator.clipboard.writeText(txt).then(()=>{const b=document.getElementById('copyMentorBtn');b.innerText='Kopioitu';setTimeout(()=>{b.innerText='Kopioi sparrauskehote';},2200);});
 }
 
@@ -1960,7 +2005,7 @@ function drawShareCard(){
     const barY=138+yOff,barH=6,barW=W-72;ctx.fillStyle='rgba(255,255,255,0.07)';roundRect(ctx,36,barY,barW,barH,3);ctx.fill();
     const barGrad=ctx.createLinearGradient(36,0,36+barW*Math.min(pct/100,1),0);barGrad.addColorStop(0,'#7c5cbf');barGrad.addColorStop(0.6,'#059fbf');barGrad.addColorStop(1,'#00c8f0');ctx.fillStyle=barGrad;roundRect(ctx,36,barY,barW*Math.min(pct/100,1),barH,3);ctx.fill();
     ctx.font='600 13px Inter,sans-serif';ctx.fillStyle='rgba(0,200,240,0.9)';ctx.fillText(pct+'% valmis',36,barY+26);
-    const stats=[{val:g().total.toLocaleString('fi-FI'),lbl:'XP kerätty'},{val:g().streak+' pv',lbl:'Putki'},{val:'Taso '+g().lvl,lbl:'Taso'}];
+    const stats=[{val:g().total.toLocaleString('fi-FI'),lbl:'XP kerätty'},{val:g().streak+' pv',lbl:'Putki'},{val:String(typeof g().flog==='string'?g().flog.length:Object.values(g().routineCount||{}).reduce((a,b)=>a+b,0)),lbl:'Kukkaa niityllä'}];
     const colW=(W-72)/3;stats.forEach((s,i)=>{const cx=36+i*colW;ctx.font='200 42px Inter,sans-serif';ctx.fillStyle='rgba(255,255,255,0.9)';ctx.fillText(s.val,cx,barY+90);ctx.font='500 10px Inter,sans-serif';ctx.fillStyle='rgba(255,255,255,0.35)';ctx.fillText(s.lbl.toUpperCase(),cx,barY+112);});
     ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(36,barY+130);ctx.lineTo(W-36,barY+130);ctx.stroke();
     ctx.font='300 12px Inter,sans-serif';ctx.fillStyle='rgba(255,255,255,0.35)';ctx.fillText('Päivä '+g().days+' matkalla',36,barY+156);ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillText('muutoskone',W-36-80,barY+156);
@@ -2017,7 +2062,7 @@ const STAT_DATA={
     dailygoal:{title:'Päivittäinen XP-tavoite',fn:()=>({val:document.getElementById('dgCurrent').innerText+' / '+document.getElementById('dgTarget').innerText+' XP',body:'Oma asettamasi päivätavoite.'})},
     rutiinit:{title:'Rutiinit',fn:()=>({val:'',body:'Rutiinit ovat ne pienet, toistuvat teot, jotka vievät sinua kohti tavoitettasi. Kuittaa rutiini napista aina kun teet sen, niin XP kertyy. Napin XP-arvo kertoo teon koon: 1 XP mikroteko (1–10 min), 5 XP harppaus (15–30 min), 20 XP panostus (45–90 min), 50 XP uroteko (2–4 h). Väsyneenäkin kannattaa tehdä edes se pienin, se pitää koneen käynnissä ja putken ehjänä.'})},
     viikkohaaste:{title:'Viikkohaaste',fn:()=>({val:'',body:'Henkilökohtainen haaste joka viikko, perustuu tavoitteeseesi ja rutiineihisi. ↺-napista saat uuden haasteen.'})},
-    aikomus:{title:'Miksi kirjoittaa päivän aikomus?',fn:()=>({val:'',body:'Aikomus on aamulla kirjoitettu lause siitä, mitä teet tänään. Tutkimusten mukaan ihmiset, jotka päättävät etukäteen mitä, milloin ja missä he tekevät (ns. toteutusaikomus), toteuttavat aikeensa jopa 2–3 kertaa todennäköisemmin kuin ne, jotka luottavat pelkkään motivaatioon. Yksi konkreettinen lause riittää: "Tänään aion juosta 20 min heti töiden jälkeen." Aivosi alkavat etsiä hetkeä toteuttaa se.'})},
+    aikomus:{title:'Miksi kirjoittaa päivän aikomus?',fn:()=>({val:'',body:'Aikomus on aamulla kirjoitettu lause siitä, mitä teet tänään. Tutkimusten mukaan ihmiset, jotka päättävät etukäteen mitä, milloin ja missä he tekevät (ns. toteutusaikomus), toteuttavat aikeensa useammin kuin ne, jotka luottavat pelkkään motivaatioon. Vaikutus on todellinen mutta maltillinen, ja se syntyy nimenomaan ajasta ja paikasta: "Tänään aion juosta 20 min heti töiden jälkeen" toimii, pelkkä "tänään juoksen" ei. Yksi lause riittää, ja sen voi käydä kerran mielessään läpi.'})},
     paivakirja:{title:'Miksi kirjoittaa muistiinpanoja?',fn:()=>({val:'',body:'Lyhyt iltamerkintä ("Mitä opin? Mikä toimi?") juurruttaa muutoksen: reflektointi auttaa huomaamaan, mikä oikeasti vie eteenpäin ja mikä ei. Se myös tekee edistymisen näkyväksi, huonona päivänä voit lukea, kuinka pitkälle olet jo tullut. Yksi lause päivässä riittää. Muistiinpanot tallentuvat päiväkohtaisesti ja kulkevat mukana Sparrauskumppanin kehotteessa.'})},
 };
 function openStatGuide(key){const data=STAT_DATA[key];if(!data)return;const{val,body}=data.fn?data.fn():(data);document.getElementById('sgTitle').innerText=data.title||key;document.getElementById('sgVal').innerText=val||'';document.getElementById('sgBody').innerText=body||'';document.getElementById('statGuideOverlay').classList.add('show');}
@@ -2206,17 +2251,17 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
    ========================================================== */
 (function(){
   var TIER={
-    a:{v:1, r:1.9, sp:['ketoneilikka','kissankello']},
-    b:{v:5, r:2.6, sp:['paivankakkara','ruiskaunokki']},
-    c:{v:20,r:3.0, sp:['ahdekaunokki','nurmikaunokki']},
-    d:{v:50,r:4.1, sp:['maarianohdake']}
+    a:{v:1, r:1.9, sp:['ketoneilikka','kissankello','niittyleinikki','punaapila','siankarsamo']},
+    b:{v:5, r:2.6, sp:['paivankakkara','ruiskaunokki','harakankello','ruiskaunokki','kaenkukka','makitervakko']},
+    c:{v:20,r:3.0, sp:['ahdekaunokki','nurmikaunokki','ruusuruoho','metsakurjenpolvi']},
+    d:{v:50,r:4.1, sp:['huopaohdake','kullero']}
   };
   var KEYOF={1:'a',5:'b',20:'c',50:'d'};
   var MAXDRAW=420, SWAYMAX=260;
   var cv,ctx,W=0,H=148,statCv,statCtx,statKey='',bees=[],growing=[],raf=null,visible=true,onScreen=true;
   var sway=true, lastStatic=0, swayT=0;
   var GRACE=4, RAMP=10, FLOOR=0.42, RAIN_MS=5200;
-  var NIITTYV='17';
+  var NIITTYV='24';
   var revive=null;
   function dryRaw(){
     var go=goal(); if(!go||!go.lastActivityDate) return 0;
@@ -2267,6 +2312,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
   function light(){return document.documentElement.getAttribute('data-theme')==='light';}
   function goal(){try{return (typeof g==='function')?g():null;}catch(e){return null;}}
 
+  var korjatut={};   /* kadonneiden kukkien korjaus ajetaan kerran per tavoite per lataus */
   function flog(){
     var go=goal(); if(!go) return '';
     if(typeof go.flog!=='string'){
@@ -2276,8 +2322,20 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
       go.flog=pool.join('');
     }
     if(!Array.isArray(go.fts)) go.fts=[];
-    while(go.fts.length<go.flog.length) go.fts.unshift(null);
-    while(go.fts.length>go.flog.length) go.fts.shift();
+    /* Korjaus: jos kuittauksia on enemmän kuin kukkia, istutetaan puuttuvat.
+       Aiemmin viimeinen kukka saattoi jaada tallentumatta. Naille ei ole
+       aikaleimaa, joten ne eivat esiinny "Tanaan kukkineet" -rivilla. */
+    var gid=go.id||0;
+    if(!korjatut[gid]){
+      korjatut[gid]=1;
+      var rc2=go.routineCount||{}, halu={a:rc2.r1|0,b:rc2.r5|0,c:rc2.r20|0,d:rc2.r50|0},
+          on={a:0,b:0,c:0,d:0}, ii, ch, lisa='';
+      for(ii=0;ii<go.flog.length;ii++){ ch=go.flog.charAt(ii); if(on[ch]!==undefined) on[ch]++; }
+      ['a','b','c','d'].forEach(function(k){ var n=halu[k]-on[k]; while(n-->0) lisa+=k; });
+      if(lisa){ go.flog=go.flog+lisa; }
+    }
+    while(go.fts.length<go.flog.length) go.fts.push(null);
+    while(go.fts.length>go.flog.length) go.fts.pop();
     return go.flog;
   }
   function XPOF(k){ return {a:1,b:5,c:20,d:50}[k]||1; }
@@ -2382,17 +2440,121 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
       c.beginPath(); c.ellipse(x,y,R*0.72,R*0.56,0,0,7); c.fill();
       hairs(c,x,y-R*0.34*op,15,R*(nu?1.55:1.85)*OP,0,'hsla('+(320+tint)+',44%,'+(nu?58:64)+'%,'+(A*0.92)+')',Math.max(0.45,R*0.15),4.4,true);
       c.fillStyle='hsla('+(320+tint)+',40%,70%,'+(A*0.5)+')'; c.beginPath(); c.arc(x,y-R*0.35,R*0.3,0,7); c.fill();
+    } else if(sp==='niittyleinikki'){
+      /* Niittyleinikki: kiiltävän voinkeltainen, viisi pyöreää terälehteä */
+      var lzL=light(), li, la;
+      petals(c,x,y,5,R*1.55*OP,R*0.62*OP,0.25,'hsla('+(50+tint*0.4)+',95%,'+(lzL?50:58)+'%,'+(A*0.97)+')');
+      for(li=0;li<5;li++){ la=0.25+li/5*Math.PI*2;
+        c.save(); c.translate(x,y); c.rotate(la);
+        c.fillStyle='hsla(54,100%,88%,'+(A*0.55)+')';
+        c.beginPath(); c.ellipse(-R*0.12*OP,-R*1.0*OP,R*0.15*OP,R*0.30*OP,-0.3,0,7); c.fill(); c.restore(); }
+      c.fillStyle='hsla(78,52%,36%,'+A+')'; c.beginPath(); c.arc(x,y,R*0.34,0,7); c.fill();
+      c.fillStyle='hsla(50,92%,64%,'+(A*0.85)+')';
+      for(li=0;li<8;li++){ la=li/8*Math.PI*2; c.beginPath(); c.arc(x+Math.cos(la)*R*0.34,y+Math.sin(la)*R*0.34,Math.max(0.3,R*0.07),0,7); c.fill(); }
+    } else if(sp==='punaapila'){
+      /* Puna-apila: munanmuotoinen ruusunpunainen kukinto suoraan lehtien päällä */
+      var lzA=light(), aH=330+tint, aY=y-R*0.50*OP, ai, aa, ax, ay;
+      c.fillStyle='hsla(118,30%,'+(lzA?40:30)+'%,'+(A*0.85)+')';
+      c.beginPath(); c.ellipse(x-R*0.72,y+R*0.20,R*0.55,R*0.22,-0.35,0,7); c.fill();
+      c.beginPath(); c.ellipse(x+R*0.72,y+R*0.20,R*0.55,R*0.22, 0.35,0,7); c.fill();
+      c.fillStyle='hsla(118,24%,'+(lzA?72:60)+'%,'+(A*0.35)+')';
+      c.beginPath(); c.ellipse(x-R*0.72,y+R*0.20,R*0.20,R*0.07,-0.35,0,7); c.fill();
+      c.beginPath(); c.ellipse(x+R*0.72,y+R*0.20,R*0.20,R*0.07, 0.35,0,7); c.fill();
+      c.fillStyle='hsla('+aH+',46%,'+(lzA?56:50)+'%,'+A+')';
+      c.beginPath(); c.ellipse(x,aY,R*0.78*OP,R*0.98*OP,0,0,7); c.fill();
+      c.strokeStyle='hsla('+(aH+4)+',62%,'+(lzA?70:77)+'%,'+(A*0.9)+')'; c.lineWidth=Math.max(0.4,R*0.13); c.lineCap='round';
+      for(ai=0;ai<13;ai++){ aa=-Math.PI/2+(ai/12-0.5)*2.7;
+        ax=x+Math.cos(aa)*R*0.56*OP; ay=aY+Math.sin(aa)*R*0.72*OP;
+        c.beginPath(); c.moveTo(ax,ay); c.lineTo(ax+Math.cos(aa)*R*0.32*OP,ay+Math.sin(aa)*R*0.32*OP); c.stroke(); }
+    } else if(sp==='siankarsamo'){
+      /* Siankärsämö: litteä, valkoinen pikkumykeröiden sarja */
+      var lzS=light(), si, sx, sy, sr=Math.max(0.35,R*0.36*(0.5+0.5*op)),
+          SP=[[-1.05,0.16],[-0.55,-0.20],[0,-0.32],[0.55,-0.20],[1.05,0.16],[-0.80,0.32],[-0.26,0.12],[0.30,0.12],[0.80,0.32],[0,0.34]];
+      c.strokeStyle='hsla(120,22%,40%,'+(A*0.55)+')'; c.lineWidth=Math.max(0.35,R*0.07);
+      for(si=0;si<SP.length;si++){ sx=x+SP[si][0]*R*1.25*OP; sy=y-R*0.40+SP[si][1]*R*1.15*OP;
+        c.beginPath(); c.moveTo(x,y+R*0.3); c.lineTo(sx,sy); c.stroke(); }
+      for(si=0;si<SP.length;si++){ sx=x+SP[si][0]*R*1.25*OP; sy=y-R*0.40+SP[si][1]*R*1.15*OP;
+        c.fillStyle=lzS?'hsla(40,20%,98%,'+A+')':'hsla(40,18%,'+(91-CL*8)+'%,'+(A*0.93)+')';
+        c.beginPath(); c.arc(sx,sy,sr,0,7); c.fill();
+        if(lzS){ c.strokeStyle='hsla(150,12%,55%,'+(A*0.6)+')'; c.lineWidth=Math.max(0.3,R*0.05); c.stroke(); }
+        c.fillStyle='hsla(46,40%,70%,'+(A*0.8)+')'; c.beginPath(); c.arc(sx,sy,sr*0.38,0,7); c.fill(); }
+    } else if(sp==='harakankello'){
+      /* Harakankello: pystyssä oleva, laajalle avautuva tähtikello (kissankello nuokkuu, tämä ei) */
+      var lzH=light(), hH=274+tint, S3=R*1.40*(0.45+0.55*op), hk, ha, hr, hx3, hy3;
+      c.fillStyle='hsla('+hH+',40%,'+(lzH?50:44)+'%,'+A+')';
+      c.beginPath(); c.moveTo(x-S3*0.22,y+S3*0.35);
+      c.quadraticCurveTo(x-S3*0.55,y-S3*0.15,x-S3*0.95,y-S3*0.58);
+      c.lineTo(x+S3*0.95,y-S3*0.58);
+      c.quadraticCurveTo(x+S3*0.55,y-S3*0.15,x+S3*0.22,y+S3*0.35); c.closePath(); c.fill();
+      c.fillStyle='hsla('+hH+',52%,'+(lzH?62:66)+'%,'+(A*0.97)+')';
+      c.beginPath();
+      for(hk=0;hk<10;hk++){ ha=-Math.PI/2+hk/10*Math.PI*2; hr=(hk%2===0?1.05:0.50)*S3;
+        hx3=x+Math.cos(ha)*hr; hy3=y-S3*0.64+Math.sin(ha)*hr*0.48;
+        if(hk===0) c.moveTo(hx3,hy3); else c.lineTo(hx3,hy3); }
+      c.closePath(); c.fill();
+      c.fillStyle='hsla('+(hH+8)+',40%,28%,'+(A*0.7)+')'; c.beginPath(); c.ellipse(x,y-S3*0.64,S3*0.24,S3*0.12,0,0,7); c.fill();
+    } else if(sp==='kaenkukka'){
+      /* Käenkukka: viisi terälehteä, kukin hapsottanut neljäksi kaitaksi liuskaksi */
+      var lzK=light(), kk, kq, ka2, off, L2;
+      c.strokeStyle='hsla('+(334+tint)+',62%,'+(lzK?64:73)+'%,'+(A*0.95)+')'; c.lineCap='round'; c.lineWidth=Math.max(0.4,R*0.16);
+      for(kk=0;kk<5;kk++){ ka2=-Math.PI/2+kk/5*Math.PI*2+0.2;
+        for(kq=0;kq<4;kq++){ off=(kq-1.5)*0.17; L2=R*(1.30+((kq===1||kq===2)?0.28:0))*OP;
+          c.beginPath(); c.moveTo(x,y);
+          c.quadraticCurveTo(x+Math.cos(ka2+off*0.5)*L2*0.5,y+Math.sin(ka2+off*0.5)*L2*0.5,x+Math.cos(ka2+off)*L2,y+Math.sin(ka2+off)*L2);
+          c.stroke(); } }
+      c.fillStyle='hsla('+(338+tint)+',46%,44%,'+(A*0.85)+')'; c.beginPath(); c.arc(x,y,R*0.26,0,7); c.fill();
+    } else if(sp==='makitervakko'){
+      /* Mäkitervakko: tähkämäinen rypäs tummanpunaisen magentaisia kukkia tummien verhiöiden päällä */
+      var lzT=light(), tk, ty4, tx4, ts;
+      for(tk=0;tk<4;tk++){
+        ty4=y+tk*R*0.85; tx4=x+((tk%2)?1:-1)*R*0.26;
+        ts=R*(0.55+tk*0.12)*(tk===0?(0.4+0.6*op):OP);
+        c.fillStyle='hsla(300,30%,'+(lzT?30:22)+'%,'+(A*0.8)+')';
+        c.beginPath(); c.ellipse(tx4,ty4+ts*0.55,ts*0.32,ts*0.55,0,0,7); c.fill();
+        petals(c,tx4,ty4,5,ts*1.25,ts*0.42,0.3,'hsla('+(328+tint)+',64%,'+(lzT?48:55)+'%,'+(A*0.95)+')');
+        c.fillStyle='hsla(330,50%,82%,'+(A*0.6)+')'; c.beginPath(); c.arc(tx4,ty4,Math.max(0.3,ts*0.18),0,7); c.fill();
+      }
+    } else if(sp==='ruusuruoho'){
+      /* Ruusuruoho: liila neulatyynymykerö, reunakukat muita isompia */
+      var lzR=light(), rH=282+tint, rr, ra, rd, rs=R*(0.5+0.5*op);
+      for(rr=0;rr<11;rr++){ ra=rr/11*Math.PI*2;
+        c.fillStyle='hsla('+rH+',38%,'+(lzR?62:71)+'%,'+(A*0.95)+')';
+        c.beginPath(); c.ellipse(x+Math.cos(ra)*rs*1.05,y+Math.sin(ra)*rs*0.78,rs*0.36,rs*0.30,ra,0,7); c.fill(); }
+      c.fillStyle='hsla('+(rH+6)+',34%,'+(lzR?52:58)+'%,'+A+')';
+      c.beginPath(); c.ellipse(x,y,rs*0.78,rs*0.60,0,0,7); c.fill();
+      c.fillStyle='hsla('+rH+',40%,84%,'+(A*0.75)+')';
+      for(rr=0;rr<9;rr++){ ra=rr*2.4; rd=Math.sqrt((rr+0.5)/9)*rs*0.62;
+        c.beginPath(); c.arc(x+Math.cos(ra)*rd,y+Math.sin(ra)*rd*0.78,Math.max(0.3,rs*0.07),0,7); c.fill(); }
+    } else if(sp==='metsakurjenpolvi'){
+      /* Metsäkurjenpolvi: sinivioletti, viisi leveää terälehteä, vaalea keskusta ja suonet */
+      var lzM=light(), mH=258+tint, mi, ma, mv;
+      petals(c,x,y,5,R*1.65*OP,R*0.72*OP,0.3,'hsla('+mH+',50%,'+(lzM?56:63)+'%,'+(A*0.96)+')');
+      c.strokeStyle='hsla('+(mH+8)+',46%,38%,'+(A*0.45)+')'; c.lineWidth=Math.max(0.3,R*0.06);
+      for(mi=0;mi<5;mi++){ ma=0.3+mi/5*Math.PI*2-Math.PI/2;
+        for(mv=-1;mv<=1;mv++){ c.beginPath(); c.moveTo(x+Math.cos(ma)*R*0.35,y+Math.sin(ma)*R*0.35);
+          c.lineTo(x+Math.cos(ma+mv*0.18)*R*1.25*OP,y+Math.sin(ma+mv*0.18)*R*1.25*OP); c.stroke(); } }
+      c.fillStyle='hsla('+mH+',30%,90%,'+(A*0.85)+')'; c.beginPath(); c.arc(x,y,R*0.42,0,7); c.fill();
+      c.fillStyle='hsla('+(mH+10)+',40%,40%,'+(A*0.8)+')'; c.beginPath(); c.arc(x,y,R*0.14,0,7); c.fill();
+    } else if(sp==='kullero'){
+      /* Kullero: kultainen pallo, joka ei koskaan aukea litteäksi */
+      var lzU=light(), kr=R*0.95*(0.45+0.55*op), kj, kxo, gk;
+      gk=c.createRadialGradient(x-kr*0.35,y-kr*0.55,kr*0.1,x,y-kr*0.15,kr*1.05);
+      gk.addColorStop(0,'hsla(54,100%,'+(lzU?74:80)+'%,'+A+')');
+      gk.addColorStop(1,'hsla(44,92%,'+(lzU?46:50)+'%,'+A+')');
+      c.fillStyle=gk; c.beginPath(); c.arc(x,y-kr*0.15,kr,0,7); c.fill();
+      c.strokeStyle='hsla(40,80%,34%,'+(A*0.26)+')'; c.lineWidth=Math.max(0.3,R*0.055);
+      for(kj=0;kj<3;kj++){ kxo=(kj-1)*kr*0.52;
+        c.beginPath(); c.moveTo(x+kxo*0.9,y+kr*0.78); c.quadraticCurveTo(x+kxo*1.3,y-kr*0.2,x+kxo*0.55,y-kr*1.05); c.stroke(); }
+      c.fillStyle='hsla(42,70%,30%,'+(A*0.5)+')'; c.beginPath(); c.ellipse(x,y-kr*1.03,kr*0.20,kr*0.08,0,0,7); c.fill();
     } else {
-      var i3,a3;
-      c.strokeStyle='hsla(88,26%,44%,'+A+')'; c.lineWidth=Math.max(0.5,R*0.15); c.lineCap='round';
-      for(i3=0;i3<9;i3++){ a3=0.08*Math.PI+i3/8*0.84*Math.PI;
-        c.beginPath(); c.moveTo(x,y+R*0.1);
-        c.lineTo(x+Math.cos(a3)*R*1.35*(0.5+0.5*op), y+R*0.1+Math.sin(a3)*R*1.15*(0.5+0.5*op)); c.stroke(); }
-      c.fillStyle='hsla(94,20%,32%,'+A+')';
-      c.beginPath(); c.ellipse(x,y,R*0.80,R*0.66,0,0,7); c.fill();
-      c.strokeStyle='hsla(96,16%,48%,'+(A*0.5)+')'; c.lineWidth=0.5;
-      c.beginPath(); c.ellipse(x,y,R*0.80,R*0.66,0,0,7); c.stroke();
-      hairs(c,x,y-R*0.5*op,17,R*2.15*OP,0,'hsla('+(288+tint)+',48%,66%,'+(A*0.9)+')',Math.max(0.42,R*0.12),3.5,true);
+      /* Huopaohdake (ja varalla tuntematon laji): pyöreä piikitön kehto, tiheä punavioletti tupsu */
+      var lzO=light(), hz;
+      c.fillStyle='hsla(100,'+(lzO?22:18)+'%,'+(lzO?36:28)+'%,'+A+')';
+      c.beginPath(); c.ellipse(x,y+R*0.10,R*0.78,R*0.70,0,0,7); c.fill();
+      c.strokeStyle='hsla(96,14%,'+(lzO?54:44)+'%,'+(A*0.55)+')'; c.lineWidth=Math.max(0.3,R*0.06);
+      for(hz=0;hz<3;hz++){ c.beginPath(); c.ellipse(x,y+R*(0.32-hz*0.22),R*(0.70-hz*0.10),R*0.18,0,0.15*Math.PI,0.85*Math.PI); c.stroke(); }
+      hairs(c,x,y-R*0.45*op,24,R*1.75*OP,0,'hsla('+(318+tint)+',52%,'+(lzO?48:56)+'%,'+(A*0.95)+')',Math.max(0.45,R*0.15),2.7,true);
+      hairs(c,x,y-R*0.50*op,12,R*1.35*OP,0.05,'hsla('+(322+tint)+',58%,'+(lzO?62:70)+'%,'+(A*0.8)+')',Math.max(0.35,R*0.10),2.2,true);
     }
   }
 
@@ -2631,7 +2793,8 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
       (tot<2
         ? 'Niittysi ensimmäinen kukka.<br>Yksi kukka ei ole vähän. Niitty alkaa tästä.'
         : 'Niittysi '+order+'. kukka. Kukkia on nyt '+tot+'.<br>Ilman tätä yhtä niitty olisi pienempi. Jokaisella niistä on merkitystä.')+'</div>'+
-      '<button onclick="mkCloseFlower()" style="margin-top:18px;width:100%;background:transparent;border:1px solid var(--border);color:var(--text-2);padding:13px;border-radius:12px;font-size:11px;letter-spacing:1px;font-weight:600;cursor:pointer">SULJE</button></div>';
+      '<button onclick="mkCloseFlower()" style="margin-top:18px;width:100%;background:transparent;border:1px solid var(--border);color:var(--text-2);padding:13px;border-radius:12px;font-size:11px;letter-spacing:1px;font-weight:600;cursor:pointer">SULJE</button>'+
+      '<button onclick="mkAskDeleteFlower('+idx+')" style="margin-top:10px;width:100%;background:transparent;border:none;color:var(--text-3);padding:8px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-family:inherit">Poista tämä kuittaus</button></div>';
     var ov=document.getElementById('mkFlowerOverlay');
     if(!ov){
       ov=document.createElement('div'); ov.id='mkFlowerOverlay';
@@ -2650,6 +2813,93 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
       if(e<1) requestAnimationFrame(step);
     })();
   };
+
+  /* ── KUITTAUKSEN POISTO ──────────────────────────────────────────────
+     Virhekuittauksen voi poistaa kukan kautta milloin tahansa. Kaikki
+     luvut puretaan yhdessä: XP-kertymä, päivän kertymä, paras päivä,
+     rutiinilaskuri, kukka ja aikaleima. Jos rutiinilaskuri jäisi
+     ennalleen, flog()-korjaus istuttaisi kukan takaisin. */
+  function paivaNro(ts){
+    var go=goal(); if(!go||!ts||!go.startDate) return null;
+    var alku=new Date(go.startDate); alku.setHours(0,0,0,0);
+    var d=new Date(ts); d.setHours(0,0,0,0);
+    var n=Math.floor((d-alku)/86400000)+1;
+    return (isFinite(n)&&n>0) ? n : null;
+  }
+  function kuittauksenXP(k,ts){
+    var perus=XPOF(k), pv=paivaNro(ts);
+    if(!pv) return { xp:perus, arvio:true };     /* ilman aikaleimaa kerrointa ei voi tietää */
+    return { xp:Math.round(perus*(1+(Math.min(pv,84)-1)/83)), arvio:false };
+  }
+
+  window.mkAskDeleteFlower=function(idx){
+    var go=goal(); if(!go||typeof go.flog!=='string'||idx<0||idx>=go.flog.length) return;
+    var k=go.flog.charAt(idx), ts=(go.fts||[])[idx], t=kuittauksenXP(k,ts);
+    var milloin = ts
+      ? new Date(ts).toLocaleDateString('fi-FI',{day:'numeric',month:'numeric',year:'numeric'})
+        +' klo '+new Date(ts).toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'})
+      : 'ajankohta ei ole tiedossa';
+    var ov=document.getElementById('mkDelOverlay');
+    if(!ov){
+      ov=document.createElement('div'); ov.id='mkDelOverlay';
+      ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:7400;display:none;align-items:center;justify-content:center;padding:24px;';
+      ov.onclick=function(e){ if(e.target===ov) window.mkCloseDelete(); };
+      ov.innerHTML='<div id="mkDelBox" style="background:#111120;border:1px solid rgba(255,255,255,0.11);border-radius:18px;padding:24px 22px;max-width:360px;width:100%;"></div>';
+      document.body.appendChild(ov);
+    }
+    document.getElementById('mkDelBox').innerHTML=
+      '<div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;">Poistetaanko kuittaus</div>'+
+      '<div style="font-size:17px;font-weight:600;color:var(--text-1);margin-bottom:4px;">'+esc2(NAMEOF(k))+'</div>'+
+      '<div style="font-size:12px;color:var(--text-3);margin-bottom:16px;">'+XPOF(k)+' XP · '+milloin+'</div>'+
+      '<div style="font-size:12px;color:var(--text-2);line-height:1.65;border-top:1px solid var(--border);padding-top:14px;margin-bottom:20px;">'+
+        'Kukka katoaa niityltä ja <strong style="color:var(--text-1);">'+t.xp+' XP</strong> vähennetään kertymästäsi.'+
+        (t.arvio ? ' Tämän kukan ajankohta ei ole tiedossa, joten vähennetään rutiinin perusarvo.' : '')+
+        ' Tätä ei voi perua.'+
+      '</div>'+
+      '<button onclick="mkDeleteFlower('+idx+')" style="width:100%;background:rgba(220,60,60,0.12);border:1px solid rgba(220,60,60,0.4);color:rgba(240,120,120,0.95);padding:13px;border-radius:12px;font-size:11px;letter-spacing:1px;font-weight:600;cursor:pointer;font-family:inherit;">POISTA KUITTAUS</button>'+
+      '<button onclick="mkCloseDelete()" style="width:100%;margin-top:9px;background:transparent;border:1px solid var(--border);color:var(--text-2);padding:13px;border-radius:12px;font-size:11px;letter-spacing:1px;font-weight:600;cursor:pointer;font-family:inherit;">PERUUTA</button>';
+    ov.style.display='flex';
+  };
+  window.mkCloseDelete=function(){ var ov=document.getElementById('mkDelOverlay'); if(ov) ov.style.display='none'; };
+
+  window.mkDeleteFlower=function(idx){
+    var go=goal(); if(!go||typeof go.flog!=='string'||idx<0||idx>=go.flog.length) return;
+    var k=go.flog.charAt(idx), ts=(go.fts||[])[idx], xp=kuittauksenXP(k,ts).xp;
+
+    go.total=Math.max(0,(go.total||0)-xp);
+    try{ if(typeof getLevelForXP==='function') go.lvl=getLevelForXP(go.total); }catch(e){}
+
+    if(ts && typeof getDateStr==='function'){
+      var pvm=getDateStr(new Date(ts));
+      if(go.weekLog && go.weekLog[pvm]){
+        go.weekLog[pvm]=Math.max(0,go.weekLog[pvm]-xp);
+        if(go.weekLog[pvm]===0) delete go.weekLog[pvm];
+      }
+    }
+    var paras=0, pv2;
+    for(pv2 in (go.weekLog||{})) if(go.weekLog[pv2]>paras) paras=go.weekLog[pv2];
+    go.bestDay=paras;
+
+    var avain={a:'r1',b:'r5',c:'r20',d:'r50'}[k];
+    if(avain && go.routineCount && go.routineCount[avain]>0) go.routineCount[avain]--;
+
+    go.flog=go.flog.slice(0,idx)+go.flog.slice(idx+1);
+    if(Array.isArray(go.fts)) go.fts.splice(idx,1);
+
+    /* Peruuta-palkki ei saa jäädä osoittamaan poistettuun kuittaukseen */
+    go.lastXP=null; go.lastXPLabel=null;
+    var ub=document.getElementById('undoBar'); if(ub) ub.classList.remove('visible');
+
+    growing.length=0; statKey=''; syncBees();
+    try{ if(typeof save==='function') save(); }catch(e){}
+    try{ if(typeof updateUI==='function') updateUI(); }catch(e){}
+    try{ window.renderMeadow(); }catch(e){}
+    window.mkCloseDelete();
+    window.mkCloseFlower();
+    try{ if(navigator.vibrate) navigator.vibrate([12,25,12]); }catch(e){}
+    try{ if(typeof showToast==='function') showToast('Kuittaus poistettu · −'+xp+' XP'); }catch(e){}
+  };
+
   window.mkCloseFlower=function(){ var ov=document.getElementById('mkFlowerOverlay'); if(ov) ov.style.display='none'; };
   window.mkTestDrought=function(days){
     var go=goal(); if(!go) return 'ei tavoitetta';
@@ -2691,7 +2941,9 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
   };
   var SPNAME={ketoneilikka:'Ketoneilikka',kissankello:'Kissankello',paivankakkara:'Päivänkakkara',
               ruiskaunokki:'Ruiskaunokki',ahdekaunokki:'Ahdekaunokki',nurmikaunokki:'Nurmikaunokki',
-              maarianohdake:'Maarianohdake'};
+              maarianohdake:'Huopaohdake',huopaohdake:'Huopaohdake',niittyleinikki:'Niittyleinikki',
+              punaapila:'Puna-apila',siankarsamo:'Siankärsämö',harakankello:'Harakankello',kaenkukka:'Käenkukka',
+              makitervakko:'Mäkitervakko',ruusuruoho:'Ruusuruoho',metsakurjenpolvi:'Metsäkurjenpolvi',kullero:'Kullero'};
 
   /* ── AJASTIMEN KASVI ── */
   var traf=null,lastChip=0;
@@ -2738,7 +2990,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
       c.quadraticCurveTo(L*0.5*side,L*0.34,0,0); c.fill(); c.restore();
     }
     var tp=pt(1), R2=w*(mini?0.20:0.115);
-    var spn=['paivankakkara','ruiskaunokki','ahdekaunokki','ketoneilikka'];
+    var spn=['paivankakkara','ruiskaunokki','ahdekaunokki','ketoneilikka','metsakurjenpolvi','niittyleinikki','harakankello','kaenkukka'];
     var sel=spn[Math.floor(hash(Math.floor(tend()/60000)||1,17)*spn.length)];
     var opn=Math.max(0,Math.min(1,(p-0.55)/0.45));
     if(!mini&&opn>0.10){ var fg=c.createRadialGradient(tp[0],tp[1],1,tp[0],tp[1],w*0.32);
@@ -2785,6 +3037,12 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
   });
   wrap('addXP',function(baseAmt){ window.mkPlantFlower(baseAmt); });
   wrap('undoXP',function(){ window.mkUnplantFlower(); });
+  /* addXP tallentaa ennen kuin kukka on istutettu, joten tallennetaan uudelleen
+     heti istutuksen jalkeen. Ilman tata viimeinen kukka jaa levylle kirjaamatta. */
+  wrap('addXP',function(){ try{ if(typeof save==='function') save(); }catch(e){}
+    try{ if(typeof window.renderMeadow==='function') window.renderMeadow(); }catch(e){} });
+  wrap('undoXP',function(){ try{ if(typeof save==='function') save(); }catch(e){}
+    try{ if(typeof window.renderMeadow==='function') window.renderMeadow(); }catch(e){} });
   wrap('updateUI',function(){ window.renderMeadow(); });
   wrap('startTimer',function(min){ try{localStorage.setItem('mk_timer_len',String(min*60000));}catch(e){} });
   wrap('renderTimerOverlay',function(){ plant('timerPlant',false); });
@@ -2816,5 +3074,449 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
 })();
 
 </script>
+<!-- ══════════════════════════════════════════════════════════════════════
+     PÄIVÄKIEKKO: päivätavoite, viikon rytmi ja päivän sulkeutuminen
+     ──────────────────────────────────────────────────────────────────────
+     Korvaa päivätavoitepalkin kiekolla. Tavoite lasketaan tavoitepäivästä
+     kertymäkerroin huomioiden, tai jos olet asettanut oman päivätavoitteen,
+     se voittaa. Viikkorytmi on seitsemän segmenttiä siinä missä ennen oli
+     ohut palkki, joten kortti ei kasva korkeutta.
+
+     Ei muuta sovelluksen omaa koodia: korvaa initDailyGoal-funktion ja
+     käärii updateDeadlineBar-funktion, jotta molemmat puhuvat samasta
+     luvusta.
+     ══════════════════════════════════════════════════════════════════════ -->
+<style>
+    .dgr{display:flex;align-items:center;gap:12px;}
+    .dgr-ringwrap{position:relative;width:42px;height:42px;flex-shrink:0;}
+    .dgr-ring{width:42px;height:42px;transform:rotate(-90deg);display:block;}
+    .dgr-bg{fill:none;stroke:rgba(var(--w),0.10);stroke-width:3.4;}
+    .dgr-fg{fill:none;stroke:var(--cyan);stroke-width:3.4;stroke-linecap:round;
+            transition:stroke-dashoffset 0.75s cubic-bezier(0.3,1,0.4,1),stroke 0.4s ease;}
+    .dgr-ringwrap.done .dgr-fg{stroke:#22c55e;}
+    .dgr-ringwrap.kick{animation:dgrKick 0.75s cubic-bezier(0.34,1.4,0.5,1);}
+    @keyframes dgrKick{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+    .dgr-tick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+              opacity:0;transform:scale(0.5);transition:opacity 0.35s ease,transform 0.45s cubic-bezier(0.34,1.5,0.5,1);}
+    .dgr-ringwrap.done .dgr-tick{opacity:1;transform:scale(1);}
+    .dgr-tick svg{width:16px;height:16px;}
+    .dgr-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+             font-size:10px;color:var(--text-3);transition:opacity 0.3s;}
+    .dgr-ringwrap.done .dgr-pct{opacity:0;}
+    .dgr-mid{flex:1;min-width:0;}
+    .dgr-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;flex-wrap:nowrap;}
+    .dgr-top .dg-label,.dgr-top .dg-vals{white-space:nowrap;}
+    .dgr-top .dg-label{overflow:hidden;text-overflow:ellipsis;}
+    .dgr-week{display:flex;gap:3px;}
+    .dgr-day{flex:1;height:3px;border-radius:2px;background:rgba(var(--w),0.07);overflow:hidden;}
+    .dgr-day.done{background:var(--cyan);opacity:0.85;}
+    .dgr-day.miss{background:rgba(var(--w),0.13);}
+    .dgr-day.tanaan{background:rgba(var(--w),0.14);box-shadow:0 0 0 1px rgba(0,200,240,0.35);}
+    .dgr-day .dgr-now{height:100%;width:0;background:var(--grad);border-radius:2px;transition:width 0.7s ease;}
+    .dgr-day.full .dgr-now{background:#22c55e;}
+</style>
+
+<script>
+(function(){
+    var RING_R = 18.2, KEHA = 2 * Math.PI * RING_R;
+
+    function go(){ try{ return (typeof g==='function') ? g() : null; }catch(e){ return null; } }
+    function paivaStr(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    function kerroin(paiva){ return 1 + (Math.min(paiva,84)-1)/83; }
+
+    /* Tavoitepäivän vaatima tahti tälle päivälle, kertymäkerroin huomioiden.
+       Jos tekee joka päivä saman verran työtä, kerroin nostaa tuottoa loppua
+       kohti. Siksi tarve tänään on pienempi kuin pelkkä jäljellä/päivät. */
+    window.mkPaivaTahti = function(){
+        var o = go(); if(!o || !o.deadline) return 0;
+        var tanaan = new Date(); tanaan.setHours(0,0,0,0);
+        var dl = new Date(o.deadline); dl.setHours(0,0,0,0);
+        var paivia = Math.ceil((dl - tanaan)/86400000) + 1;      // tämä päivä mukaan
+        var jaljella = Math.max(0, (o.v||0) - (o.total||0));
+        if(paivia <= 0 || jaljella <= 0) return 0;
+        var d0 = o.days || 1, summa = 0, i;
+        for(i = 0; i < paivia; i++) summa += kerroin(d0 + i);
+        return Math.max(1, Math.round(jaljella * kerroin(d0) / summa));
+    };
+
+    /* Kiekon tavoite: oma asetettu luku voittaa, muuten tavoitepäivän tahti. */
+    window.mkPaivaTavoite = function(){
+        var o = go(); if(!o) return 0;
+        if(o.dailyGoal > 0) return o.dailyGoal;
+        return window.mkPaivaTahti();
+    };
+
+    function merkitseTaysi(pvm){
+        var o = go(); if(!o) return;
+        if(!o.dgDays) o.dgDays = {};
+        if(o.dgDays[pvm]) return false;
+        o.dgDays[pvm] = 1;
+        try{ if(typeof save === 'function') save(); }catch(e){}
+        return true;
+    }
+
+    function juhli(wrap){
+        if(!wrap) return;
+        wrap.classList.remove('kick');
+        void wrap.offsetWidth;
+        wrap.classList.add('kick');
+        try{ if(navigator.vibrate) navigator.vibrate([25,18,45]); }catch(e){}
+        try{ if(typeof showToast === 'function') showToast('Päivätavoite täynnä'); }catch(e){}
+    }
+
+    function rakenna(bar){
+        bar.innerHTML =
+          '<div class="dgr">' +
+            '<div class="dgr-ringwrap" id="dgrWrap">' +
+              '<svg class="dgr-ring" viewBox="0 0 42 42" aria-hidden="true">' +
+                '<circle class="dgr-bg" cx="21" cy="21" r="' + RING_R + '"></circle>' +
+                '<circle class="dgr-fg" id="dgrArc" cx="21" cy="21" r="' + RING_R + '" ' +
+                        'stroke-dasharray="' + KEHA.toFixed(1) + '" stroke-dashoffset="' + KEHA.toFixed(1) + '"></circle>' +
+              '</svg>' +
+              '<div class="dgr-pct" id="dgrPct"></div>' +
+              '<div class="dgr-tick"><svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
+            '</div>' +
+            '<div class="dgr-mid">' +
+              '<div class="dgr-top">' +
+                '<div class="dg-label" id="dgrLabel" onclick="openStatGuide(\'dailygoal\')" style="cursor:pointer;">Tavoite <button class="stat-help-btn">?</button></div>' +
+                '<div class="dg-vals"><strong id="dgCurrent">0</strong> / <span id="dgTarget">—</span> XP ' +
+                  '<span id="dgEditBtn" onclick="editDailyGoal()" style="color:var(--text-3);cursor:pointer;margin-left:5px;font-size:10px;">✎</span></div>' +
+              '</div>' +
+              '<div class="dgr-week" id="dgrWeek"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div id="dgFill" style="display:none"></div>';   /* vanha koodi voi yhä etsiä tätä */
+    }
+
+    function viikko(tavoite, tanaanXP){
+        var o = go(), box = document.getElementById('dgrWeek');
+        if(!box || !o) return;
+        var nyt = new Date(); nyt.setHours(0,0,0,0);
+        var ma = new Date(nyt); ma.setDate(nyt.getDate() - ((nyt.getDay() + 6) % 7));
+        var tehdyt = o.dgDays || {}, html = '', i;
+        for(i = 0; i < 7; i++){
+            var d = new Date(ma); d.setDate(ma.getDate() + i);
+            var s = paivaStr(d), lk = 'dgr-day', sisa = '';
+            if(s === paivaStr(nyt)){
+                var osuus = tavoite > 0 ? Math.min(100, Math.round(tanaanXP / tavoite * 100)) : 0;
+                lk += ' tanaan';
+                if(osuus >= 100) lk += ' full';
+                sisa = '<div class="dgr-now" style="width:' + osuus + '%"></div>';
+            } else if(tehdyt[s]){
+                lk += ' done';
+            } else if(d < nyt){
+                lk += ' miss';
+            }
+            html += '<div class="' + lk + '" title="' + s + '">' + sisa + '</div>';
+        }
+        box.innerHTML = html;
+    }
+
+    /* Korvaa sovelluksen oman päivätavoitteen piirron. */
+    window.initDailyGoal = function(){
+        var bar = document.getElementById('dailyGoalBar'), o = go();
+        if(!bar || !o) return;
+        if(!document.getElementById('dgrWrap')) rakenna(bar);
+        bar.style.display = 'block';
+
+        var tanaan = (typeof getTodayStr === 'function') ? getTodayStr() : paivaStr(new Date());
+        var tanaanXP = (o.weekLog && o.weekLog[tanaan]) || 0;
+        var tavoite = window.mkPaivaTavoite();
+
+        var cur = document.getElementById('dgCurrent'), tgt = document.getElementById('dgTarget'),
+            arc = document.getElementById('dgrArc'), wrap = document.getElementById('dgrWrap'),
+            pct = document.getElementById('dgrPct'), lbl = document.getElementById('dgrLabel');
+        if(cur) cur.innerText = tanaanXP;
+
+        if(tavoite > 0){
+            if(tgt) tgt.innerText = tavoite;
+            var osuus = Math.min(1, tanaanXP / tavoite);
+            if(arc) arc.setAttribute('stroke-dashoffset', (KEHA * (1 - osuus)).toFixed(1));
+            if(pct) pct.innerText = Math.round(osuus * 100) + '%';
+            var taysi = tanaanXP >= tavoite;
+            if(wrap) wrap.classList.toggle('done', taysi);
+            if(lbl) lbl.childNodes[0].nodeValue = (o.dailyGoal > 0) ? 'Tavoite ' : 'Tahti ';
+            if(taysi && merkitseTaysi(tanaan)) juhli(wrap);
+        }else{
+            if(tgt) tgt.innerText = 'aseta';
+            if(arc) arc.setAttribute('stroke-dashoffset', KEHA.toFixed(1));
+            if(pct) pct.innerText = '';
+            if(wrap) wrap.classList.remove('done');
+            if(lbl) lbl.childNodes[0].nodeValue = 'Tavoite ';
+        }
+        viikko(tavoite, tanaanXP);
+    };
+
+    /* Tavoitepäiväpalkki näyttää saman luvun kuin kiekko, ei eri lukua. */
+    function kaariDeadline(){
+        var alkup = window.updateDeadlineBar;
+        if(typeof alkup !== 'function') return;
+        window.updateDeadlineBar = function(){
+            var r = alkup.apply(this, arguments);
+            try{
+                var el = document.getElementById('deadlineRequired'), tahti = window.mkPaivaTahti();
+                if(el && tahti > 0) el.innerText = tahti + ' XP/pv';
+            }catch(e){}
+            return r;
+        };
+    }
+
+    function ohje(){
+        try{
+            if(typeof STAT_DATA === 'undefined') return;
+            STAT_DATA.dailygoal = { title:'Tavoite tänään', fn:function(){
+                var o = go(), tahti = window.mkPaivaTahti(),
+                    runko = o && o.dailyGoal > 0
+                      ? 'Tämä on itse asettamasi päivätavoite. Kiekko täyttyy sitä mukaa kun kerrytät XP:tä, ja sulkeutuu kun tavoite on saavutettu.'
+                      : 'Luku kertoo, paljonko tänään tarvitaan, jotta tavoitepäiväsi pitää. Se on laskettu kertymäkerroin huomioiden, eli pienempi kuin pelkkä jäljellä oleva XP jaettuna päivillä.';
+                if(o && !o.deadline && !(o.dailyGoal > 0))
+                    runko = 'Aseta tavoitepäivä tai oma päivätavoite, niin kiekko kertoo mitä tänään tarvitaan.';
+                runko += ' Kiekon alla oleva seitsemän palkin rivi on tämän viikon rytmi: täyttyneet päivät näkyvät siinä.';
+                if(tahti > 0 && o && o.dailyGoal > 0 && o.dailyGoal < tahti)
+                    runko += ' Huomaa: tavoitepäiväsi vaatisi ' + tahti + ' XP päivässä, eli oma tavoitteesi on sitä matalampi.';
+                runko += ' Jos tahti tuntuu kohtuuttomalta, siirrä tavoitepäivää tai pilko tavoite osatavoitteeseen. Kone ei moiti kummastakaan.';
+                return { val:(document.getElementById('dgCurrent')||{}).innerText + ' / ' + (document.getElementById('dgTarget')||{}).innerText + ' XP', body:runko };
+            }};
+        }catch(e){}
+    }
+
+    function kaynnista(){ kaariDeadline(); ohje(); }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kaynnista);
+    else kaynnista();
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     RAKENNE: kolme näkymää (Tänään, Matka, Tuki)
+     ──────────────────────────────────────────────────────────────────────
+     Siirtää pelisivun olemassa olevat lohkot kolmeen näkymään ja lisää
+     alapalkin. Mitään ei poisteta: jokainen lohko säilyttää tunnisteensa,
+     joten sovelluksen oma koodi päivittää niitä kuten ennenkin.
+
+     Tänään-näkymä (vaihtoehto B, 24.11.2026): ylhäällä mittaristo, jossa
+     päiviä maaliin isolla, sitten kiekko, rutiinit ja niitty. Purkki on
+     Matka-näkymässä, tasot on piilotettu ja identiteetti on Tuki-näkymässä.
+     Lohkon voi poistaa, jolloin sivu palaa yhdeksi pitkäksi näkymäksi.
+     ══════════════════════════════════════════════════════════════════════ -->
+<style>
+    #viewGame{padding-bottom:86px;}
+    #viewGame > div:first-child{margin-top:14px !important;margin-bottom:8px !important;}
+    .mk-view{display:none;}
+    .mk-view.on{display:block;}
+
+    #mkTabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;z-index:800;
+            display:flex;background:rgba(9,9,16,0.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+            border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0);}
+    :root[data-theme="light"] #mkTabs{background:rgba(244,244,249,0.94);}
+    #mkTabs button{flex:1;background:transparent;border:none;font-family:inherit;cursor:pointer;
+            padding:13px 0 14px;font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
+            color:var(--text-3);position:relative;transition:color 0.2s;}
+    #mkTabs button.on{color:var(--text-1);}
+    #mkTabs button.on::before{content:'';position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+            width:22px;height:2px;border-radius:1px;background:var(--cyan);}
+    #offlineBadge{bottom:70px !important;}
+    #mkRemoteToast{bottom:70px !important;}
+
+    /* Tasot pois: jäljelle jää päivä ja pyöreän luvun rivi */
+    #lvlNextLabel{display:none !important;}
+    .status-card > .bar-track{display:none;}
+    #mkRound{font-size:10px;color:var(--text-2);letter-spacing:0.5px;}
+    #mkRound b{color:var(--cyan);font-weight:500;}
+
+    /* Kiekko kertoo päivän edistymisen, joten nappien oma viiva on toistoa */
+    .rbtn-progress{display:none !important;}
+
+    /* Viimeistely: ohjeiden kysymysmerkit ilman laatikkoa. Ohjeet aukeavat kuten ennenkin. */
+    .stat-help-btn{border-color:transparent !important;background:transparent !important;opacity:0.5;padding:0 3px !important;}
+    .stat-help-btn:hover{opacity:0.9;}
+
+    /* Viimeistely: virstanpylväiden merkit jäävät, prosenttiluvut niiden alla pois */
+    .status-card .ms-labels{display:none !important;}
+    .status-card .milestones{margin-bottom:12px;}
+
+    /* Purkki Matka-näkymässä */
+    #mkJarCard{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface);
+               border:1px solid var(--border);border-radius:16px;padding:14px 18px;margin-bottom:9px;}
+    #mkJarCard .jar-wrap{margin-left:0 !important;}
+</style>
+
+<script>
+(function(){
+    var vg = document.getElementById('viewGame');
+    if(!vg || document.getElementById('mkTabs')) return;
+
+    function el(id){ return document.getElementById(id); }
+    function seuraava(n){ return n ? n.nextElementSibling : null; }
+    function luo(tag, id, cls){ var d=document.createElement(tag); if(id) d.id=id; if(cls) d.className=cls; return d; }
+
+    /* Lohkot nimen mukaan. Avattavan rivin (toggle-row) runko on sen seuraava sisar. */
+    var lapset = Array.prototype.slice.call(vg.children);
+    function riviJossa(teksti){
+        for(var i=0;i<lapset.length;i++){
+            var c=lapset[i];
+            if(c.classList && c.classList.contains('toggle-row') && (c.textContent||'').indexOf(teksti)>-1) return c;
+        }
+        return null;
+    }
+    var status   = vg.querySelector('.status-card'),
+        dgRow    = vg.querySelector('.dg-timer-row'),
+        tasks    = el('taskList'),
+        rutLbl   = tasks ? tasks.previousElementSibling : null,
+        undo     = el('undoBar'),
+        meadow   = el('meadowCard'),
+        jarWrap  = el('jarWrap'),
+        heatmap  = vg.querySelector('.heatmap-card'),
+        sparLbl  = vg.querySelector('.section-lbl'),
+        sparCard = seuraava(sparLbl),
+        footer   = vg.querySelector('.footer-grid'),
+        privacy  = vg.querySelector('.privacy-note'),
+        rDiary   = riviJossa('Päiväkirja'),
+        rBase    = el('baselineToggleRow'),
+        rMentor  = riviJossa('Kuka voi auttaa'),
+        rStats   = riviJossa('Tilastot'),
+        rMs      = riviJossa('Omat virstanpylväät');
+
+    var vT = luo('div','mkV-tanaan','mk-view on'),
+        vM = luo('div','mkV-matka','mk-view'),
+        vU = luo('div','mkV-tuki','mk-view');
+
+    function vie(kohde){ for(var i=1;i<arguments.length;i++){ var n=arguments[i]; if(n) kohde.appendChild(n); } }
+
+    /* ── Niityn lajiselitteet ja ohjeteksti Matka-näkymään; itse niitty jää Tänään-näkymään ── */
+    var extra = luo('div','meadowExtra','meadow-card');
+    if(meadow){
+        var otsikko = luo('div', null, 'lbl');
+        otsikko.innerHTML = '<span class="lbl-dot"></span>Niitty';
+        vie(extra, otsikko, meadow.querySelector('.meadow-legend'), meadow.querySelector('.meadow-note'));
+    }
+
+    /* ── Purkki omaksi kortikseen Matka-näkymään ── */
+    var jarCard = null;
+    if(jarWrap){
+        jarCard = luo('div','mkJarCard');
+        var t = luo('div', null, 'lbl'); t.style.marginBottom='0';
+        t.innerHTML = '<span class="lbl-dot"></span>Purkki';
+        jarCard.appendChild(t);
+        jarCard.appendChild(jarWrap);
+    }
+
+    /* ── Tänään: mittaristo, kiekko, rutiinit, niitty ── */
+    vie(vT, status, dgRow, rutLbl, tasks, undo, meadow, el('signalCard'), el('graceReminder'));
+
+    /* ── Matka ── */
+    vie(vM, jarCard, el('deadlineBar'), el('forecastBar'), extra, el('recoveryPattern'),
+            rMs, el('mseditorBody'), heatmap, el('weekCompareCard'),
+            rStats, el('statsBody'), rBase, el('baselineBody'));
+
+    /* ── Tuki ── */
+    vie(vU, rDiary, rMentor, el('mentorBody'), el('identityCard'), el('identityNudge'),
+            el('whyCard'), el('quoteCard'), el('weekChallengeCard'),
+            sparLbl, sparCard, footer, privacy);
+
+    vg.appendChild(vT); vg.appendChild(vM); vg.appendChild(vU);
+
+    /* ── Alapalkki ── */
+    var tabs = luo('nav','mkTabs');
+    tabs.innerHTML = '<button data-v="tanaan" class="on">Tänään</button><button data-v="matka">Matka</button><button data-v="tuki">Tuki</button>';
+    vg.appendChild(tabs);
+
+    window.mkNayta = function(nimi){
+        [['tanaan',vT],['matka',vM],['tuki',vU]].forEach(function(p){ p[1].classList.toggle('on', p[0]===nimi); });
+        Array.prototype.forEach.call(tabs.children, function(b){ b.classList.toggle('on', b.getAttribute('data-v')===nimi); });
+        try{ window.scrollTo(0,0); }catch(e){}
+        try{ if(typeof updateUI==='function' && typeof g==='function' && g()) updateUI(); }catch(e){}
+        try{ window.dispatchEvent(new Event('resize')); }catch(e){}
+    };
+    tabs.addEventListener('click', function(e){
+        var b = e.target.closest ? e.target.closest('button') : null;
+        if(b) window.mkNayta(b.getAttribute('data-v'));
+    });
+
+    /* ── Tasot pois: ei tasonnousuikkunaa, tilalle pyöreän luvun rivi ── */
+    window.showLvlPop = function(){};
+    var lvlRow = status ? status.querySelector('.lvl-row') : null;
+    if(lvlRow){ var round = luo('div','mkRound'); lvlRow.insertBefore(round, lvlRow.firstChild); }
+    var tasoLuku = el('valLvl'); if(tasoLuku && tasoLuku.parentNode) tasoLuku.parentNode.style.display='none';
+
+    function seuraavaTasaluku(total, tavoite){
+        var askel = tavoite <= 1000 ? 100 : (tavoite <= 10000 ? 500 : 5000);
+        var s = (Math.floor(total/askel)+1)*askel;
+        return s >= tavoite ? tavoite : s;
+    }
+    function fi(n){ try{ return Number(n).toLocaleString('fi-FI'); }catch(e){ return String(n); } }
+
+    function paivitaRivit(){
+        var o; try{ o = (typeof g==='function') ? g() : null; }catch(e){ o=null; }
+        if(!o) return;
+        var total=o.total||0, v=o.v||0, r=el('mkRound');
+        if(r){
+            if(total >= v && v>0){ r.textContent=''; }
+            else{
+                var kohde = seuraavaTasaluku(total, v), ero = kohde-total;
+                r.innerHTML = 'Vielä <b>'+fi(ero)+' XP</b>, niin koossa on '+fi(kohde);
+            }
+        }
+    }
+    if(typeof window.updateUI==='function'){
+        var alkupUI = window.updateUI;
+        window.updateUI = function(){ var x=alkupUI.apply(this,arguments); try{ paivitaRivit(); }catch(e){} return x; };
+    }
+
+    /* Tavoitteen täyttyessä purkki juhlii Matka-näkymässä: se ei voi suurentua ruudun
+       keskelle, jos se on piilotetussa näkymässä. */
+    if(typeof window.explodeJar==='function'){
+        var alkupRajahdys = window.explodeJar;
+        window.explodeJar = function(){
+            var self=this, args=arguments;
+            if(vM.classList.contains('on')) return alkupRajahdys.apply(self,args);
+            window.mkNayta('matka');
+            setTimeout(function(){ alkupRajahdys.apply(self,args); }, 120);
+        };
+    }
+
+    /* Sparrausmuistutus osaa vaihtaa oikeaan näkymään */
+    window.openSparraAndClose = function(){
+        try{ closeSparraOverlay(); }catch(e){}
+        window.mkNayta('tuki');
+        setTimeout(function(){ if(sparLbl && sparLbl.scrollIntoView) sparLbl.scrollIntoView({behavior:'smooth',block:'center'}); }, 60);
+    };
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     ILMOITUKSET: selkeät ilmoitukset molemmissa teemoissa (10.12.2026)
+     Pienet ilmoitukset saavat umpinaisen taustan, jotta niiden alla oleva
+     sivu ei sotke tekstiä. Vaaleassa teemassa tummat koko ruudun ikkunat
+     (sparrausmuistutus, pilven ristiriitaikkuna) saavat vaalean tekstin.
+     ══════════════════════════════════════════════════════════════════════ -->
+<style>
+    /* Tummat koko ruudun ikkunat vaaleassa teemassa: teksti vaaleaksi kuten muissakin hetki-ikkunoissa */
+    :root[data-theme="light"] #sparraOverlay,
+    :root[data-theme="light"] #mkConflict{
+        --w:255,255,255;
+        --text-1:rgba(255,255,255,0.93);--text-2:rgba(255,255,255,0.68);--text-3:rgba(255,255,255,0.45);
+        --surface:rgba(255,255,255,0.042);--surface-2:rgba(255,255,255,0.07);
+        --border:rgba(255,255,255,0.12);--border-2:rgba(255,255,255,0.16);
+        --grad-text:linear-gradient(135deg,#b09fe0 0%,#4dcce4 100%);
+        --cyan:#00c8f0;--purple:#a58ae6;
+        color:var(--text-1);
+    }
+
+    /* Pienet ilmoitukset: umpinainen tausta ja varjo, tumma teema */
+    .day-toast{background:#17171f;border-color:rgba(255,255,255,0.16);color:rgba(255,255,255,0.88);box-shadow:0 8px 26px rgba(0,0,0,0.45);}
+    .first-toast{background:#0e2418;border-color:rgba(34,197,94,0.55);color:#4ade80;box-shadow:0 8px 26px rgba(0,0,0,0.45);}
+    #offlineBadge{background:#2a1708;border-color:rgba(249,115,22,0.5);color:#fdba74;box-shadow:0 6px 20px rgba(0,0,0,0.4);}
+    :root #mkRemoteToast{background:#0c1f27;border-color:rgba(0,200,240,0.45);color:rgba(255,255,255,0.92);box-shadow:0 8px 26px rgba(0,0,0,0.45);}
+    :root #mkSyncChip{background:#17171f;border-color:rgba(255,255,255,0.14);color:rgba(255,255,255,0.75);}
+
+    /* Vaalea teema */
+    :root[data-theme="light"] .day-toast{background:#ffffff;border-color:rgba(34,34,48,0.14);color:#2a2a38;box-shadow:0 8px 26px rgba(34,34,48,0.16);}
+    :root[data-theme="light"] .first-toast{background:#ecfdf3;border-color:rgba(22,163,74,0.4);color:#15803d;box-shadow:0 8px 26px rgba(34,34,48,0.16);}
+    :root[data-theme="light"] #offlineBadge{background:#fff4ec;border-color:rgba(234,88,12,0.4);color:#c2410c;box-shadow:0 6px 20px rgba(34,34,48,0.14);}
+    :root[data-theme="light"] #mkRemoteToast{background:#ffffff;border-color:rgba(10,147,179,0.4);color:#1e1e2a;box-shadow:0 8px 26px rgba(34,34,48,0.18);}
+    :root[data-theme="light"] #mkRemoteToast button{background:#0a93b3;color:#ffffff;}
+    :root[data-theme="light"] #mkSyncChip{background:#ffffff;border-color:rgba(34,34,48,0.14);color:#4a4a5a;box-shadow:0 4px 14px rgba(34,34,48,0.12);}
+</style>
+
 </body>
 </html>
