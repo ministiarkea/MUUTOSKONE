@@ -689,7 +689,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
         </div>
         <div class="ng-divider"></div>
         <div class="ng-label" style="margin-bottom:6px;">Epävarma parametreista?</div>
-        <p class="ng-ai-hint">Kopioi kehote, avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja anna tekoälyn kalibroida ne.</p>
+        <p class="ng-ai-hint">Kopioi kehote, avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja anna tekoälyn kalibroida ne. Liitä lopuksi tekoälyn vastaus alle, niin kentät täyttyvät itsestään.</p>
         <button class="btn-ai" id="copyNgAiBtn" onclick="copyNewGoalPrompt()">Kopioi strategiakehote tälle tavoitteelle</button>
     </div>
 </div>
@@ -936,6 +936,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
         <div style="font-size:12px;color:var(--text-2);line-height:1.75;">Eteneekö tahtini kohti tavoitetta?<br>Mitä pitäisi tehdä enemmän?<br>Mitkä rutiinit tuottavat eniten?</div>
     </div>
     <button class="btn-primary" onclick="openSparraAndClose()" style="max-width:240px;margin:0 auto;">Avaa sparrauskumppani</button>
+    <button class="btn-ghost" onclick="closeSparraOverlay();mkLisaaKuva('tilanne')" style="max-width:240px;width:100%;margin:10px auto 0;">Ota tilannekuva</button>
     <button onclick="closeSparraOverlay()" style="margin-top:14px;background:transparent;border:none;color:var(--text-3);font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;">Muistutettu, ohita</button>
 </div>
 
@@ -970,7 +971,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
     <div class="card card-accent" style="margin-top:16px;">
         <div class="lbl"><span class="lbl-dot"></span>Strategia-apuri</div>
         <p class="ai-desc">Oletko epävarma vaikeuskertoimesta tai rutiineista? Tekoäly auttaa kalibroimaan ne tilanteesi pohjalta. Kopioit kehotteen itse, sinä päätät, mitä tietoja jaat.</p>
-        <ol class="ai-steps"><li>Kopioi kehote alla olevasta napista.</li><li>Avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja liitä se sinne.</li><li>Palaa ja syötä tekoälyn ehdottamat arvot.</li></ol>
+        <ol class="ai-steps"><li>Kopioi kehote alla olevasta napista.</li><li>Avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja liitä se sinne.</li><li>Kun tekoäly antaa lopullisen suosituksen, kopioi koko vastaus ja liitä se alle. Kentät täyttyvät itsestään.</li></ol>
         <button class="btn-ai" id="copyAiBtn" onclick="copySetupAiPrompt()">Kopioi strategiakehote</button>
     </div>
     <div style="text-align:center;margin-top:18px;">
@@ -1077,7 +1078,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
     <!-- NIITTY -->
     <div class="meadow-card" id="meadowCard">
         <div class="meadow-header">
-            <div class="lbl" style="margin-bottom:0;"><span class="lbl-dot"></span>Niitty</div>
+            <div class="lbl" style="margin-bottom:0;"><span class="lbl-dot"></span>Niitty <button class="stat-help-btn" onclick="mkNiittyOhje()" aria-label="Mikä niitty on?">?</button></div>
             <div style="font-size:9px;color:var(--text-3);text-align:right;"><span id="meadowFlowers" style="color:var(--text-2);">—</span> kukkaa · <span id="meadowBees" style="color:var(--text-2);">—</span> mehiläistä<span id="meadowDry" style="display:none;color:#d8a24a;font-weight:600;">—</span></div>
         </div>
         <div class="today-wrap" id="todayWrap" style="display:none">
@@ -1222,7 +1223,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
     <div class="section-lbl">Sparrauskumppani</div>
     <div class="card card-accent">
         <p class="ai-desc">Tarvitsetko ideoita tai lisäpotkua? Kopioi kehote Geminille tai muulle tekoälylle, datasi on mukana valmiiksi. Sinä päätät, mitä tietoja jaat.</p>
-        <ol class="ai-steps"><li>Kopioi kehote alta.</li><li>Avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja liitä se.</li><li>Vastaa kysymyksiin yksi kerrallaan.</li></ol>
+        <ol class="ai-steps"><li>Kopioi kehote alta.</li><li>Avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja liitä se.</li><li>Vastaa kysymyksiin yksi kerrallaan.</li><li>Jos tekoäly ehdottaa uusia rutiineja, liitä sen vastaus alle, niin voit ottaa ne käyttöön.</li></ol>
         <button class="btn-ai" id="copyMentorBtn" onclick="copyMentorPrompt()">Kopioi sparrauskehote</button>
     </div>
 
@@ -1903,6 +1904,18 @@ Merkitse jokaisen perustelun laatu yhdellä näistä:
 
 Tarkista ennen vastaamista: onko jokaisessa rutiiniehdotuksessa merkintä [tutkimus], [mittaus], [käytäntö] tai [arvio]? Jos ei ole, korjaa ennen kuin vastaat.
 
+TALLENNUSLOHKO: Kun annat lopullisen suosituksen (et vielä kysymysvaiheessa), lopeta vastauksesi alla olevaan lohkoon täsmälleen tässä muodossa. Käyttäjä liittää vastauksen Muutoskoneeseen, joka täyttää kentät lohkon perusteella. Älä kirjoita lohkon riveille mitään muuta.
+
+MUUTOSKONE
+Vaikeuskerroin: <1000, 5000, 10000 tai 100000>
+1 XP: <rutiinin nimi>
+5 XP: <rutiinin nimi>
+20 XP: <rutiinin nimi>
+50 XP: <rutiinin nimi>
+Tavoitepäivä: <pp.kk.vvvv>
+
+Rutiinin nimeksi lyhyt nimi ilman selitystä tai merkintää. Jätä Tavoitepäivä-rivi pois, jos et suosittele päivää. Jos käyttäjä valitsee osatavoitteen, tee lohko osatavoitteesta.
+
 Tyyli: Suora ja lämmin. Ei turhia kierroksia. Aloita arviolla.`;
 }
 function copyNewGoalPrompt(){
@@ -1928,6 +1941,7 @@ function copyNewGoalPrompt(){
     params.push(rutiinit.length?`Rutiinit:\n${rutiinit.map(r=>'  · '+r).join('\n')}`:`Rutiinit: EI ASETETTU`);
 
     const txt=mkStrategyPrompt('täyttänyt uuden tavoitteen parametrit', params.join('\n'));
+    if(window.mkVainTeksti) return txt;
     navigator.clipboard.writeText(txt).then(()=>{const b=document.getElementById('copyNgAiBtn');b.innerText='Kopioitu';setTimeout(()=>{b.innerText='Kopioi strategiakehote tälle tavoitteelle';},2200);});
 }
 function copySetupAiPrompt(){
@@ -1950,6 +1964,7 @@ function copySetupAiPrompt(){
     params.push(rutiinit.length?`Rutiinit:\n${rutiinit.map(r=>'  · '+r).join('\n')}`:`Rutiinit: EI ASETETTU`);
 
     const txt=mkStrategyPrompt('täyttänyt parametrit ennen muutoskoneen käynnistystä', params.join('\n'), true);
+    if(window.mkVainTeksti) return txt;
     navigator.clipboard.writeText(txt).then(()=>{const b=document.getElementById('copyAiBtn');b.innerText='Kopioitu';setTimeout(()=>{b.innerText='Kopioi strategiakehote';},2200);});
 }
 function copyAiPrompt(){
@@ -1971,6 +1986,7 @@ function copyAiPrompt(){
     params.push(rutiinit.length?`Rutiinit:\n${rutiinit.map(r=>'  · '+r).join('\n')}`:`Rutiinit: EI ASETETTU`);
 
     const txt=mkStrategyPrompt('jo käynnistänyt muutoskoneen', params.join('\n'));
+    if(window.mkVainTeksti) return txt;
     navigator.clipboard.writeText(txt).then(()=>{const b=document.getElementById('copyAiBtn');b.innerText='Kopioitu';setTimeout(()=>{b.innerText='Kopioi strategiakehote';},2200);});
 }
 function copyMentorPrompt(){
@@ -1986,7 +2002,8 @@ function copyMentorPrompt(){
    Esim: 5 XP – Muistutusviesti – [mittaus] BuzzStream 2025, 8 milj. viestiä: jatkoviestit nostivat vastausmäärää 85 %, mutta data on heidän omansa ja he myyvät jatkoviestityökalua.
    Vain XP-arvot 1, 5, 20 tai 50. Ehdotus ilman merkintää on virheellinen.\n3. Arvioi onko nykyinen tekeminen linjassa tavoitteen kanssa.\n4. Jos vauhti on hiipunut tai käyttäjä kokee tavoitteen liian isoksi, tarjoa mahdollisuutta pilkkoa se pienempään osatavoitteeseen, jonka voi saavuttaa kokonaan ja tuntea onnistumisen. Tee tästä valinnainen, iso tavoite säilyy. Tämä ei ole sama kuin virstanpylväät.\n5. Lopeta yhdellä lauseella.
 
-Tarkista ennen vastaamista: onko jokaisessa rutiiniehdotuksessa merkintä [tutkimus], [mittaus], [käytäntö] tai [arvio]? Jos ei ole, korjaa ennen kuin vastaat.\n\nAloita kohdasta 1.`;
+Tarkista ennen vastaamista: onko jokaisessa rutiiniehdotuksessa merkintä [tutkimus], [mittaus], [käytäntö] tai [arvio]? Jos ei ole, korjaa ennen kuin vastaat.\n\nTALLENNUSLOHKO: Jos ehdotat muutoksia rutiineihin ja käyttäjä haluaa ottaa ne käyttöön, lopeta vastauksesi tähän lohkoon, jonka käyttäjä liittää Muutoskoneeseen. Kirjoita jokaiselle tasolle lopullinen rutiinin nimi, myös niille joita et muuttanut. Lyhyt nimi ilman selitystä tai merkintää:\nMUUTOSKONE\n1 XP: <rutiinin nimi>\n5 XP: <rutiinin nimi>\n20 XP: <rutiinin nimi>\n50 XP: <rutiinin nimi>\n\nAloita kohdasta 1.`;
+    if(window.mkVainTeksti) return txt;
     navigator.clipboard.writeText(txt).then(()=>{const b=document.getElementById('copyMentorBtn');b.innerText='Kopioitu';setTimeout(()=>{b.innerText='Kopioi sparrauskehote';},2200);});
 }
 
@@ -2261,7 +2278,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
   var cv,ctx,W=0,H=148,statCv,statCtx,statKey='',bees=[],growing=[],raf=null,visible=true,onScreen=true;
   var sway=true, lastStatic=0, swayT=0;
   var GRACE=4, RAMP=10, FLOOR=0.42, RAIN_MS=5200;
-  var NIITTYV='24';
+  var NIITTYV='25';
   var revive=null;
   function dryRaw(){
     var go=goal(); if(!go||!go.lastActivityDate) return 0;
@@ -3335,9 +3352,18 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     .status-card .milestones{margin-bottom:12px;}
 
     /* Purkki Matka-näkymässä */
-    #mkJarCard{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface);
-               border:1px solid var(--border);border-radius:16px;padding:14px 18px;margin-bottom:9px;}
+    #mkJarCard{display:flex;align-items:center;gap:20px;background:var(--surface);
+               border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin-bottom:9px;}
     #mkJarCard .jar-wrap{margin-left:0 !important;}
+    #mkJarCard .jar-svg{width:64px !important;height:81px !important;}
+    #mkJarLeft{flex-shrink:0;padding-left:2px;}
+    #mkJarRight{flex:1;min-width:0;}
+    #mkJarSum{font-size:12px;color:var(--text-3);margin-bottom:4px;white-space:nowrap;}
+    #mkJarSum b{font-size:24px;font-weight:200;color:var(--text-1);letter-spacing:-0.5px;}
+    #mkJarRight .forecast-bar,#mkJarRight #deadlineBar{background:none !important;border:none !important;
+               border-top:1px solid var(--border) !important;border-radius:0 !important;padding:9px 0 0 !important;margin:9px 0 0 !important;}
+    /* Niityn selitteet ovat ?-ohjeessa */
+    #meadowCard .meadow-legend,#meadowCard .meadow-note{display:none !important;}
 </style>
 
 <script>
@@ -3382,29 +3408,26 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
 
     function vie(kohde){ for(var i=1;i<arguments.length;i++){ var n=arguments[i]; if(n) kohde.appendChild(n); } }
 
-    /* ── Niityn lajiselitteet ja ohjeteksti Matka-näkymään; itse niitty jää Tänään-näkymään ── */
-    var extra = luo('div','meadowExtra','meadow-card');
-    if(meadow){
-        var otsikko = luo('div', null, 'lbl');
-        otsikko.innerHTML = '<span class="lbl-dot"></span>Niitty';
-        vie(extra, otsikko, meadow.querySelector('.meadow-legend'), meadow.querySelector('.meadow-note'));
-    }
+    /* Niityn lajiselitteet ja ohjeteksti ovat niityn ?-ohjeessa (mkNiittyOhje), joten niitä ei siirretä.
+       Ne jäävät piiloon niittykortin sisälle, mistä ohje kopioi lajilistan. */
 
-    /* ── Purkki omaksi kortikseen Matka-näkymään ── */
+    /* ── Purkki, sato ja ennuste samaan korttiin Matka-näkymän kärkeen ── */
     var jarCard = null;
     if(jarWrap){
         jarCard = luo('div','mkJarCard');
-        var t = luo('div', null, 'lbl'); t.style.marginBottom='0';
-        t.innerHTML = '<span class="lbl-dot"></span>Purkki';
-        jarCard.appendChild(t);
-        jarCard.appendChild(jarWrap);
+        var vasen = luo('div','mkJarLeft'); vasen.appendChild(jarWrap);
+        var oikea = luo('div','mkJarRight');
+        oikea.innerHTML = '<div class="lbl" style="margin-bottom:6px;"><span class="lbl-dot"></span>Sato</div>' +
+                          '<div id="mkJarSum"><b id="mkJarTot">0</b> <span id="mkJarOf"></span></div>';
+        vie(oikea, el('forecastBar'), el('deadlineBar'));
+        jarCard.appendChild(vasen); jarCard.appendChild(oikea);
     }
 
     /* ── Tänään: mittaristo, kiekko, rutiinit, niitty ── */
     vie(vT, status, dgRow, rutLbl, tasks, undo, meadow, el('signalCard'), el('graceReminder'));
 
     /* ── Matka ── */
-    vie(vM, jarCard, el('deadlineBar'), el('forecastBar'), extra, el('recoveryPattern'),
+    vie(vM, jarCard, el('recoveryPattern'),
             rMs, el('mseditorBody'), heatmap, el('weekCompareCard'),
             rStats, el('statsBody'), rBase, el('baselineBody'));
 
@@ -3449,6 +3472,9 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         var o; try{ o = (typeof g==='function') ? g() : null; }catch(e){ o=null; }
         if(!o) return;
         var total=o.total||0, v=o.v||0, r=el('mkRound');
+        var jt=el('mkJarTot'), jo=el('mkJarOf');
+        if(jt) jt.textContent = fi(total);
+        if(jo) jo.textContent = '/ ' + fi(v) + ' XP';
         if(r){
             if(total >= v && v>0){ r.textContent=''; }
             else{
@@ -3480,6 +3506,502 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         window.mkNayta('tuki');
         setTimeout(function(){ if(sparLbl && sparLbl.scrollIntoView) sparLbl.scrollIntoView({behavior:'smooth',block:'center'}); }, 60);
     };
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     LISÄYKSET (17.12.2026): niityn ohje, tekoälyn vastauksen liittäminen ja kuvat
+     ──────────────────────────────────────────────────────────────────────
+     1. mkNiittyOhje(): niityn ?-nappi avaa ohjekortin, jossa on lajilista.
+     2. Tekoälyn vastaus: kehotteet pyytävät vastauksen loppuun MUUTOSKONE-
+        lohkon. Liittämiskenttä täyttää aloitussivun ja uuden tavoitteen
+        lomakkeen kentät; sparrauksessa se avaa rutiinien muokkauksen
+        valmiiksi täytettynä. Mitään ei tallenneta ennen kuin käyttäjä
+        painaa Käynnistä, Lisää tavoite tai Tallenna.
+     3. Kuvat ja tiedostot: lähtötilanne ja matkan varrelta. Kuvat pakataan,
+        PDF-, CSV- ja tekstitiedostot (.txt) tallennetaan sellaisenaan, vain
+        tälle laitteelle (IndexedDB, ei osa tallennettua tilaa eikä pilveä).
+        Tiedostotyypit on rajattu niihin, jotka jakovalikko päästää läpi
+        kaikissa selaimissa. Jaa-napit lähettävät kehotteen ja liitteet
+        puhelimen jakovalikkoon.
+     ══════════════════════════════════════════════════════════════════════ -->
+<style>
+    .mk-imp{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);text-align:left;}
+    .mk-imp-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:8px;}
+    .mk-imp textarea{display:block;width:100%;min-height:74px;resize:vertical;background:var(--surface);border:1px solid var(--border);
+            border-radius:10px;color:var(--text-1);font-size:12px;line-height:1.5;padding:10px 12px;box-sizing:border-box;}
+    .mk-imp-btn{display:block;width:100%;margin-top:8px;}
+    .mk-imp-msg{font-size:11px;line-height:1.55;margin-top:8px;color:var(--text-2);}
+    .mk-imp-msg:empty{display:none;}
+    .mk-imp-msg.ok{color:var(--green,#22c55e);}
+    .mk-imp-msg.virhe{color:#e0807a;}
+    .mk-jaa{display:none;width:100%;margin-top:8px;}
+    .mk-jaa-vihje{display:none;font-size:10px;color:var(--text-3);line-height:1.5;margin-top:6px;}
+
+    .mk-kuvat{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:10px;scrollbar-width:none;}
+    .mk-kuvat::-webkit-scrollbar{display:none;}
+    .mk-peukalo{flex:0 0 64px;height:64px;border-radius:10px;border:1px solid var(--border);background:var(--surface) center/cover no-repeat;
+            position:relative;cursor:pointer;padding:0;}
+    .mk-peukalo span{position:absolute;left:4px;bottom:4px;font-size:8px;background:rgba(0,0,0,0.6);color:#fff;border-radius:4px;padding:1px 4px;letter-spacing:0.5px;}
+    .mk-tiedosto{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;}
+    .mk-tiedosto b{font-size:11px;letter-spacing:1.5px;color:var(--cyan);font-weight:600;}
+    .mk-tiedosto i{font-style:normal;font-size:8px;color:var(--text-3);max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:10px;}
+    .mk-kuva-lisaa{flex:0 0 auto;height:64px;padding:0 14px;border-radius:10px;border:1px dashed var(--border-2);background:transparent;
+            color:var(--text-2);font-family:inherit;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;white-space:nowrap;}
+    #mkKuvatKortti{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 18px;margin-bottom:9px;}
+    #mkKuvatKortti .lbl{margin-bottom:0;}
+    .mk-kuvat-osa{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);margin-top:14px;}
+    .mk-kuvat-vihje{font-size:10px;color:var(--text-3);line-height:1.55;margin-top:12px;}
+
+    #mkKuvaOverlay{position:fixed;inset:0;z-index:9700;display:none;align-items:center;justify-content:center;background:rgba(5,5,10,0.95);padding:18px;}
+    #mkKuvaOverlay.show{display:flex;}
+    .mkk-box{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;}
+    .mkk-box img{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000;}
+    .mkk-tiedosto{display:none;flex-direction:column;align-items:center;gap:8px;padding:28px 18px;border-radius:12px;
+            background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);color:#fff;text-align:center;}
+    .mkk-tiedosto .mkk-ext{font-size:26px;font-weight:200;letter-spacing:3px;color:#4dcce4;}
+    .mkk-tiedosto .mkk-nimi{font-size:13px;word-break:break-word;}
+    .mkk-tiedosto .mkk-koko{font-size:10px;color:rgba(255,255,255,0.55);letter-spacing:1px;}
+    .mkk-tiedosto button{margin-top:6px;padding:10px 18px;border-radius:10px;border:1px solid rgba(77,204,228,0.5);background:transparent;color:#4dcce4;
+            font-family:inherit;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;}
+    .mkk-meta{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.65);text-align:center;}
+    .mkk-box textarea{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);color:#fff;border-radius:10px;padding:10px 12px;
+            font-size:12px;min-height:52px;resize:vertical;box-sizing:border-box;}
+    .mkk-box textarea::placeholder{color:rgba(255,255,255,0.4);}
+    .mkk-row{display:flex;gap:8px;}
+    .mkk-row button{flex:1;padding:12px;border-radius:10px;font-family:inherit;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+            background:transparent;border:1px solid rgba(255,255,255,0.2);color:#fff;}
+    .mkk-row .mkk-del{color:#f0a19b;border-color:rgba(240,120,110,0.4);}
+
+    .mk-ohje-laji{grid-template-columns:1fr !important;gap:7px !important;margin:2px 0 14px !important;}
+    .mk-ohje-laji .mdl{font-size:12px;line-height:1.45;align-items:flex-start;gap:8px;color:var(--text-2);}
+    .mk-ohje-laji .mdl i{width:8px;height:8px;margin-top:5px;}
+    .mk-ohje-laji .mdl b{color:var(--text-1);min-width:40px;}
+    .mk-ohje-ver{font-size:9px;color:var(--text-3);opacity:0.6;text-align:right;margin-top:4px;}
+</style>
+
+<div id="mkKuvaOverlay" onclick="if(event.target===this)mkSuljeKuva()">
+    <div class="mkk-box">
+        <img id="mkkImg" alt="">
+        <div class="mkk-tiedosto" id="mkkTiedosto"><div class="mkk-ext" id="mkkExt"></div><div class="mkk-nimi" id="mkkNimi"></div><div class="mkk-koko" id="mkkKoko"></div><button type="button" onclick="mkAvaaTiedosto()">Avaa tiedosto</button></div>
+        <div class="mkk-meta" id="mkkMeta"></div>
+        <textarea id="mkkNote" placeholder="Muistiinpano (valinnainen)"></textarea>
+        <div class="mkk-row"><button class="mkk-del" onclick="mkPoistaKuva()">Poista</button><button onclick="mkSuljeKuva()">Sulje</button></div>
+    </div>
+</div>
+
+<script>
+(function(){
+    function el(id){ return document.getElementById(id); }
+    function fi(n){ try{ return Number(n).toLocaleString('fi-FI'); }catch(e){ return String(n); } }
+    function pad(n){ n=String(n); return n.length<2 ? '0'+n : n; }
+    function pvm(ts){ var d=new Date(ts); return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear(); }
+    function pvmLyh(ts){ var d=new Date(ts); return d.getDate()+'.'+(d.getMonth()+1)+'.'; }
+    function isoPvm(ts){ var d=new Date(ts); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+    function isoFi(s){ var m=String(s).split('-'); return m.length===3 ? (+m[2])+'.'+(+m[1])+'.'+m[0] : s; }
+    function valayta(n){ if(!n) return; n.classList.remove('mk-flash'); void n.offsetWidth; n.classList.add('mk-flash'); setTimeout(function(){ n.classList.remove('mk-flash'); },2200); }
+    function nykyinen(){ try{ return (typeof g==='function') ? g() : null; }catch(e){ return null; } }
+    function gid(){
+        var o=nykyinen(); if(!o) return 'uusi';
+        if(!o.id){ o.id=Date.now(); try{ save(); }catch(e){} }
+        return String(o.id);
+    }
+    var PILVI = !!el('mkCloudSplash');
+
+    /* ════ 1. Niityn ohje ════ */
+    window.mkNiittyOhje = function(){
+        try{ SG.niitty = {k:'Niitty', t:'Mikä niitty on?', b:[], e:[], tip:''}; }catch(e){ return; }
+        openSetupGuide('niitty');
+        var leg = document.querySelector('#meadowCard .meadow-legend');
+        var ver = el('meadowVer') ? el('meadowVer').textContent : '';
+        function p(t){ return '<p style="margin-bottom:10px;">'+t+'</p>'; }
+        el('sgcBody').innerHTML =
+            p('Niitty näyttää tekemisesi. Jokainen kuitattu rutiini istuttaa kukan, ja mitä isompi teko, sitä harvinaisempi kukka.') +
+            (leg ? '<div class="meadow-legend mk-ohje-laji">'+leg.innerHTML+'</div>' : '') +
+            p('Mehiläiset ovat kertymäkerroin: mitä pidempään jatkat, sitä useampi kerää satoa purkkiin. Purkki ja sato löytyvät Matka-välilehdeltä.') +
+            p('Jos tulee tauko, niitty kuivuu. Kun palaat, sade herättää sen.') +
+            p('Napauta kukkaa niityllä tai Tänään kukkineet -rivillä, niin näet mistä rutiinista ja milloin se syntyi. Samasta kohdasta voit poistaa väärän kuittauksen.') +
+            (ver ? '<div class="mk-ohje-ver">Niitty '+ver+'</div>' : '');
+    };
+
+    /* ════ 2. Tekoälyn vastauksen lukeminen ════ */
+    var TASOT=[1000,5000,10000,100000];
+    function siisti(t){
+        t = String(t).replace(/\*\*|__|`/g,'').replace(/\[(tutkimus|mittaus|käytäntö|kaytanto|arvio)\].*$/i,'').trim();
+        var katko = t.search(/\s[–—-]\s|\s\(/);
+        if(katko>0) t = t.slice(0,katko);
+        return t.replace(/^["'“”]+|["'“”]+$/g,'').replace(/[.,;:]+$/,'').trim().slice(0,80);
+    }
+    function pvmIso(s){
+        var m=String(s).match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+        m=String(s).match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/); if(m) return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);
+        return null;
+    }
+    window.mkLueVastaus = function(teksti){
+        if(!teksti) return null;
+        var t = String(teksti).replace(/\r/g,''), iso = t.toUpperCase(), kohdat = [], i = -1;
+        while((i = iso.indexOf('MUUTOSKONE', i+1)) >= 0) kohdat.push(i);
+        /* Viimeisin lohko voittaa. Jos tekoäly mainitsee Muutoskoneen vielä lohkon jälkeen, kokeillaan aiempia. */
+        for(var j = kohdat.length-1; j >= 0; j--){ var r = lueOsa(t.slice(kohdat[j]+10)); if(r) return r; }
+        return lueOsa(t);
+    };
+    function lueOsa(osa){
+        var tulos = {}, n = 0;
+        osa.split('\n').forEach(function(rivi){
+            var r = rivi.replace(/\*\*|__/g,'').replace(/^[\s>*\-•·#]+/,'').trim(), m;
+            if((m = r.match(/^vaikeus\S*\s*[:：=]\s*(.+)$/i))){
+                var luku = parseInt(m[1].replace(/[^\d]/g,''),10);
+                if(luku && luku < 1e7){ tulos.v = TASOT.reduce(function(a,b){ return Math.abs(b-luku)<Math.abs(a-luku)?b:a; }); n++; }
+            }else if((m = r.match(/^(1|5|20|50)\s*xp\s*[:：=\-–—]\s*(.+)$/i))){
+                var nimi = siisti(m[2]);
+                if(nimi && !/^<.*>$/.test(nimi)){ tulos['r'+m[1]] = nimi; n++; }
+            }else if((m = r.match(/^tavoitep[äa]iv[äa]\S*\s*[:：=]\s*(.+)$/i))){
+                var d = pvmIso(m[1]); if(d){ tulos.deadline = d; n++; }
+            }
+        });
+        tulos.n = n;
+        return n ? tulos : null;
+    }
+
+    var KENTAT = {
+        setup:{v:'inV', r1:'inR1', r5:'inR5', r20:'inR20', r50:'inR50', deadline:'inDeadline', nappi:'Käynnistä'},
+        ng:   {v:'ngV', r1:'ngR1', r5:'ngR5', r20:'ngR20', r50:'ngR50', deadline:'ngDeadline', nappi:'Lisää tavoite'}
+    };
+    function viesti(kohde, teksti, laji){ var m=el('mkImpMsg_'+kohde); if(m){ m.className='mk-imp-msg'+(laji?' '+laji:''); m.textContent=teksti; } }
+
+    window.mkTuoVastaus = function(kohde){
+        var ta = el('mkImp_'+kohde); if(!ta) return;
+        var t = window.mkLueVastaus(ta.value);
+        if(!t){
+            viesti(kohde, ta.value.trim()
+                ? 'Vastauksesta ei löytynyt MUUTOSKONE-lohkoa. Liitä tekoälyn viimeinen vastaus kokonaan, tai pyydä sitä kirjoittamaan tallennuslohko.'
+                : 'Liitä ensin tekoälyn vastaus kenttään.', 'virhe');
+            return;
+        }
+        var rut = ['r1','r5','r20','r50'].filter(function(a){ return t[a]; });
+
+        if(kohde==='sparraus'){
+            if(!rut.length){ viesti(kohde,'Lohkossa ei ollut rutiineja.','virhe'); return; }
+            openEditRoutinesOverlay();
+            rut.forEach(function(a){ var e=el('erR'+a.slice(1)); if(e){ e.value=t[a]; valayta(e.parentElement||e); } });
+            viesti(kohde, 'Rutiinit odottavat tallennusta: tarkista ne ja paina Tallenna.', 'ok');
+            return;
+        }
+
+        var map = KENTAT[kohde], eka = null;
+        ['v','r1','r5','r20','r50','deadline'].forEach(function(a){
+            if(t[a]===undefined) return;
+            var e = el(map[a]); if(!e) return;
+            e.value = String(t[a]);
+            e.dispatchEvent(new Event('input',{bubbles:true}));
+            e.dispatchEvent(new Event('change',{bubbles:true}));
+            var laatikko = e.closest('.xp-row,.ng-xp-row,.ng-section,.card') || e;
+            valayta(laatikko);
+            if(!eka) eka = laatikko;
+        });
+        var osat = [];
+        if(t.v) osat.push('vaikeuskerroin '+fi(t.v)+' XP');
+        if(rut.length) osat.push(rut.length+(rut.length===1?' rutiini':' rutiinia'));
+        if(t.deadline) osat.push('tavoitepäivä '+isoFi(t.deadline));
+        viesti(kohde, 'Täytetty: '+osat.join(', ')+'. Tarkista kentät ja paina '+map.nappi+'.', 'ok');
+        if(eka) setTimeout(function(){ try{ eka.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} },80);
+    };
+
+    function tuontiLaatikko(kohde, nappi){
+        var d = document.createElement('div');
+        d.className = 'mk-imp'; d.id = 'mkImpBox_'+kohde;
+        d.innerHTML = '<div class="mk-imp-lbl">Liitä tekoälyn vastaus</div>' +
+            '<textarea id="mkImp_'+kohde+'" rows="3" placeholder="Liitä tähän tekoälyn koko vastaus. Muutoskone poimii sen lopusta MUUTOSKONE-lohkon."></textarea>' +
+            '<button class="btn-ghost mk-imp-btn" onclick="mkTuoVastaus(\''+kohde+'\')">'+nappi+'</button>' +
+            '<div class="mk-imp-msg" id="mkImpMsg_'+kohde+'"></div>';
+        return d;
+    }
+    function jakoNappi(kohde){
+        var f = document.createDocumentFragment();
+        var b = document.createElement('button');
+        b.className = 'btn-ghost mk-jaa'; b.id = 'mkJaa_'+kohde; b.type = 'button';
+        b.textContent = 'Jaa kehote ja liitteet';
+        b.onclick = function(){ window.mkJaa(kohde); };
+        var v = document.createElement('div');
+        v.className = 'mk-jaa-vihje'; v.id = 'mkJaaV_'+kohde;
+        v.textContent = 'Avaa jakovalikon, josta valitset tekoälysovelluksen. Kehote kopioituu myös leikepöydälle, jos sovellus ottaa vastaan vain liitteet.';
+        f.appendChild(b); f.appendChild(v);
+        return f;
+    }
+    function lisaaJalkeen(viite, solmu){ if(viite && viite.parentNode) viite.parentNode.insertBefore(solmu, viite.nextSibling); }
+
+    [['setup','copyAiBtn','Täytä kentät'],['ng','copyNgAiBtn','Täytä kentät'],['sparraus','copyMentorBtn','Ota rutiinit käyttöön']].forEach(function(x){
+        var nappi = el(x[1]); if(!nappi || el('mkImpBox_'+x[0])) return;
+        var laatikko = tuontiLaatikko(x[0], x[2]);
+        lisaaJalkeen(nappi, laatikko);
+        laatikko.parentNode.insertBefore(jakoNappi(x[0]), laatikko);
+    });
+
+    /* ════ 3. Kuvat ════ */
+    var KUVAT = [], URLIT = {}, db = null;
+    function avaa(){
+        return new Promise(function(res, rej){
+            if(db) return res(db);
+            if(!window.indexedDB) return rej(new Error('IndexedDB puuttuu'));
+            var r = indexedDB.open('muutoskone-kuvat', 1);
+            r.onupgradeneeded = function(){ var d=r.result; if(!d.objectStoreNames.contains('kuvat')) d.createObjectStore('kuvat',{keyPath:'id'}); };
+            r.onsuccess = function(){ db = r.result; res(db); };
+            r.onerror = function(){ rej(r.error); };
+        });
+    }
+    function tx(tila, fn){
+        return avaa().then(function(d){ return new Promise(function(res, rej){
+            var t = d.transaction('kuvat', tila), pyynto = fn(t.objectStore('kuvat'));
+            t.oncomplete = function(){ res(pyynto ? pyynto.result : undefined); };
+            t.onerror = function(){ rej(t.error); }; t.onabort = function(){ rej(t.error); };
+        }); });
+    }
+    function tallenna(rec){ return tx('readwrite', function(st){ return st.put(rec); }); }
+    function url(k){ if(!URLIT[k.id]) URLIT[k.id] = URL.createObjectURL(k.blob); return URLIT[k.id]; }
+
+    function pakkaa(file){
+        return new Promise(function(res, rej){
+            var u = URL.createObjectURL(file), img = new Image();
+            img.onload = function(){
+                var M = 1400, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, M/Math.max(w,h));
+                var c = document.createElement('canvas'); c.width = Math.max(1,Math.round(w*s)); c.height = Math.max(1,Math.round(h*s));
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(u);
+                c.toBlob(function(b){ b ? res(b) : rej(new Error('pakkaus epäonnistui')); }, 'image/jpeg', 0.82);
+            };
+            img.onerror = function(){ URL.revokeObjectURL(u); rej(new Error('kuva ei aukea')); };
+            img.src = u;
+        });
+    }
+
+    /* Sallitut: kuvat sekä PDF, CSV ja tekstitiedosto. Nämä menevät jakovalikon läpi kaikissa selaimissa. */
+    function tunnista(f){
+        var n = (f.name||'').toLowerCase(), t = f.type || '';
+        if(/^image\//.test(t) || /\.(jpe?g|png|gif|webp|heic|heif)$/.test(n)) return 'kuva';
+        if(/\.pdf$/.test(n) || t==='application/pdf') return 'application/pdf';
+        if(/\.csv$/.test(n) || t==='text/csv') return 'text/csv';
+        if(/\.txt$/.test(n) || t==='text/plain') return 'text/plain';
+        return null;
+    }
+    function onKuva(k){ return !k.tyyppi || /^image\//.test(k.tyyppi); }
+    function paate(k){ return k.tyyppi==='application/pdf' ? 'PDF' : k.tyyppi==='text/csv' ? 'CSV' : k.tyyppi==='text/plain' ? 'TXT' : 'KUVA'; }
+    function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var MAKSIMI = 10*1024*1024;
+
+    var valitsin = document.createElement('input');
+    valitsin.type = 'file'; valitsin.accept = 'image/*,.pdf,.csv,.txt,application/pdf,text/csv,text/plain'; valitsin.multiple = true; valitsin.style.display = 'none';
+    document.body.appendChild(valitsin);
+    var odottaa = null;
+    window.mkLisaaKuva = function(laji, kohde){
+        odottaa = { laji: laji, goalId: kohde==='uusi' ? 'uusi' : gid() };
+        valitsin.value = '';
+        valitsin.click();
+    };
+    valitsin.addEventListener('change', function(){
+        var tiedostot = Array.prototype.slice.call(valitsin.files || []), o = odottaa;
+        if(!tiedostot.length || !o) return;
+        var viimeisin = null, virheita = 0, vaaria = 0, isoja = 0;
+        tiedostot.reduce(function(ketju, f, i){
+            var tyyppi = tunnista(f);
+            if(!tyyppi){ vaaria++; return ketju; }
+            if(tyyppi!=='kuva' && f.size > MAKSIMI){ isoja++; return ketju; }
+            return ketju.then(function(){
+                return tyyppi==='kuva' ? pakkaa(f) : f.slice(0, f.size, tyyppi);
+            }).then(function(b){
+                var rec = { id:'k'+Date.now()+'_'+i+Math.random().toString(36).slice(2,6), goalId:o.goalId, kind:o.laji, ts:Date.now(), note:'', blob:b,
+                            tyyppi: tyyppi==='kuva' ? 'image/jpeg' : tyyppi, nimi: tyyppi==='kuva' ? '' : (f.name||'tiedosto') };
+                return tallenna(rec).then(function(){ KUVAT.push(rec); viimeisin = rec; });
+            }).catch(function(e){ console.warn('Liitettä ei lisätty', e); virheita++; });
+        }, Promise.resolve()).then(function(){
+            piirra();
+            var viestit = [];
+            if(vaaria) viestit.push('Lisätä voi kuvia, PDF-tiedostoja, CSV-taulukoita ja tekstitiedostoja (.txt). '+(vaaria===1?'Yksi tiedosto jäi':vaaria+' tiedostoa jäi')+' pois. Excelistä saat CSV:n valitsemalla Tallenna nimellä → CSV.');
+            if(isoja) viestit.push((isoja===1?'Yksi tiedosto on':isoja+' tiedostoa on')+' yli 10 Mt, joten se jäi pois.');
+            if(virheita) viestit.push(virheita===1 ? 'Yhtä liitettä ei voitu lisätä. Jos se on kuva, kokeile JPEG- tai PNG-muotoa.' : virheita+' liitettä jäi lisäämättä. Kuvista toimivat varmimmin JPEG ja PNG.');
+            if(viestit.length) alert(viestit.join('\n\n'));
+            if(viimeisin && o.laji==='tilanne' && tiedostot.length===1) window.mkKatsoKuva(viimeisin.id);
+        });
+    });
+
+    var katsottava = null, muistiAjastin = null;
+    window.mkKatsoKuva = function(id){
+        var k = KUVAT.filter(function(x){ return x.id===id; })[0]; if(!k) return;
+        katsottava = k;
+        var kuva = onKuva(k);
+        el('mkkImg').style.display = kuva ? '' : 'none';
+        el('mkkTiedosto').style.display = kuva ? 'none' : 'flex';
+        if(kuva){ el('mkkImg').src = url(k); }
+        else{
+            el('mkkImg').removeAttribute('src');
+            el('mkkExt').textContent = paate(k);
+            el('mkkNimi').textContent = k.nimi || 'tiedosto';
+            var kt = k.blob && k.blob.size ? k.blob.size : 0;
+            el('mkkKoko').textContent = kt >= 1048576 ? (kt/1048576).toFixed(1).replace('.',',')+' Mt' : Math.max(1,Math.round(kt/1024))+' kt';
+        }
+        el('mkkMeta').textContent = (k.kind==='lahto' ? 'Lähtötilanne' : kuva ? 'Tilannekuva' : 'Matkan varrelta') + ' · ' + pvm(k.ts);
+        el('mkkNote').value = k.note || '';
+        el('mkKuvaOverlay').classList.add('show');
+    };
+    window.mkAvaaTiedosto = function(){ if(katsottava) window.open(url(katsottava), '_blank'); };
+    el('mkkNote').addEventListener('input', function(){
+        if(!katsottava) return;
+        katsottava.note = this.value;
+        var k = katsottava; clearTimeout(muistiAjastin);
+        muistiAjastin = setTimeout(function(){ tallenna(k).catch(function(){}); }, 500);
+    });
+    window.mkSuljeKuva = function(){
+        if(katsottava){ clearTimeout(muistiAjastin); tallenna(katsottava).catch(function(){}); }
+        el('mkKuvaOverlay').classList.remove('show'); katsottava = null; piirra();
+    };
+    window.mkPoistaKuva = function(){
+        var k = katsottava; if(!k) return;
+        if(!confirm(onKuva(k) ? 'Poistetaanko kuva? Sitä ei voi palauttaa.' : 'Poistetaanko tiedosto? Sitä ei voi palauttaa.')) return;
+        tx('readwrite', function(st){ return st.delete(k.id); }).then(function(){
+            KUVAT = KUVAT.filter(function(x){ return x.id!==k.id; });
+            if(URLIT[k.id]){ URL.revokeObjectURL(URLIT[k.id]); delete URLIT[k.id]; }
+            katsottava = null; el('mkKuvaOverlay').classList.remove('show'); piirra();
+        });
+    };
+
+    function lista(goalId, laji){
+        return KUVAT.filter(function(k){ return k.goalId===goalId && (!laji || k.kind===laji); }).sort(function(a,b){ return a.ts-b.ts; });
+    }
+    function peukalo(k){
+        if(!onKuva(k)) return '<button class="mk-peukalo mk-tiedosto" type="button" onclick="mkKatsoKuva(\''+k.id+'\')" title="'+esc(k.nimi)+'"><b>'+paate(k)+'</b><i>'+esc(k.nimi)+'</i><span>'+pvmLyh(k.ts)+'</span></button>';
+        return '<button class="mk-peukalo" type="button" onclick="mkKatsoKuva(\''+k.id+'\')" style="background-image:url('+url(k)+')"><span>'+pvmLyh(k.ts)+'</span></button>';
+    }
+    function rivi(goalId, laji, teksti){
+        return lista(goalId, laji).map(peukalo).join('') +
+            '<button class="mk-kuva-lisaa" type="button" onclick="mkLisaaKuva(\''+laji+'\',\''+(goalId==='uusi'?'uusi':'')+'\')">'+teksti+'</button>';
+    }
+
+    /* Kuvarivit lähtötilannekenttien alle */
+    [['setup','inBaseline'],['ng','ngBaseline']].forEach(function(x){
+        var kentta = el(x[1]); if(!kentta || el('mkKuvat_'+x[0])) return;
+        var viite = x[0]==='ng' ? (kentta.closest('.ng-input') || kentta) : kentta;
+        var d = document.createElement('div'); d.className = 'mk-kuvat'; d.id = 'mkKuvat_'+x[0];
+        lisaaJalkeen(viite, d);
+    });
+
+    /* Kuvat-kortti Matka-näkymään purkin alle */
+    var kortti = document.createElement('div');
+    kortti.id = 'mkKuvatKortti';
+    var jc = el('mkJarCard');
+    if(jc) lisaaJalkeen(jc, kortti);
+    else { var fg = document.querySelector('#viewGame .footer-grid'); if(fg && fg.parentNode) fg.parentNode.insertBefore(kortti, fg); }
+
+    function piirraKortti(){
+        var o = nykyinen(); if(!o){ kortti.innerHTML=''; return; }
+        var id = gid();
+        var onKuvia = lista(id).length > 0;
+        kortti.innerHTML =
+            '<div class="lbl"><span class="lbl-dot"></span>Kuvat ja tiedostot</div>' +
+            '<div class="mk-kuvat-osa">Lähtötilanne</div><div class="mk-kuvat">'+rivi(id,'lahto','+ Lisää')+'</div>' +
+            '<div class="mk-kuvat-osa">Matkan varrelta</div><div class="mk-kuvat">'+rivi(id,'tilanne','+ Lisää')+'</div>' +
+            '<div class="mk-kuvat-vihje">Kuvia, PDF-tiedostoja, CSV-taulukoita ja tekstitiedostoja (.txt). Ne tallentuvat vain tälle laitteelle'+(PILVI?' eivätkä siirry pilveen':'')+' ja kulkevat sparrauskehotteen mukana tekoälylle, kun jaat ne.</div>' +
+            (onKuvia ? '<button class="btn-ai" type="button" style="margin-top:12px;" onclick="mkJaa(\'kortti\')">Jaa liitteet ja sparrauskehote</button>' : '');
+    }
+    function piirra(){
+        var s = el('mkKuvat_setup'); if(s) s.innerHTML = rivi('uusi','lahto','+ Kuva tai tiedosto');
+        var n = el('mkKuvat_ng');    if(n) n.innerHTML = rivi('uusi','lahto','+ Kuva tai tiedosto');
+        piirraKortti();
+        var uusia = lista('uusi').length > 0, omia = nykyinen() ? lista(gid()).length > 0 : false;
+        [['setup',uusia],['ng',uusia],['sparraus',omia]].forEach(function(x){
+            var b = el('mkJaa_'+x[0]), v = el('mkJaaV_'+x[0]);
+            if(b) b.style.display = x[1] ? 'block' : 'none';
+            if(v) v.style.display = x[1] ? 'block' : 'none';
+        });
+    }
+    window.mkPiirraKuvat = piirra;
+
+    /* Jakaminen tekoälylle */
+    function jaettavat(goalId){
+        var l = lista(goalId);
+        if(l.length > 8){
+            var lahto = l.filter(function(k){ return k.kind==='lahto'; }).slice(0,2);
+            l = lahto.concat(l.filter(function(k){ return k.kind==='tilanne'; }).slice(-(8-lahto.length)));
+        }
+        return l;
+    }
+    function kuvaus(k){ return (onKuva(k) ? 'kuva ' : 'tiedosto '+(k.nimi||'')+', ') + pvm(k.ts) + (k.note ? ' ('+k.note+')' : ''); }
+    function liiteteksti(l){
+        var kuvia = l.filter(onKuva).length, muita = l.length - kuvia, maara = [];
+        if(kuvia) maara.push(kuvia+(kuvia===1?' kuva':' kuvaa'));
+        if(muita) maara.push(muita+(muita===1?' tiedosto':' tiedostoa'));
+        var lahto = l.filter(function(k){ return k.kind==='lahto'; }).map(kuvaus);
+        var til = l.filter(function(k){ return k.kind==='tilanne'; }).map(kuvaus);
+        var r = '\n\nLIITTEET: '+maara.join(' ja ')+'.';
+        if(lahto.length) r += ' Lähtötilanne: '+lahto.join('; ')+'.';
+        if(til.length) r += ' Matkan varrelta: '+til.join('; ')+'.';
+        return r + ' Käytä liitteitä lähtötilanteen ja edistymisen arvioinnissa. Kerro, mitä niistä näet, ja erota havainnot omista arvioistasi.';
+    }
+    window.mkJaa = function(kohde){
+        var uusi = (kohde==='setup' || kohde==='ng');
+        var l = jaettavat(uusi ? 'uusi' : gid());
+        var fn = kohde==='setup' ? window.copySetupAiPrompt : kohde==='ng' ? window.copyNewGoalPrompt : window.copyMentorPrompt;
+        var teksti = '';
+        window.mkVainTeksti = true;
+        try{ teksti = fn() || ''; }catch(e){ teksti = ''; } finally{ window.mkVainTeksti = false; }
+        if(l.length) teksti += liiteteksti(l);
+        var tiedostot = l.map(function(k){
+            if(onKuva(k)) return new File([k.blob], 'muutoskone-'+(k.kind==='lahto'?'lahtotilanne':'tilannekuva')+'-'+isoPvm(k.ts)+'.jpg', {type:'image/jpeg'});
+            return new File([k.blob], (k.nimi||'tiedosto').replace(/[\\/:*?"<>|]/g,'_'), {type:k.tyyppi});
+        });
+        try{ if(navigator.clipboard) navigator.clipboard.writeText(teksti).catch(function(){}); }catch(e){}
+        var voi = false;
+        try{ voi = !!(navigator.share && navigator.canShare && navigator.canShare({files:tiedostot})); }catch(e){}
+        if(voi){
+            navigator.share({files:tiedostot, text:teksti}).catch(function(err){
+                if(err && err.name==='AbortError') return;
+                alert('Jakaminen ei onnistunut. Kehote on kopioitu leikepöydälle: liitä se tekoälyyn ja lisää liitteet sinne itse.');
+            });
+        }else{
+            alert('Tämä selain ei osaa jakaa liitteitä suoraan. Kehote on kopioitu leikepöydälle: liitä se tekoälyyn ja lisää liitteet sinne itse.');
+        }
+    };
+
+    /* Uuden tavoitteen kuvat siirtyvät tavoitteelle, kun se luodaan; peruttaessa ne poistetaan */
+    function siirraOdottavat(){
+        var o = nykyinen(); if(!o) return;
+        var id = gid();
+        lista('uusi').forEach(function(k){ k.goalId = id; tallenna(k).catch(function(){}); });
+        piirra();
+    }
+    function poistaOdottavat(){
+        var l = lista('uusi'); if(!l.length) return;
+        l.forEach(function(k){ tx('readwrite', function(st){ return st.delete(k.id); }).catch(function(){}); if(URLIT[k.id]){ URL.revokeObjectURL(URLIT[k.id]); delete URLIT[k.id]; } });
+        KUVAT = KUVAT.filter(function(k){ return k.goalId!=='uusi'; });
+        piirra();
+    }
+    var lisataan = false;
+    if(typeof window.start==='function'){
+        var alkStart = window.start;
+        window.start = function(){ var r = alkStart.apply(this, arguments); try{ siirraOdottavat(); }catch(e){} return r; };
+    }
+    if(typeof window.addNewGoal==='function'){
+        var alkLisaa = window.addNewGoal;
+        window.addNewGoal = function(){ lisataan = true; var r; try{ r = alkLisaa.apply(this, arguments); } finally{ lisataan = false; } try{ siirraOdottavat(); }catch(e){} return r; };
+    }
+    if(typeof window.closeNewGoal==='function'){
+        var alkSulje = window.closeNewGoal;
+        window.closeNewGoal = function(){
+            var r = alkSulje.apply(this, arguments);
+            if(!lisataan){
+                poistaOdottavat();
+                var ta = el('mkImp_ng'); if(ta) ta.value = '';
+                viesti('ng','','');
+            }
+            return r;
+        };
+    }
+    if(typeof window.render==='function'){
+        var alkRender = window.render;
+        window.render = function(){ var r = alkRender.apply(this, arguments); try{ piirra(); }catch(e){} return r; };
+    }
+
+    avaa().then(function(){ return tx('readonly', function(st){ return st.getAll(); }); })
+          .then(function(kaikki){ KUVAT = kaikki || []; piirra(); })
+          .catch(function(e){ console.warn('Kuvia ei voitu ladata', e); piirra(); });
 })();
 </script>
 
