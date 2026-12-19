@@ -689,7 +689,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
         </div>
         <div class="ng-divider"></div>
         <div class="ng-label" style="margin-bottom:6px;">Epävarma parametreista?</div>
-        <p class="ng-ai-hint">Kopioi kehote, avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja anna tekoälyn kalibroida ne. Liitä lopuksi tekoälyn vastaus alle, niin kentät täyttyvät itsestään.</p>
+        <p class="ng-ai-hint">Kopioi kehote, avaa esimerkiksi <a href="https://gemini.google.com" target="_blank">Gemini</a> tai jokin muu tekoäly ja anna sen kalibroida ne. Liitä lopuksi tekoälyn vastaus alle, niin kentät täyttyvät itsestään.</p>
         <button class="btn-ai" id="copyNgAiBtn" onclick="copyNewGoalPrompt()">Kopioi strategiakehote tälle tavoitteelle</button>
     </div>
 </div>
@@ -971,7 +971,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
     <div class="card card-accent" style="margin-top:16px;">
         <div class="lbl"><span class="lbl-dot"></span>Strategia-apuri</div>
         <p class="ai-desc">Oletko epävarma vaikeuskertoimesta tai rutiineista? Tekoäly auttaa kalibroimaan ne tilanteesi pohjalta. Kopioit kehotteen itse, sinä päätät, mitä tietoja jaat.</p>
-        <ol class="ai-steps"><li>Kopioi kehote alla olevasta napista.</li><li>Avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja liitä se sinne.</li><li>Kun tekoäly antaa lopullisen suosituksen, kopioi koko vastaus ja liitä se alle. Kentät täyttyvät itsestään.</li></ol>
+        <ol class="ai-steps"><li>Kopioi kehote alla olevasta napista.</li><li>Avaa esimerkiksi <a href="https://gemini.google.com" target="_blank">Gemini</a> tai jokin muu tekoäly ja liitä kehote sinne.</li><li>Kun tekoäly antaa lopullisen suosituksen, kopioi koko vastaus ja liitä se alle. Kentät täyttyvät itsestään.</li></ol>
         <button class="btn-ai" id="copyAiBtn" onclick="copySetupAiPrompt()">Kopioi strategiakehote</button>
     </div>
     <div style="text-align:center;margin-top:18px;">
@@ -1223,7 +1223,7 @@ function mkToggleTheme(){var r=document.documentElement;var cur=r.getAttribute('
     <div class="section-lbl">Sparrauskumppani</div>
     <div class="card card-accent">
         <p class="ai-desc">Tarvitsetko ideoita tai lisäpotkua? Kopioi kehote Geminille tai muulle tekoälylle, datasi on mukana valmiiksi. Sinä päätät, mitä tietoja jaat.</p>
-        <ol class="ai-steps"><li>Kopioi kehote alta.</li><li>Avaa <a href="https://gemini.google.com" target="_blank">Gemini</a> ja liitä se.</li><li>Vastaa kysymyksiin yksi kerrallaan.</li><li>Jos tekoäly ehdottaa uusia rutiineja, liitä sen vastaus alle, niin voit ottaa ne käyttöön.</li></ol>
+        <ol class="ai-steps"><li>Kopioi kehote alta.</li><li>Avaa esimerkiksi <a href="https://gemini.google.com" target="_blank">Gemini</a> tai jokin muu tekoäly ja liitä kehote sinne.</li><li>Vastaa kysymyksiin yksi kerrallaan.</li><li>Lopuksi tekoäly antaa koosteen. Liitä sen vastaus alle, niin päivitetyt rutiinit ja muut muutokset menevät oikeille paikoilleen.</li></ol>
         <button class="btn-ai" id="copyMentorBtn" onclick="copyMentorPrompt()">Kopioi sparrauskehote</button>
     </div>
 
@@ -2002,7 +2002,7 @@ function copyMentorPrompt(){
    Esim: 5 XP – Muistutusviesti – [mittaus] BuzzStream 2025, 8 milj. viestiä: jatkoviestit nostivat vastausmäärää 85 %, mutta data on heidän omansa ja he myyvät jatkoviestityökalua.
    Vain XP-arvot 1, 5, 20 tai 50. Ehdotus ilman merkintää on virheellinen.\n3. Arvioi onko nykyinen tekeminen linjassa tavoitteen kanssa.\n4. Jos vauhti on hiipunut tai käyttäjä kokee tavoitteen liian isoksi, tarjoa mahdollisuutta pilkkoa se pienempään osatavoitteeseen, jonka voi saavuttaa kokonaan ja tuntea onnistumisen. Tee tästä valinnainen, iso tavoite säilyy. Tämä ei ole sama kuin virstanpylväät.\n5. Lopeta yhdellä lauseella.
 
-Tarkista ennen vastaamista: onko jokaisessa rutiiniehdotuksessa merkintä [tutkimus], [mittaus], [käytäntö] tai [arvio]? Jos ei ole, korjaa ennen kuin vastaat.\n\nTALLENNUSLOHKO: Jos ehdotat muutoksia rutiineihin ja käyttäjä haluaa ottaa ne käyttöön, lopeta vastauksesi tähän lohkoon, jonka käyttäjä liittää Muutoskoneeseen. Kirjoita jokaiselle tasolle lopullinen rutiinin nimi, myös niille joita et muuttanut. Lyhyt nimi ilman selitystä tai merkintää:\nMUUTOSKONE\n1 XP: <rutiinin nimi>\n5 XP: <rutiinin nimi>\n20 XP: <rutiinin nimi>\n50 XP: <rutiinin nimi>\n\nAloita kohdasta 1.`;
+Tarkista ennen vastaamista: onko jokaisessa rutiiniehdotuksessa merkintä [tutkimus], [mittaus], [käytäntö] tai [arvio]? Jos ei ole, korjaa ennen kuin vastaat.\n\nTALLENNUSLOHKO: Kun annat lopullisen suosituksen (et vielä kysymysvaiheessa), lopeta vastauksesi aina tähän koosteeseen täsmälleen tässä muodossa. Käyttäjä liittää sen Muutoskoneeseen, joka päivittää asetukset sen perusteella. Kirjoita jokaiselle tasolle lopullinen rutiinin nimi, myös niille joita et muuttanut: lyhyt nimi ilman selitystä tai merkintää. Lisää Tavoitepäivä-, Päivätavoite- ja Vaikeuskerroin-rivi vain, jos suosittelet muutosta niihin ja käyttäjä on samaa mieltä. Älä kirjoita lohkon riveille mitään muuta.\nMUUTOSKONE\n1 XP: <rutiinin nimi>\n5 XP: <rutiinin nimi>\n20 XP: <rutiinin nimi>\n50 XP: <rutiinin nimi>\nTavoitepäivä: <pp.kk.vvvv>\nPäivätavoite: <XP päivässä>\nVaikeuskerroin: <1000, 5000, 10000 tai 100000>\nJos käyttäjä päättää aloittaa osatavoitteen omana muutoskoneenaan, älä tee koostetta tästä tavoitteesta, vaan kerro että hän luo osatavoitteelle uuden tavoitteen ja voi liittää sinne strategia-apurin koosteen.\n\nAloita kohdasta 1.`;
     if(window.mkVainTeksti) return txt;
     navigator.clipboard.writeText(txt).then(()=>{const b=document.getElementById('copyMentorBtn');b.innerText='Kopioitu';setTimeout(()=>{b.innerText='Kopioi sparrauskehote';},2200);});
 }
@@ -3536,6 +3536,18 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     .mk-imp-msg.ok{color:var(--green,#22c55e);}
     .mk-imp-msg.virhe{color:#e0807a;}
     .mk-jaa{display:none;width:100%;margin-top:8px;}
+    .mk-esik:empty{display:none;}
+    .mk-esik{margin-top:10px;padding:12px 14px;border:1px solid var(--border-2);border-radius:12px;background:var(--surface);}
+    .mk-esik-otsikko{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:8px;}
+    .mk-esik-r{display:flex;gap:10px;font-size:12px;line-height:1.5;padding:5px 0;border-top:1px solid var(--border);}
+    .mk-esik-r:first-of-type{border-top:none;}
+    .mk-esik-l{flex:0 0 92px;color:var(--text-3);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding-top:2px;}
+    .mk-esik-v{flex:1;min-width:0;color:var(--text-2);}
+    .mk-esik-v s{color:var(--text-3);}
+    .mk-esik-v b{color:var(--text-1);font-weight:500;}
+    .mk-esik-napit{display:flex;gap:8px;margin-top:10px;}
+    .mk-esik-napit .btn-ghost{flex:1;}
+    .mk-esik-napit .btn-primary{flex:2;margin-top:0;}
     .mk-jaa-vihje{display:none;font-size:10px;color:var(--text-3);line-height:1.5;margin-top:6px;}
 
     .mk-kuvat{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:10px;scrollbar-width:none;}
@@ -3657,6 +3669,9 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
                 if(nimi && !/^<.*>$/.test(nimi)){ tulos['r'+m[1]] = nimi; n++; }
             }else if((m = r.match(/^tavoitep[äa]iv[äa]\S*\s*[:：=]\s*(.+)$/i))){
                 var d = pvmIso(m[1]); if(d){ tulos.deadline = d; n++; }
+            }else if((m = r.match(/^p[äa]iv[äa]tavoite\S*\s*[:：=]\s*(.+)$/i))){
+                var dg = parseInt(m[1].replace(/[^\d]/g,''),10);
+                if(!isNaN(dg) && dg > 0 && dg < 100000){ tulos.dailyGoal = dg; n++; }
             }
         });
         tulos.n = n;
@@ -3674,19 +3689,13 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         var t = window.mkLueVastaus(ta.value);
         if(!t){
             viesti(kohde, ta.value.trim()
-                ? 'Vastauksesta ei löytynyt MUUTOSKONE-lohkoa. Liitä tekoälyn viimeinen vastaus kokonaan, tai pyydä sitä kirjoittamaan tallennuslohko.'
+                ? 'Vastauksesta ei löytynyt koostetta. Kirjoita tekoälylle: Anna MUUTOSKONE-kooste. Liitä sitten sen vastaus tähän.'
                 : 'Liitä ensin tekoälyn vastaus kenttään.', 'virhe');
             return;
         }
         var rut = ['r1','r5','r20','r50'].filter(function(a){ return t[a]; });
 
-        if(kohde==='sparraus'){
-            if(!rut.length){ viesti(kohde,'Lohkossa ei ollut rutiineja.','virhe'); return; }
-            openEditRoutinesOverlay();
-            rut.forEach(function(a){ var e=el('erR'+a.slice(1)); if(e){ e.value=t[a]; valayta(e.parentElement||e); } });
-            viesti(kohde, 'Rutiinit odottavat tallennusta: tarkista ne ja paina Tallenna.', 'ok');
-            return;
-        }
+        if(kohde==='sparraus'){ naytaMuutokset(t); return; }
 
         var map = KENTAT[kohde], eka = null;
         ['v','r1','r5','r20','r50','deadline'].forEach(function(a){
@@ -3707,13 +3716,52 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         if(eka) setTimeout(function(){ try{ eka.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} },80);
     };
 
+    /* Sparrauksen kooste: näytetään mitä muuttuu, tallennetaan vasta napista */
+    var odottavat = null;
+    function naytaMuutokset(t){
+        var o = nykyinen(), laatikko = el('mkEsik_sparraus');
+        if(!o || !laatikko) return;
+        var rivit = [], muutos = {};
+        [['r1','1 XP'],['r5','5 XP'],['r20','20 XP'],['r50','50 XP']].forEach(function(x){
+            if(t[x[0]] && t[x[0]] !== (o[x[0]]||'')){ muutos[x[0]] = t[x[0]]; rivit.push([x[1], o[x[0]]||'', t[x[0]]]); }
+        });
+        if(t.deadline && t.deadline !== (o.deadline||'')){ muutos.deadline = t.deadline; rivit.push(['Tavoitepäivä', o.deadline ? isoFi(o.deadline) : 'ei asetettu', isoFi(t.deadline)]); }
+        if(t.dailyGoal && t.dailyGoal !== (o.dailyGoal||0)){ muutos.dailyGoal = t.dailyGoal; rivit.push(['Päivätavoite', o.dailyGoal ? fi(o.dailyGoal)+' XP' : 'ei asetettu', fi(t.dailyGoal)+' XP']); }
+        if(t.v && t.v !== o.v){ muutos.v = t.v; rivit.push(['Vaikeuskerroin', fi(o.v)+' XP', fi(t.v)+' XP']); }
+        if(!rivit.length){
+            laatikko.innerHTML = ''; odottavat = null;
+            viesti('sparraus', 'Kooste vastaa nykyisiä asetuksiasi, joten mitään ei tarvitse muuttaa.', 'ok');
+            return;
+        }
+        odottavat = muutos;
+        viesti('sparraus', '', '');
+        laatikko.innerHTML = '<div class="mk-esik-otsikko">Nämä muuttuvat</div>' +
+            rivit.map(function(r){ return '<div class="mk-esik-r"><span class="mk-esik-l">'+esc(r[0])+'</span><span class="mk-esik-v"><s>'+esc(r[1])+'</s> → <b>'+esc(r[2])+'</b></span></div>'; }).join('') +
+            '<div class="mk-esik-napit"><button class="btn-ghost" type="button" onclick="mkPeruMuutokset()">Peruuta</button>' +
+            '<button class="btn-primary" type="button" onclick="mkTallennaMuutokset()">Tallenna muutokset</button></div>';
+        valayta(laatikko);
+    }
+    window.mkPeruMuutokset = function(){ odottavat = null; var l = el('mkEsik_sparraus'); if(l) l.innerHTML = ''; };
+    window.mkTallennaMuutokset = function(){
+        var o = nykyinen(), m = odottavat; if(!o || !m) return;
+        Object.keys(m).forEach(function(a){ o[a] = m[a]; });
+        odottavat = null;
+        try{ save(); }catch(e){}
+        try{ render(); }catch(e){}
+        try{ if(typeof initDailyGoal==='function') initDailyGoal(); }catch(e){}
+        var l = el('mkEsik_sparraus'); if(l) l.innerHTML = '';
+        var ta = el('mkImp_sparraus'); if(ta) ta.value = '';
+        viesti('sparraus', 'Muutokset tallennettu.', 'ok');
+    };
+
     function tuontiLaatikko(kohde, nappi){
         var d = document.createElement('div');
         d.className = 'mk-imp'; d.id = 'mkImpBox_'+kohde;
         d.innerHTML = '<div class="mk-imp-lbl">Liitä tekoälyn vastaus</div>' +
             '<textarea id="mkImp_'+kohde+'" rows="3" placeholder="Liitä tähän tekoälyn koko vastaus. Muutoskone poimii sen lopusta MUUTOSKONE-lohkon."></textarea>' +
             '<button class="btn-ghost mk-imp-btn" onclick="mkTuoVastaus(\''+kohde+'\')">'+nappi+'</button>' +
-            '<div class="mk-imp-msg" id="mkImpMsg_'+kohde+'"></div>';
+            '<div class="mk-imp-msg" id="mkImpMsg_'+kohde+'"></div>' +
+            (kohde==='sparraus' ? '<div class="mk-esik" id="mkEsik_sparraus"></div>' : '');
         return d;
     }
     function jakoNappi(kohde){
@@ -3730,7 +3778,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     }
     function lisaaJalkeen(viite, solmu){ if(viite && viite.parentNode) viite.parentNode.insertBefore(solmu, viite.nextSibling); }
 
-    [['setup','copyAiBtn','Täytä kentät'],['ng','copyNgAiBtn','Täytä kentät'],['sparraus','copyMentorBtn','Ota rutiinit käyttöön']].forEach(function(x){
+    [['setup','copyAiBtn','Täytä kentät'],['ng','copyNgAiBtn','Täytä kentät'],['sparraus','copyMentorBtn','Näytä muutokset']].forEach(function(x){
         var nappi = el(x[1]); if(!nappi || el('mkImpBox_'+x[0])) return;
         var laatikko = tuontiLaatikko(x[0], x[2]);
         lisaaJalkeen(nappi, laatikko);
