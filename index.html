@@ -2278,7 +2278,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
   var cv,ctx,W=0,H=148,statCv,statCtx,statKey='',bees=[],growing=[],raf=null,visible=true,onScreen=true;
   var sway=true, lastStatic=0, swayT=0;
   var GRACE=4, RAMP=10, FLOOR=0.42, RAIN_MS=5200;
-  var NIITTYV='25';
+  var NIITTYV='26';
   var revive=null;
   function dryRaw(){
     var go=goal(); if(!go||!go.lastActivityDate) return 0;
@@ -2362,9 +2362,13 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
   function flowerAt(i,k){
     var T=TIER[k]||TIER.a;
-    return {i:i,k:k,d:hash(i,2),x:0.03+hash(i,1)*0.94,lean:(hash(i,3)-0.5)*0.62,
+    var fl={i:i,k:k,d:hash(i,2),x:0.03+hash(i,1)*0.94,lean:(hash(i,3)-0.5)*0.62,
             hh:0.60+hash(i,4)*0.55, sp:T.sp[Math.floor(hash(i,9)*T.sp.length)],
             ph:hash(i,11)*6.28, tint:(hash(i,12)-0.5)*14, al:0.82+hash(i,13)*0.18};
+    /* Itse istutettu kukka: paikka valittiin niityltä */
+    var gq=goal(), fp=gq&&gq.fpos&&gq.fpos[i];
+    if(fp){ fl.x=fp[0]; fl.d=fp[1]; }
+    return fl;
   }
   function pos(f){ return [f.x*W, H*(0.26+f.d*0.68), 0.42+f.d*0.80]; }
 
@@ -2612,10 +2616,13 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
   }
 
   var hitmap=[];
+  /* Siemenet: kuittaus tuottaa siemenen, joka odottaa istutusta (go.fpend = flog-indeksit) */
+  function pendSet(){ var go=goal(), o={}, j; if(go&&Array.isArray(go.fpend)) for(j=0;j<go.fpend.length;j++) o[go.fpend[j]]=1; return o; }
+  function pendN(){ var go=goal(); return go&&Array.isArray(go.fpend)?go.fpend.length:0; }
   function buildStatic(ph,dd){
     dd=dd||0;
-    var s=flog(), n=s.length, start=Math.max(0,n-MAXDRAW), list=[],i;
-    for(i=start;i<n;i++) list.push(flowerAt(i,s.charAt(i)));
+    var s=flog(), n=s.length, start=Math.max(0,n-MAXDRAW), list=[],i, pend=pendSet();
+    for(i=start;i<n;i++) if(!pend[i]) list.push(flowerAt(i,s.charAt(i)));
     list.sort(function(a,b){return a.d-b.d;});
     var dpr=Math.min(window.devicePixelRatio||1,2);
     if(!statCv){statCv=document.createElement('canvas');statCtx=statCv.getContext('2d');}
@@ -2636,13 +2643,13 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
       var hp=pos(list[i]), hH=H*0.135*list[i].hh*hp[2];
       hitmap.push({x:hp[0]+list[i].lean*hH, y:hp[1]-hH, i:list[i].i});
     }
-    statKey=n+'|'+W+'|'+H+'|'+(light()?'l':'d')+'|'+growing.length+'|'+Math.round(dd*24);
+    statKey=n+'|'+W+'|'+H+'|'+(light()?'l':'d')+'|'+growing.length+'|'+Math.round(dd*24)+'|'+pendN();
   }
 
   function draw(now){
     if(!ctx||!W) return;
     var dd=dry();
-    var s=flog(), key=s.length+'|'+W+'|'+H+'|'+(light()?'l':'d')+'|'+growing.length+'|'+Math.round(dd*24);
+    var s=flog(), key=s.length+'|'+W+'|'+H+'|'+(light()?'l':'d')+'|'+growing.length+'|'+Math.round(dd*24)+'|'+pendN();
     var canSway=sway && s.length<=SWAYMAX;
     if(canSway) swayT=now/1750;
     if(key!==statKey) buildStatic(canSway?swayT:0,dd);
@@ -2700,7 +2707,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     if(!cv||!W) resize();
     syncBees();
     var fe=document.getElementById('meadowFlowers'), be=document.getElementById('meadowBees');
-    if(fe) fe.innerText=flog().length; if(be) be.innerText=bees.length;
+    if(fe) fe.innerText=flog().length-pendN(); if(be) be.innerText=bees.length;
     var vn=document.getElementById('meadowVer'); if(vn) vn.innerText='v'+NIITTYV;
     var dn=document.getElementById('meadowDry'), d0=dryRaw();
     if(dn){
@@ -2719,7 +2726,10 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     list.reverse();
     if(!list.length){ wrap.style.display='none'; return; }
     wrap.style.display='';
+    var pnd=pendSet();
     box.innerHTML=list.map(function(i2){
+      if(pnd[i2]) return '<button class="tbloom tsiemen" onclick="mkValitseSiemen('+i2+')" title="Istuta siemen">'+
+             '<i class="tsiemen-g">'+(window.mkSiemenSvg?window.mkSiemenSvg(s2.charAt(i2),15):'')+'</i><span>Istuta</span></button>';
       return '<button class="tbloom" onclick="mkFlowerInfo('+i2+')" title="'+esc2(NAMEOF(s2.charAt(i2)))+'">'+
              '<canvas id="tb_'+i2+'"></canvas><span>'+XPOF(s2.charAt(i2))+' XP</span></button>';
     }).join('');
@@ -2741,18 +2751,38 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     var go=goal(); if(!go) return;
     var k=KEYOF[baseAmt]||'a';
     flog(); go.flog=go.flog+k; go.fts.push(Date.now());
-    growing.push({f:flowerAt(go.flog.length-1,k),t:performance.now()});
+    if(!Array.isArray(go.fpend)) go.fpend=[];
+    go.fpend.push(go.flog.length-1);
     if(!W) resize();
     syncBees(); statKey='';
-    var b=bees[Math.floor(Math.random()*bees.length)];
-    if(b){var p=pos(growing[growing.length-1].f);b.mode='toFlower';b.tx=p[0];b.ty=p[1]-H*0.12;}
     var fe=document.getElementById('meadowFlowers'), be=document.getElementById('meadowBees');
-    if(fe) fe.innerText=go.flog.length; if(be) be.innerText=bees.length;
+    if(fe) fe.innerText=go.flog.length-pendN(); if(be) be.innerText=bees.length;
+    try{ if(window.mkSiemenLoytyi) window.mkSiemenLoytyi(go.flog.length-1); }catch(e){}
   };
+  window.mkNiittyIstuta=function(idx,x,d){
+    var go=goal(); if(!go||!Array.isArray(go.fpend)||go.fpend.indexOf(idx)<0) return false;
+    go.fpend=go.fpend.filter(function(j){ return j!==idx; });
+    if(x!==null&&x!==undefined){ if(!go.fpos) go.fpos={}; go.fpos[idx]=[Math.round(x*1e4)/1e4, Math.round(d*1e4)/1e4]; }
+    var kk=go.flog.charAt(idx);
+    if(!W) resize();
+    growing.push({f:flowerAt(idx,kk),t:performance.now()});
+    syncBees(); statKey='';
+    var b=bees[Math.floor(Math.random()*bees.length)];
+    if(b){ var p=pos(growing[growing.length-1].f); b.mode='toFlower'; b.tx=p[0]; b.ty=p[1]-H*0.12; }
+    var fe=document.getElementById('meadowFlowers'); if(fe) fe.innerText=go.flog.length-pendN();
+    try{ if(typeof save==='function') save(); }catch(e){}
+    try{ renderToday(); }catch(e){}
+    if(!raf) loop();
+    return true;
+  };
+  window.mkNiittyKukka=function(){ try{ return drawHead.apply(null,arguments); }catch(e){} };
   window.mkUnplantFlower=function(){
     var go=goal(); if(!go||typeof go.flog!=='string'||!go.flog.length) return;
     go.flog=go.flog.slice(0,-1); if(Array.isArray(go.fts)) go.fts.pop(); growing.length=0; statKey='';
-    var fe=document.getElementById('meadowFlowers'); if(fe) fe.innerText=go.flog.length;
+    var li=go.flog.length;
+    if(Array.isArray(go.fpend)) go.fpend=go.fpend.filter(function(j){ return j!==li; });
+    if(go.fpos) delete go.fpos[li];
+    var fe=document.getElementById('meadowFlowers'); if(fe) fe.innerText=go.flog.length-pendN();
   };
 
   /* ── YKSITTAINEN KUKKA ── */
@@ -2902,6 +2932,8 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
 
     go.flog=go.flog.slice(0,idx)+go.flog.slice(idx+1);
     if(Array.isArray(go.fts)) go.fts.splice(idx,1);
+    if(Array.isArray(go.fpend)) go.fpend=go.fpend.filter(function(j){ return j!==idx; }).map(function(j){ return j>idx?j-1:j; });
+    if(go.fpos){ var np={}, q; for(q in go.fpos){ var qi=+q; if(qi<idx) np[qi]=go.fpos[q]; else if(qi>idx) np[qi-1]=go.fpos[q]; } go.fpos=np; }
 
     /* Peruuta-palkki ei saa jäädä osoittamaan poistettuun kuittaukseen */
     go.lastXP=null; go.lastXPLabel=null;
@@ -2947,6 +2979,16 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
   window.mkMeadowPress=function(ev){ lpStart(); };
   window.mkMeadowRelease=function(ev){ lpEnd(); };
   window.mkMeadowTap=function(ev){
+    if(window.mkIstutusTila){
+      lpFired=false;
+      var cvI=document.getElementById('meadowCanvas'); if(!cvI||!W) return;
+      var rI=cvI.getBoundingClientRect(), tx=(ev.clientX||0)-rI.left, ty=(ev.clientY||0)-rI.top;
+      var xI=Math.max(0.03,Math.min(0.97,tx/W)), dI=(ty/H-0.26)/0.68, it;
+      /* Napautus osoittaa kukan pään; varsi ulottuu siitä alaspäin */
+      for(it=0;it<3;it++){ var dc=Math.max(0,Math.min(1,dI)); dI=((ty+H*0.135*0.9*(0.42+dc*0.80))/H-0.26)/0.68; }
+      window.mkIstutusTila(xI, Math.max(0,Math.min(1,dI)));
+      return;
+    }
     if(lpFired){ lpFired=false; return; }
     var cv=document.getElementById('meadowCanvas'); if(!cv||!hitmap.length) return;
     var r=cv.getBoundingClientRect();
@@ -4050,6 +4092,436 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     avaa().then(function(){ return tx('readonly', function(st){ return st.getAll(); }); })
           .then(function(kaikki){ KUVAT = kaikki || []; piirra(); })
           .catch(function(e){ console.warn('Kuvia ei voitu ladata', e); piirra(); });
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     POLKU, SIEMENPUSSI JA RETKEILIJÄ (12/2026)
+     ──────────────────────────────────────────────────────────────────────
+     Tilakortissa aaltomainen polku: 50 ruutua, yksi ruutu = 2 % tavoitteesta.
+     Retkeilijä etenee ruudun sisällä XP:n mukaan, ja ohitetut ruudut kukkivat.
+     Jos päivän ensimmäistä rutiinia ei ole kuitattu, retkeilijä on nuotiolla.
+     Jokainen kuittaus antaa siemenen siemenpussiin (niittylohkon go.fpend),
+     ja siemen istutetaan itse valittuun kohtaan niityllä. Retkeilijän värit
+     ovat state.hahmo-kentässä. Hahmon piirtää window.mkHahmo, joten sen voi
+     vaihtaa kokonaan toiseen koskematta muuhun. Ajastimen kasvin tilalla
+     retkeilijä kävelee.
+     ══════════════════════════════════════════════════════════════════════ -->
+<style>
+    .status-card{overflow:hidden;}
+    .status-card .days-val{font-size:84px;letter-spacing:-4px;}
+    .status-card .milestones{display:none !important;}
+    #mkPolku{margin:2px -20px 0;}
+    .mkp-top{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);padding:0 20px;}
+    .mkp-top b{color:var(--text-2);font-weight:600;}
+    .mkp-alue{position:relative;}
+    .mkp-alue canvas{display:block;}
+    .mkp-alue svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
+    #mkpHahmo{transition:transform 1.4s cubic-bezier(.45,.05,.35,1);}
+    #mkRound b{color:var(--cyan);font-weight:500;}
+
+    /* Retkeilijän askel ja nuotio */
+    .mkh-jt,.mkh-je,.mkh-sauva{transform-box:fill-box;transform-origin:50% 0;}
+    .kavelee .mkh-jt{animation:mkhAskel .8s ease-in-out infinite;}
+    .kavelee .mkh-je{animation:mkhAskel .8s ease-in-out infinite reverse;}
+    .kavelee .mkh-runko{animation:mkhKeinu .4s ease-in-out infinite alternate;}
+    @keyframes mkhAskel{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+    @keyframes mkhKeinu{from{transform:translateY(0)}to{transform:translateY(-0.7px)}}
+    @keyframes mkhLiekki{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.14)}}
+    .mkh-liekki{transform-origin:center bottom;transform-box:fill-box;animation:mkhLiekki 1.3s ease-in-out infinite;}
+    @keyframes mkhKipina{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-10px);opacity:0}}
+    .mkh-kip{animation:mkhKipina 2.3s ease-out infinite;transform-box:fill-box;}
+    @keyframes mkhHehku{0%,100%{opacity:.5}50%{opacity:.95}}
+    .mkh-hehku{animation:mkhHehku 3s ease-in-out infinite;}
+
+    /* Siemenpussi niityn yllä */
+    .mk-pussi{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px 8px 12px;border:1px solid var(--border-2);border-radius:12px;background:rgba(var(--w),0.03);}
+    .mk-pussi-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);font-weight:600;white-space:nowrap;}
+    .mk-pussi-s{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden;font-size:10px;color:var(--text-3);cursor:pointer;}
+    .mk-pussi-eka{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(0,200,240,0.10);box-shadow:0 0 0 1px rgba(0,200,240,0.35);margin-right:2px;flex-shrink:0;}
+    .mk-pussi-ohje{display:flex;flex-direction:column;margin-left:6px;font-size:10px;line-height:1.35;color:var(--text-2);min-width:0;}
+    .mk-pussi-ohje b{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);font-weight:600;}
+    .mk-pussi-s svg{flex-shrink:0;}
+    .mk-pussi button,.mk-istutus-vihje button{background:transparent;border:1px solid rgba(0,200,240,0.45);color:var(--cyan);border-radius:8px;padding:6px 11px;
+            font-family:inherit;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:600;cursor:pointer;flex-shrink:0;}
+    .mk-istutus-vihje button{border-color:var(--border-2);color:var(--text-3);}
+    .mk-istutus-vihje{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:8px 10px 8px 12px;border-radius:12px;
+            background:rgba(0,200,240,0.08);border:1px solid rgba(0,200,240,0.35);font-size:11px;color:var(--text-1);}
+    .mk-istutus-vihje span{display:flex;align-items:center;gap:8px;}
+    .meadow-box.mk-istutus{outline:1px dashed rgba(0,200,240,0.65);outline-offset:3px;border-radius:12px;cursor:crosshair;}
+    @keyframes mkPussiPop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+    .mk-pussi.pop{animation:mkPussiPop .5s ease-out;}
+    .tbloom.tsiemen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-style:dashed !important;}
+    .tbloom.tsiemen .tsiemen-g{display:flex;align-items:center;justify-content:center;flex:1;font-style:normal;}
+
+    #mkPussiOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:7100;display:none;align-items:flex-end;justify-content:center;}
+    #mkPussiOverlay.show{display:flex;}
+    #mkPussiOverlay .sh{background:#111120;border:1px solid rgba(255,255,255,0.11);border-radius:20px 20px 0 0;padding:22px 22px 30px;max-width:430px;width:100%;color:#fff;max-height:82vh;overflow-y:auto;}
+    #mkPussiOverlay .k{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:#4dcce4;font-weight:600;margin-bottom:6px;}
+    #mkPussiOverlay .t{font-size:20px;font-weight:300;margin-bottom:8px;}
+    #mkPussiOverlay .p{font-size:12px;color:rgba(255,255,255,0.62);line-height:1.6;margin-bottom:12px;}
+    #mkPussiOverlay .r{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,0.08);}
+    #mkPussiOverlay .r .n{flex:1;min-width:0;font-size:13px;}
+    #mkPussiOverlay .r .n small{display:block;font-size:10px;color:rgba(255,255,255,0.45);margin-top:2px;letter-spacing:.3px;}
+    #mkPussiOverlay .r button{background:transparent;border:1px solid rgba(77,204,228,0.5);color:#4dcce4;border-radius:8px;padding:7px 12px;font-family:inherit;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:600;cursor:pointer;}
+    #mkPussiOverlay .r .pois{border:none;color:rgba(255,255,255,0.35);padding:7px 4px;}
+    #mkPussiOverlay .b{display:flex;gap:8px;margin-top:14px;}
+    #mkPussiOverlay .b button{flex:1;padding:12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.8);font-family:inherit;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;}
+
+    /* Retkeilijä-kortti Tuki-näkymässä */
+    #mkHahmoKortti{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 18px;margin-bottom:9px;}
+    #mkHahmoKortti .mkhk{display:flex;gap:16px;align-items:center;margin-top:10px;}
+    #mkHahmoKortti .mkhk-esik{width:58px;height:76px;flex-shrink:0;border-radius:12px;background:rgba(var(--w),0.04);display:flex;align-items:flex-end;justify-content:center;}
+    #mkHahmoKortti .mkhk-rivit{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+    #mkHahmoKortti .mkhk-rivi{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+    #mkHahmoKortti .mkhk-rivi span{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);width:44px;}
+    #mkHahmoKortti .mkhk-rivi button{width:18px;height:18px;border-radius:50%;border:1px solid rgba(var(--w),0.18);cursor:pointer;padding:0;}
+    #mkHahmoKortti .mkhk-rivi button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--cyan);}
+
+    /* Ajastin: retkeilijä kävelee kasvin tilalla */
+    .timer-plant-wrap{width:auto !important;height:auto !important;margin:0 -22px 6px !important;}
+    #timerPlant{display:none !important;}
+    #ftPlant{display:none !important;}
+    #mkAjastinKohtaus{position:relative;height:104px;}
+    #mkAjastinKohtaus canvas{display:block;}
+    #mkAjastinKohtaus svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
+    #mkFtHahmo{display:none;width:15px;height:20px;flex-shrink:0;overflow:visible;}
+    .focus-timer.running #mkFtHahmo{display:block;}
+</style>
+
+<div id="mkPussiOverlay" onclick="if(event.target===this)mkSuljePussi()"><div class="sh" id="mkPussiSisalto"></div></div>
+
+<script>
+(function(){
+    function el(id){ return document.getElementById(id); }
+    function nyk(){ try{ return (typeof g==='function') ? g() : null; }catch(e){ return null; } }
+    function vaalea(){ return document.documentElement.getAttribute('data-theme')==='light'; }
+    function fi(n){ try{ return Number(n).toLocaleString('fi-FI'); }catch(e){ return String(n); } }
+    function hsh(i,k){ var x=Math.sin(i*127.1+k*311.7)*43758.5453; return x-Math.floor(x); }
+    function tanaan(){ try{ return getTodayStr(); }catch(e){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } }
+    var RUUTUJA = 50;
+    var LAJIT = ['ruiskaunokki','paivankakkara','kissankello','ketoneilikka','harakankello','niittyleinikki','ahdekaunokki','punaapila','kaenkukka','metsakurjenpolvi','makitervakko','kullero','siankarsamo','nurmikaunokki','ruusuruoho','huopaohdake'];
+    var TASOVARI = {a:'hsl(340,58%,74%)', b:'hsl(218,62%,60%)', c:'hsl(320,44%,62%)', d:'hsl(288,46%,64%)'};
+    var TASOXP = {a:1, b:5, c:20, d:50};
+
+    /* ════ Retkeilijä ════ */
+    var VARIT = ['#ff7a5c','#f2b84b','#3cc6dd','#2fa39a','#7c5cbf','#e86a9a','#6f8cff','#f4f0e6'];
+    function varit(){
+        var h = (typeof state!=='undefined' && state && state.hahmo) || {};
+        return { takki:h.takki||'#ff7a5c', reppu:h.reppu||'#7c5cbf', pipo:h.pipo||'#3cc6dd' };
+    }
+    /* Piirtää hahmon 24 x 32 -laatikkoon, jalat kohdassa (12, 31). Tila: 'seisoo', 'kavelee' tai 'nuotio'.
+       Vaihda tämä funktio, jos haluat toisenlaisen hahmon. */
+    window.mkHahmo = window.mkHahmo || function(tila, V, lz){
+        var housut = lz ? '#3b4260' : '#cfd6ea', kasvo = '#f3dcc8', keppi = lz ? 'rgba(40,40,60,0.55)' : 'rgba(255,255,255,0.55)', g = '';
+        g += '<ellipse cx="12" cy="31" rx="7" ry="1.4" fill="rgba(0,0,0,0.22)"/>';
+        if(tila !== 'nuotio'){
+            g += '<g class="mkh-jt"><path d="M11 19.5 L8.4 30.2" stroke="'+housut+'" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="8.6" cy="30.4" rx="2" ry="1" fill="'+housut+'"/></g>';
+            g += '<g class="mkh-je"><path d="M12.6 19.5 L15.8 30.2" stroke="'+housut+'" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="16.4" cy="30.4" rx="2" ry="1" fill="'+housut+'"/></g>';
+            g += '<g class="mkh-runko">';
+            g += '<rect x="4.6" y="10.4" width="5.2" height="8.6" rx="2" fill="'+V.reppu+'"/><rect x="5.2" y="9.2" width="4" height="2" rx="1" fill="'+V.reppu+'" opacity="0.8"/>';
+            g += '<path d="M8.8 10.2 Q12.2 8.6 15.4 10.2 L15.9 20 Q12.2 21.2 8.5 20 Z" fill="'+V.takki+'"/>';
+            g += '<path d="M18.6 14.6 L20.4 30.6" stroke="'+keppi+'" stroke-width="1" stroke-linecap="round"/>';
+            g += '<path d="M14.4 11.6 L18.2 15.8" stroke="'+V.takki+'" stroke-width="2.3" stroke-linecap="round"/><circle cx="18.6" cy="16.1" r="1.1" fill="'+kasvo+'"/>';
+            g += '<circle cx="12.8" cy="6.4" r="3.1" fill="'+kasvo+'"/>';
+            g += '<path d="M9.7 6 Q9.9 2.4 12.8 2.3 Q15.8 2.4 15.9 6 Z" fill="'+V.pipo+'"/><circle cx="12.6" cy="1.9" r="1.1" fill="'+V.pipo+'"/>';
+            g += '<circle cx="14.6" cy="6.9" r="0.45" fill="#333"/></g>';
+        }else{
+            g += '<circle cx="27" cy="25" r="9" fill="url(#mkhHiil)" class="mkh-hehku"/>';
+            g += '<rect x="5" y="27" width="13" height="3" rx="1.5" fill="'+(lz?'#8a6e57':'#7a614d')+'"/>';
+            g += '<path d="M12 22.5 L17.4 22.8 L18 29.6" stroke="'+housut+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+            g += '<rect x="1.4" y="22.4" width="5.2" height="7.6" rx="2" fill="'+V.reppu+'"/>';
+            g += '<path d="M8.6 13.4 Q11.6 12 14.4 13.4 L14.2 23 Q11 24 8.2 23 Z" fill="'+V.takki+'"/>';
+            g += '<path d="M13.4 15 L18.6 19.2" stroke="'+V.takki+'" stroke-width="2.3" stroke-linecap="round"/><circle cx="19" cy="19.4" r="1.1" fill="'+kasvo+'"/>';
+            g += '<circle cx="11.6" cy="9.6" r="3.1" fill="'+kasvo+'"/>';
+            g += '<path d="M8.5 9.2 Q8.7 5.6 11.6 5.5 Q14.6 5.6 14.7 9.2 Z" fill="'+V.pipo+'"/><circle cx="11.4" cy="5.1" r="1.1" fill="'+V.pipo+'"/>';
+            g += '<circle cx="13.4" cy="10.1" r="0.45" fill="#333"/>';
+            g += '<path d="M22.6 30.6 L31.4 28.4 M22.6 28.4 L31.4 30.6" stroke="'+(lz?'#7a614d':'#8a705c')+'" stroke-width="1.6" stroke-linecap="round"/>';
+            g += '<path class="mkh-liekki" d="M27 19.6 C29.8 22.6 30.4 25.2 28.8 27.6 C28 28.8 26 28.8 25.2 27.6 C23.8 25.4 24.6 23.2 26.2 22 C26.2 23.6 26.8 24.4 27.4 24.6 C27.8 23 27.6 21.4 27 19.6 Z" fill="url(#mkhTuli)"/>';
+            for(var e=0;e<3;e++) g += '<circle cx="'+(26+e*1.2)+'" cy="18.5" r="0.5" fill="#ffe0b0" class="mkh-kip" style="animation-delay:'+(e*0.7)+'s"/>';
+        }
+        return g;
+    };
+    var HAHMO_DEFS = '<defs><radialGradient id="mkhHiil"><stop offset="0" stop-color="#ffb35c" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="mkhTuli" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f08a30"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>' +
+        '<radialGradient id="mkhValo"><stop offset="0" stop-color="#bff3fb" stop-opacity=".8"/><stop offset="1" stop-color="#7fe3f2" stop-opacity="0"/></radialGradient></defs>';
+    function hahmoG(tila, s, luokka){
+        return '<g transform="translate('+(-12*s)+','+(-31*s)+') scale('+s+')" class="'+(luokka||'')+'">' + window.mkHahmo(tila, varit(), vaalea()) + '</g>';
+    }
+
+    /* ════ Siemenen kuva ════ */
+    window.mkSiemenSvg = function(taso, koko){
+        koko = koko || 14;
+        return '<svg width="'+koko+'" height="'+Math.round(koko*1.25)+'" viewBox="0 0 10 12.5"><path d="M5 0.6 C8.4 4.2 8.8 8.2 5 11.9 C1.2 8.2 1.6 4.2 5 0.6 Z" fill="'+(TASOVARI[taso]||TASOVARI.a)+'" opacity="0.92"/>' +
+               '<path d="M5 2.4 C5.9 5 5.9 8 5 10.4" stroke="rgba(0,0,0,0.28)" stroke-width="0.6" fill="none"/></svg>';
+    };
+
+    /* ════ Polku tilakortissa ════ */
+    var sc = document.querySelector('.status-card');
+    var polku = document.createElement('div'); polku.id = 'mkPolku';
+    if(sc){ var ms = sc.querySelector('.milestones'); if(ms && ms.parentNode) ms.parentNode.insertBefore(polku, ms.nextSibling); else sc.appendChild(polku); }
+    var edell = null;   /* {x, y, kokonais} edellisestä piirrosta askelanimaatiota varten */
+
+    function tila(){
+        var o = nyk(); if(!o || !o.v) return null;
+        var pct = Math.max(0, Math.min(100, (o.total||0)/o.v*100));
+        var ruutu = Math.min(RUUTUJA, Math.floor(pct/2 + 1e-9));
+        var osuus = ruutu>=RUUTUJA ? 0 : (pct - ruutu*2)/2;
+        var seur = ruutu>=RUUTUJA ? 0 : Math.max(1, Math.ceil((ruutu+1)*0.02*o.v - (o.total||0)));
+        var tanaanXP = (o.weekLog && o.weekLog[tanaan()]) || 0;
+        return { o:o, pct:pct, ruutu:ruutu, osuus:osuus, seur:seur, perilla: ruutu>=RUUTUJA, nuotio: tanaanXP<=0 && ruutu<RUUTUJA };
+    }
+    function kanvas(alue, w, h){
+        var dpr = Math.min(window.devicePixelRatio||1, 2), cv = document.createElement('canvas');
+        cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); cv.style.width = w+'px'; cv.style.height = h+'px';
+        var c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); alue.appendChild(cv); return c;
+    }
+    function tayta(c, fn, W, H, savy, ylaY, kirk, Lp){
+        var L = (Lp===undefined) ? vaalea() : Lp, gr = c.createLinearGradient(0, ylaY, 0, ylaY+H*0.9);
+        gr.addColorStop(0, 'hsla('+savy+','+(L?34:30)+'%,'+(L?86-kirk:24+kirk)+'%,'+(L?0.9:0.95)+')');
+        gr.addColorStop(1, 'hsla('+savy+','+(L?30:28)+'%,'+(L?92:12)+'%,0)');
+        c.fillStyle = gr; c.beginPath(); c.moveTo(0, H+60);
+        for(var x=0;x<=W;x+=3) c.lineTo(x, fn(x));
+        c.lineTo(W, H+60); c.closePath(); c.fill();
+    }
+    function viiva(c, fn, x0, x1, kuljettu, Lp){
+        var L = (Lp===undefined) ? vaalea() : Lp;
+        c.beginPath(); for(var x=x0;x<=x1;x+=2){ var y=fn(x); if(x===x0) c.moveTo(x,y); else c.lineTo(x,y); }
+        if(kuljettu){ var gr=c.createLinearGradient(x0,0,Math.max(x0+1,x1),0); gr.addColorStop(0,'rgba(77,204,228,0)'); gr.addColorStop(1,'rgba(160,238,250,0.95)'); c.strokeStyle=gr; c.lineWidth=1.8; }
+        else { c.strokeStyle = L?'rgba(60,70,100,0.16)':'rgba(255,255,255,0.14)'; c.lineWidth=1; }
+        c.lineCap='round'; c.stroke();
+    }
+    function kukka(c, i, x, y, R, siemen){
+        var sp = LAJIT[Math.floor(hsh(i+siemen,3)*LAJIT.length)], L = vaalea();
+        c.strokeStyle = L ? 'hsla(140,28%,42%,0.75)' : 'hsla(150,30%,44%,0.75)'; c.lineWidth = 0.9; c.lineCap='round';
+        var hgt = R*3.2 + hsh(i+siemen,7)*R*1.6, lean = (hsh(i+siemen,5)-0.5)*R*1.4;
+        c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x+lean*0.3, y-hgt*0.6, x+lean, y-hgt); c.stroke();
+        if(window.mkNiittyKukka) window.mkNiittyKukka(c, sp, x+lean, y-hgt, R, 1, 0, 1, 1);
+    }
+    function piste(c, x, y){ c.fillStyle = vaalea() ? 'rgba(60,70,100,0.30)' : 'rgba(255,255,255,0.38)'; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); }
+
+    function piirraPolku(){
+        if(!polku.isConnected) return;
+        var t = tila();
+        if(!t){ polku.innerHTML=''; return; }
+        var w = polku.clientWidth || (sc ? sc.clientWidth : 360) || 360, h = 96;
+        polku.innerHTML = '<div class="mkp-top"><span><b>Ruutu '+t.ruutu+'</b> / '+RUUTUJA+' <button class="stat-help-btn" onclick="mkPolkuOhje()" aria-label="Mikä polku on?">?</button></span><span>'+(t.perilla?'Perillä':'')+'</span></div><div class="mkp-alue"></div>';
+        var alue = polku.querySelector('.mkp-alue'), c = kanvas(alue, w, h);
+        var taka = function(x){ return 52 - 10*Math.sin(x*0.011 + 1.2) - 4*Math.sin(x*0.027); };
+        var etu  = function(x){ return 72 - 7*Math.sin(x*0.016 + 0.3) - 2.5*Math.sin(x*0.041 + 1); };
+        tayta(c, taka, w, h, 200, 30, 4);
+        tayta(c, etu, w, h, 168, 58, 0);
+        /* Näkyvissä 5 kuljettua ruutua, nykyinen ja seuraavat */
+        var n = 11, alku = Math.max(0, Math.min(t.ruutu-5, RUUTUJA-n)), x0 = 18, dx = (w-36)/n;
+        var hx = x0 + (t.ruutu-alku + t.osuus)*dx;
+        viiva(c, etu, 0, w, false);
+        viiva(c, etu, 0, hx, true);
+        var siemen = Number(t.o.id)||7;
+        for(var i=0;i<=n;i++){
+            var k = alku+i, x = x0+i*dx, y = etu(x);
+            if(k>=1 && k<=t.ruutu) kukka(c, k, x, y, 3.4, siemen % 997);
+            else if(k>t.ruutu) piste(c, x, y);
+        }
+        if(t.perilla){
+            var m = x0+(RUUTUJA-alku)*dx, my = etu(m), mg = c.createRadialGradient(m,my-14,0,m,my-14,26);
+            mg.addColorStop(0,'rgba(255,230,170,0.45)'); mg.addColorStop(1,'rgba(255,230,170,0)'); c.fillStyle=mg; c.beginPath(); c.arc(m,my-14,26,0,7); c.fill();
+        }
+        var hy = etu(hx)+0.8, tilaH = t.nuotio ? 'nuotio' : 'seisoo';
+        var svg = '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">' + HAHMO_DEFS +
+            '<g id="mkpHahmo" style="transform:translate('+hx+'px,'+hy+'px)">' +
+            (t.nuotio ? '' : '<circle cx="0" cy="-14" r="18" fill="url(#mkhValo)" opacity="0.32"/>') +
+            hahmoG(tilaH, 0.82, '') + '</g></svg>';
+        alue.insertAdjacentHTML('beforeend', svg);
+        /* Askel: jos XP kasvoi, hahmo kävelee edellisestä kohdasta uuteen */
+        var gH = el('mkpHahmo'), kok = t.o.total||0;
+        if(edell && kok > edell.kok && !t.nuotio && edell.alku===alku && Math.abs(edell.x-hx)>0.5){
+            gH.style.transition = 'none';
+            gH.style.transform = 'translate('+edell.x+'px,'+edell.y+'px)';
+            void gH.getBoundingClientRect();
+            gH.style.transition = '';
+            gH.firstElementChild && gH.lastElementChild.setAttribute('class','kavelee');
+            requestAnimationFrame(function(){ gH.style.transform = 'translate('+hx+'px,'+hy+'px)'; });
+            setTimeout(function(){ var g2=el('mkpHahmo'); if(g2&&g2.lastElementChild) g2.lastElementChild.setAttribute('class',''); }, 1500);
+        }
+        edell = { x:hx, y:hy, kok:kok, alku:alku };
+        var r = el('mkRound');
+        if(r) r.innerHTML = t.perilla ? 'Perillä. Koko matka on kuljettu.' : t.nuotio ? 'Nuotiolla. Matka jatkuu, kun kuittaat rutiinin.' : 'Seuraavaan ruutuun <b>'+fi(t.seur)+' XP</b>';
+    }
+
+    window.mkPolkuOhje = function(){
+        try{ SG.polku = {k:'Polku', t:'Mikä polku on?', b:[], e:[], tip:''}; }catch(e){ return; }
+        openSetupGuide('polku');
+        function p(x){ return '<p style="margin-bottom:10px;">'+x+'</p>'; }
+        el('sgcBody').innerHTML =
+            p('Polku näyttää koko matkasi. Siinä on aina 50 ruutua, ja jokainen ruutu on 2 % tavoitteesta, oli tavoite kuinka iso tahansa.') +
+            p('Retkeilijä etenee ruudun sisällä sitä mukaa kuin XP kertyy, ja jokainen ohitettu ruutu puhkeaa kukaksi.') +
+            p('Kun päivän ensimmäistä rutiinia ei ole vielä kuitattu, retkeilijä odottaa nuotiolla. Matka jatkuu heti, kun kuittaat rutiinin.') +
+            p('Retkeilijän pipon, takin ja repun värit voit valita Tuki-välilehdeltä.');
+    };
+
+    /* ════ Siemenpussi ════ */
+    function odottavat(){ var o = nyk(); return (o && Array.isArray(o.fpend)) ? o.fpend.slice() : []; }
+    function rutiininNimi(taso){
+        var o = nyk() || {}, avain = {a:'r1',b:'r5',c:'r20',d:'r50'}[taso];
+        var oletus = {a:'Mikrotehtävä',b:'Harppaus',c:'Panostus',d:'Uroteko'}[taso];
+        return (o[avain] || oletus);
+    }
+    /* Istutus yhdellä napautuksella: kun pussissa on siemeniä, niityn napautus istuttaa seuraavan
+       siemenen (vanhin ensin, tai pussista/Tänään kukkineet -riviltä valittu) suoraan siihen kohtaan. */
+    var istutettava = null;
+    function seuraavaSiemen(){
+        var l = odottavat();
+        if(istutettava !== null && l.indexOf(istutettava) >= 0) return istutettava;
+        istutettava = null;
+        return l.length ? Math.min.apply(null, l) : null;
+    }
+    function piirraPussi(pop){
+        var mc = el('meadowCard'), box = mc && mc.querySelector('.meadow-box'); if(!box) return;
+        var vanha = el('mkPussi'); if(vanha) vanha.remove();
+        var vv = el('mkIstutusVihje'); if(vv) vv.remove();
+        var o = nyk(), l = o ? odottavat() : [], seur = o ? seuraavaSiemen() : null;
+        box.classList.toggle('mk-istutus', seur !== null);
+        if(seur === null){ window.mkIstutusTila = null; return; }
+        window.mkIstutusTila = function(x, d){
+            var idx = seuraavaSiemen(); if(idx === null){ window.mkIstutusTila = null; return; }
+            istutettava = null;
+            if(window.mkNiittyIstuta) window.mkNiittyIstuta(idx, x, d);
+            piirraPussi(false);
+        };
+        var muut = l.filter(function(i){ return i !== seur; }).slice(-6);
+        var d = document.createElement('div'); d.className='mk-pussi'+(pop?' pop':''); d.id='mkPussi';
+        d.innerHTML = '<span class="mk-pussi-s" onclick="mkAvaaPussi()" title="Avaa siemenpussi">' +
+                '<span class="mk-pussi-eka">'+window.mkSiemenSvg(o.flog.charAt(seur),15)+'</span>' +
+                muut.map(function(i){ return window.mkSiemenSvg(o.flog.charAt(i),11); }).join('') + (l.length>7?'<span>+'+(l.length-7)+'</span>':'') +
+                '<span class="mk-pussi-ohje"><b>'+(l.length===1?'1 siemen':l.length+' siementä')+'</b>Napauta niittyä, niin siemen kasvaa siihen</span></span>' +
+            (l.length>1 ? '<button type="button" onclick="mkIstutaKaikki()">Kaikki</button>' : '');
+        box.parentNode.insertBefore(d, box);
+    }
+    window.mkSiemenLoytyi = function(){ setTimeout(function(){ piirraPussi(true); }, 0); };
+    function aika(ts){
+        if(!ts) return 'aika ei ole tiedossa';
+        var d = new Date(ts), nyt = new Date(), sama = d.toDateString()===nyt.toDateString();
+        var klo = d.toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'});
+        return 'löytyi ' + (sama ? 'tänään' : d.getDate()+'.'+(d.getMonth()+1)+'.') + ' klo ' + klo;
+    }
+    window.mkAvaaPussi = function(){
+        var o = nyk(); if(!o) return;
+        var l = odottavat().sort(function(a,b){ return b-a; });
+        if(!l.length){ window.mkSuljePussi(); return; }
+        var html = '<div class="k">Siemenpussi</div><div class="t">'+(l.length===1?'1 siemen odottaa':l.length+' siementä odottaa')+'</div>' +
+            '<div class="p">Jokaisesta kuitatusta rutiinista löytyy siemen. Napauta niittyä, niin seuraava siemen kasvaa siihen kohtaan. Täältä voit valita, minkä siemenen istutat seuraavaksi. Mikä kukka siitä kasvaa, selviää kun se puhkeaa.</div>';
+        l.forEach(function(i){
+            var taso = o.flog.charAt(i);
+            html += '<div class="r">'+window.mkSiemenSvg(taso,18)+'<div class="n">'+String(rutiininNimi(taso)).replace(/[&<>"]/g,'')+' · '+TASOXP[taso]+' XP<small>'+aika((o.fts||[])[i])+'</small></div>' +
+                    '<button type="button" class="pois" onclick="mkSuljePussi();mkAskDeleteFlower('+i+')" title="Poista virhekuittaus">Poista</button>' +
+                    '<button type="button" onclick="mkValitseSiemen('+i+')">Istuta</button></div>';
+        });
+        html += '<div class="b"><button type="button" onclick="mkIstutaKaikki()">Istuta kaikki sattumanvaraisesti</button></div>' +
+                '<div class="b"><button type="button" onclick="mkSuljePussi()">Sulje</button></div>';
+        el('mkPussiSisalto').innerHTML = html;
+        el('mkPussiOverlay').classList.add('show');
+    };
+    window.mkSuljePussi = function(){ el('mkPussiOverlay').classList.remove('show'); };
+    window.mkValitseSiemen = function(i){
+        window.mkSuljePussi();
+        if(odottavat().indexOf(i) < 0) return;
+        istutettava = i;
+        piirraPussi(false);
+        try{ if(typeof mkNayta==='function' && el('mkV-tanaan') && !el('mkV-tanaan').classList.contains('on')) mkNayta('tanaan'); }catch(e){}
+        setTimeout(function(){ var b = el('meadowCard'); if(b) b.scrollIntoView({behavior:'smooth', block:'center'}); }, 60);
+    };
+    window.mkPeruIstutus = function(){ istutettava = null; piirraPussi(false); };
+    window.mkIstutaKaikki = function(){
+        window.mkSuljePussi();
+        var l = odottavat().sort(function(a,b){ return a-b; });
+        l.forEach(function(i, j){ setTimeout(function(){ if(window.mkNiittyIstuta) window.mkNiittyIstuta(i, null, null); if(j===l.length-1) piirraPussi(false); }, j*140); });
+        setTimeout(function(){ var b = el('meadowCard'); if(b) b.scrollIntoView({behavior:'smooth', block:'center'}); }, 60);
+    };
+
+    /* ════ Retkeilijä-kortti Tuki-näkymään ════ */
+    var hk = document.createElement('div'); hk.id = 'mkHahmoKortti';
+    var tukiFooter = document.querySelector('#mkV-tuki .footer-grid') || document.querySelector('#viewGame .footer-grid');
+    if(tukiFooter && tukiFooter.parentNode) tukiFooter.parentNode.insertBefore(hk, tukiFooter);
+    function piirraHahmoKortti(){
+        var V = varit();
+        function rivi(nimi, avain){
+            return '<div class="mkhk-rivi"><span>'+nimi+'</span>' + VARIT.map(function(c){
+                return '<button type="button" aria-label="'+nimi+' '+c+'" class="'+(V[avain]===c?'on':'')+'" style="background:'+c+'" onclick="mkHahmoVari(\''+avain+'\',\''+c+'\')"></button>'; }).join('') + '</div>';
+        }
+        hk.innerHTML = '<div class="lbl" style="margin-bottom:0;"><span class="lbl-dot"></span>Retkeilijä</div>' +
+            '<div class="mkhk"><div class="mkhk-esik"><svg width="58" height="76" viewBox="-29 -72 58 76" style="overflow:visible">'+HAHMO_DEFS+hahmoG('seisoo', 2.1, '')+'</svg></div>' +
+            '<div class="mkhk-rivit">'+rivi('Pipo','pipo')+rivi('Takki','takki')+rivi('Reppu','reppu')+'</div></div>';
+    }
+    window.mkHahmoVari = function(avain, c){
+        try{ if(!state.hahmo) state.hahmo = {}; state.hahmo[avain] = c; save(); }catch(e){}
+        piirraHahmoKortti(); edell = null; piirraPolku(); piirraAjastin();
+    };
+
+    /* ════ Ajastin ════ */
+    function ajastinTiedot(){
+        var loppu = 0, pituus = 1500000;
+        try{ loppu = parseInt(localStorage.getItem('mk_timer'))||0; pituus = parseInt(localStorage.getItem('mk_timer_len'))||1500000; }catch(e){}
+        return { kay: loppu > Date.now(), edistys: loppu ? Math.max(0, Math.min(1, 1-(loppu-Date.now())/pituus)) : 0 };
+    }
+    function piirraAjastin(){
+        var wrap = document.querySelector('#timerOverlay .timer-plant-wrap'); if(!wrap) return;
+        var k = el('mkAjastinKohtaus');
+        if(!k){ k = document.createElement('div'); k.id='mkAjastinKohtaus'; wrap.appendChild(k); }
+        var w = k.clientWidth || 380, h = 104, a = ajastinTiedot();
+        if(!k.dataset.w || +k.dataset.w !== w){
+            k.innerHTML = ''; k.dataset.w = w;
+            var c = kanvas(k, w, h);
+            var taka = function(x){ return 62 - 12*Math.sin(x*0.009 + 1.2) - 5*Math.sin(x*0.023); };
+            var etu  = function(x){ return 84 - 7*Math.sin(x*0.013 + 0.3) - 3*Math.sin(x*0.035 + 1); };
+            k._etu = etu;
+            /* Ajastin on aina tumma ikkuna, joten käytetään tumman teeman sävyjä */
+            tayta(c, taka, w, h, 200, 40, 4, false); tayta(c, etu, w, h, 168, 70, 0, false); viiva(c, etu, 0, w, false, false);
+            k.insertAdjacentHTML('beforeend', '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+HAHMO_DEFS+'<g id="mkAjHahmo" style="transition:transform 1s linear"></g></svg>');
+        }
+        var x = w*(0.12 + 0.76*a.edistys), y = k._etu(x)+1, gA = el('mkAjHahmo');
+        if(gA){
+            gA.style.transform = 'translate('+x+'px,'+y+'px)';
+            gA.innerHTML = '<circle cx="0" cy="-20" r="26" fill="url(#mkhValo)" opacity="0.3"/>' + '<g transform="translate(-14.4,-37.2) scale(1.2)" class="'+(a.kay?'kavelee':'')+'">' + window.mkHahmo('seisoo', varit(), false) + '</g>';
+        }
+    }
+    var chip = el('focusTimer');
+    if(chip && !el('mkFtHahmo')){
+        chip.insertAdjacentHTML('afterbegin', '<svg id="mkFtHahmo" viewBox="0 0 24 32"><g class="kavelee">'+window.mkHahmo('seisoo', varit(), vaalea())+'</g></svg>');
+    }
+    var ajastinVali = null;
+    function seurantaAjastin(){
+        var ov = el('timerOverlay'), auki = ov && ov.style.display !== 'none' && ov.style.display !== '';
+        if(auki && !ajastinVali){ ajastinVali = setInterval(function(){ var o2=el('timerOverlay'); if(!o2 || o2.style.display==='none'){ clearInterval(ajastinVali); ajastinVali=null; return; } piirraAjastin(); }, 1000); }
+        piirraAjastin();
+    }
+    function kaari(nimi, jalkeen){
+        var alk = window[nimi]; if(typeof alk !== 'function') return;
+        window[nimi] = function(){ var r = alk.apply(this, arguments); try{ jalkeen.apply(this, arguments); }catch(e){} return r; };
+    }
+    kaari('renderTimerOverlay', function(){ setTimeout(seurantaAjastin, 0); });
+    kaari('openTimer', function(){ setTimeout(seurantaAjastin, 0); });
+    kaari('updateTimerChip', function(){ var s = el('mkFtHahmo'); if(s) s.innerHTML = '<g class="kavelee">'+window.mkHahmo('seisoo', varit(), vaalea())+'</g>'; });
+
+    /* ════ Kytkennät ════ */
+    var ajastettu = false;
+    function paivita(){ if(ajastettu) return; ajastettu = true; requestAnimationFrame(function(){ ajastettu = false; try{ piirraPolku(); }catch(e){ console.warn(e); } try{ piirraPussi(false); }catch(e){} }); }
+    kaari('updateUI', paivita);
+    kaari('renderMeadow', function(){ try{ piirraPussi(false); }catch(e){} });
+    kaari('render', function(){ edell = null; paivita(); try{ piirraHahmoKortti(); }catch(e){} });
+    var vanhaNayta = window.mkNayta;
+    if(typeof vanhaNayta === 'function') window.mkNayta = function(){ var r = vanhaNayta.apply(this, arguments); paivita(); return r; };
+    window.addEventListener('resize', function(){ edell = null; paivita(); });
+    try{ new MutationObserver(function(){ edell = null; paivita(); piirraHahmoKortti(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']}); }catch(e){}
+    piirraHahmoKortti();
+    paivita();
+
+    /* Niityn ohje: siemenet ja istutus */
+    var vanhaOhje = window.mkNiittyOhje;
+    if(typeof vanhaOhje === 'function') window.mkNiittyOhje = function(){
+        vanhaOhje.apply(this, arguments);
+        var b = el('sgcBody'), p1 = b && b.querySelector('p');
+        if(p1) p1.innerHTML = 'Niitty näyttää tekemisesi. Jokainen kuitattu rutiini antaa siemenen, ja kun napautat niittyä, siemen kasvaa siihen kohtaan. Mitä isompi teko, sitä harvinaisempi kukka siitä kasvaa, ja laji selviää vasta kun se puhkeaa. Istuttamattomat siemenet odottavat siemenpussissa niityn yläpuolella.';
+    };
 })();
 </script>
 
