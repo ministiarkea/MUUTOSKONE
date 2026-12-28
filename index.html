@@ -3669,7 +3669,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         if(/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return false;
         return /Windows|Macintosh|Linux|CrOS|X11/i.test(ua);
     }catch(e){ return false; } })();
-    var VIHJE_TYOPOYTA = 'Sama nappi kopioi ensin kehotteen ja sitten liitteet yksi kerrallaan. Liitä jokainen tekoälyyn (Ctrl+V tai Cmd+V) ennen seuraavaa painallusta.';
+    var VIHJE_TYOPOYTA = 'Ensimmäinen painallus kopioi kehotteen, toinen kaikki kuvat yhtenä kuvana. Liitä kumpikin tekoälyyn (Ctrl+V tai Cmd+V).';
 
     /* ════ 1. Niityn ohje ════ */
     window.mkNiittyOhje = function(){
@@ -4008,9 +4008,11 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         var uusia = lista('uusi').length > 0, omia = nykyinen() ? lista(gid()).length > 0 : false;
         [['setup',uusia],['ng',uusia],['sparraus',omia]].forEach(function(x){
             var b = el('mkJaa_'+x[0]), v = el('mkJaaV_'+x[0]);
-            if(b) b.style.display = x[1] ? 'block' : 'none';
+            if(b) b.style.display = (x[1] && !TYOPOYTA) ? 'block' : 'none';
             if(v) v.style.display = x[1] ? 'block' : 'none';
+            if(TYOPOYTA && !(VAIHEET[x[0]] && !VAIHEET[x[0]].valmis)) asetaPaa(x[0], x[1] ? 'Kopioi kehote ja liitteet' : PAATEKSTI[x[0]]);
         });
+        esilue(lista('uusi')); if(nykyinen()) esilue(lista(gid()));
     }
     window.mkPiirraKuvat = piirra;
 
@@ -4055,36 +4057,91 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         document.body.appendChild(a); a.click();
         setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 2000);
     }
-    function kopioiVaiheittain(kohde, teksti, l){
+    /* Kohteen pääkopiointinappi */
+    var PAANAPPI = { setup:'copyAiBtn', ng:'copyNgAiBtn', sparraus:'copyMentorBtn', kortti:'mkJaa_kortti' };
+    var PAATEKSTI = { setup:'Kopioi strategiakehote', ng:'Kopioi strategiakehote tälle tavoitteelle', sparraus:'Kopioi sparrauskehote', kortti:'Kopioi liitteet ja sparrauskehote' };
+    function asetaPaa(kohde, t){ var b = el(PAANAPPI[kohde]); if(b) b.textContent = t; }
+
+    /* Kaikki kuvat yhdeksi numeroiduksi koostekuvaksi (Rokulin tapa: yksi kuva liikkuu kaikkialle) */
+    function koostekuva(kuvat){
+        return Promise.all(kuvat.map(function(k){ return createImageBitmap(k.blob); })).then(function(bm){
+            var W = 1200, P = 40, V = 24, sar = bm.length === 1 ? 1 : 2, cw = (W - 2*P - (sar-1)*V) / sar, selite = 54, otsikko = 64;
+            var solut = bm.map(function(b){ var sk = Math.min(cw/b.width, (cw*1.35)/b.height); return { b:b, w:b.width*sk, h:b.height*sk }; });
+            var rivit = []; for(var i=0;i<solut.length;i+=sar) rivit.push(solut.slice(i, i+sar));
+            var H = P*2 + otsikko + rivit.reduce(function(s,r){ return s + Math.max.apply(null, r.map(function(c){ return c.h; })) + selite; }, 0) + (rivit.length-1)*V;
+            var cv = document.createElement('canvas'); cv.width = W; cv.height = Math.round(H);
+            var c = cv.getContext('2d');
+            c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+            c.fillStyle = '#1e1e2a'; c.font = '600 26px -apple-system, "Segoe UI", Roboto, sans-serif';
+            c.fillText('Muutoskone · liitteet', P, P + 30);
+            var y = P + otsikko, nro = 0;
+            rivit.forEach(function(r){
+                var rh = Math.max.apply(null, r.map(function(x){ return x.h; }));
+                r.forEach(function(x, j){
+                    var x0 = P + j*(cw+V), k = kuvat[nro];
+                    c.fillStyle = '#f1f1f5'; c.fillRect(x0, y, cw, rh);
+                    c.drawImage(x.b, x0 + (cw-x.w)/2, y + (rh-x.h)/2, x.w, x.h);
+                    nro++;
+                    c.fillStyle = '#1e1e2a'; c.font = '600 22px -apple-system, "Segoe UI", Roboto, sans-serif';
+                    var teksti = nro + '. ' + (k.kind==='lahto' ? 'Lähtötilanne' : 'Matkan varrelta') + ' · ' + pvm(k.ts);
+                    c.fillText(teksti, x0, y + rh + 30);
+                    if(k.note){ c.fillStyle = '#5a5a6e'; c.font = '19px -apple-system, "Segoe UI", Roboto, sans-serif'; c.fillText(String(k.note).slice(0, 70), x0, y + rh + 52); }
+                });
+                y += rh + selite + V;
+            });
+            return new Promise(function(res, rej){ cv.toBlob(function(bl){ bl ? res(bl) : rej(new Error('kooste')); }, 'image/png'); });
+        });
+    }
+    /* Tekstitiedostojen sisältö luetaan valmiiksi, jotta kopiointi onnistuu heti painalluksessa */
+    function esilue(l){ l.forEach(function(k){ if(!onKuva(k) && k.tyyppi!=='application/pdf' && k._teksti===undefined && k.blob && k.blob.text){ k._teksti = null; k.blob.text().then(function(t){ k._teksti = t; }).catch(function(){ k._teksti = ''; }); } }); }
+    function koosteTeksti(l){
+        var kuvat = l.filter(onKuva), tekstit = l.filter(function(k){ return !onKuva(k) && k.tyyppi!=='application/pdf'; }), pdf = l.filter(function(k){ return k.tyyppi==='application/pdf'; });
+        var r = '\n\nLIITTEET:';
+        if(kuvat.length) r += '\nKuvat ovat yhdessä koostekuvassa, numeroituina: ' + kuvat.map(function(k,i){ return (i+1)+'. '+(k.kind==='lahto'?'lähtötilanne':'matkan varrelta')+' '+pvm(k.ts)+(k.note?' ('+k.note+')':''); }).join('; ') + '.';
+        tekstit.forEach(function(k){ var t = (k._teksti||'').slice(0, 6000); r += '\n\nTIEDOSTO ' + (k.nimi||'') + ' (' + (k.kind==='lahto'?'lähtötilanne':'matkan varrelta') + ', ' + pvm(k.ts) + '):\n' + (t || '(sisältöä ei saatu luettua)') + ((k._teksti||'').length > 6000 ? '\n(katkaistu)' : ''); });
+        if(pdf.length) r += '\n\nLisäksi liitän PDF-tiedostot: ' + pdf.map(function(k){ return k.nimi; }).join(', ') + '.';
+        return r + '\n\nKäytä liitteitä lähtötilanteen ja edistymisen arvioinnissa. Kerro, mitä niistä näet, ja erota havainnot omista arvioistasi.';
+    }
+    function kopioiVaiheittain(kohde, perus, l){
         var v = VAIHEET[kohde];
-        if(!v || v.valmis || Date.now()-v.aika > 10*60*1000) v = VAIHEET[kohde] = { i:0, l:l, aika:Date.now() };
+        if(!v || v.valmis || Date.now()-v.aika > 10*60*1000){
+            var kuvat = l.filter(onKuva), pdf = l.filter(function(k){ return k.tyyppi==='application/pdf'; });
+            var askeleet = [{laji:'teksti'}];
+            if(kuvat.length) askeleet.push({laji:'kuvat', kuvat:kuvat});
+            pdf.forEach(function(k){ askeleet.push({laji:'pdf', k:k}); });
+            v = VAIHEET[kohde] = { i:0, askeleet:askeleet, teksti: perus + koosteTeksti(l), aika:Date.now() };
+        }
         v.aika = Date.now();
-        var n = v.l.length;
-        if(v.i === 0){
-            try{ navigator.clipboard.writeText(teksti); }catch(e){}
-            asetaVihje(kohde, 'Kehote on kopioitu. Liitä se tekoälyyn (Ctrl+V tai Cmd+V) ja paina sitten nappia uudelleen.');
-        }else{
-            var k = v.l[v.i-1], nro = v.i+'/'+n;
-            if(onKuva(k) && navigator.clipboard && window.ClipboardItem){
-                try{
-                    navigator.clipboard.write([new ClipboardItem({'image/png': pngLupaus(k.blob)})]).then(function(){
-                        asetaVihje(kohde, 'Kuva '+nro+' on kopioitu. Liitä se tekoälyyn'+(v.i<=n-1?' ja paina nappia uudelleen.':'.'));
-                    }).catch(function(){ lataaTiedosto(k); asetaVihje(kohde, 'Kuvan kopiointi ei onnistunut tällä selaimella, joten se ladattiin tiedostona. Raahaa se tekoälyn ikkunaan.'); });
-                }catch(e){ lataaTiedosto(k); asetaVihje(kohde, 'Kuva ladattiin tiedostona. Raahaa se tekoälyn ikkunaan.'); }
-                asetaVihje(kohde, 'Kuva '+nro+' on kopioitu. Liitä se tekoälyyn'+(v.i<=n-1?' ja paina nappia uudelleen.':'.'));
-            }else{
-                lataaTiedosto(k);
-                asetaVihje(kohde, (onKuva(k)?'Kuva':'Tiedosto')+' '+nro+' ladattiin. Raahaa se tekoälyn ikkunaan'+(v.i<=n-1?' ja paina nappia uudelleen.':'.'));
+        var a = v.askeleet[v.i], viimeinen = v.i === v.askeleet.length-1;
+        if(a.laji === 'teksti'){
+            var ok = false;
+            try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(v.teksti); ok = true; } }catch(e){}
+            if(!ok){ try{ var ta=document.createElement('textarea'); ta.value=v.teksti; ta.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} }
+            asetaVihje(kohde, viimeinen ? 'Kehote on kopioitu. Liitä se tekoälyyn (Ctrl+V tai Cmd+V).' :
+                'Kehote on kopioitu. Liitä se tekoälyyn (Ctrl+V tai Cmd+V), esimerkiksi osoitteessa claude.ai. Paina sitten nappia uudelleen, niin saat kuvat.');
+        }else if(a.laji === 'kuvat'){
+            var n = a.kuvat.length;
+            try{
+                navigator.clipboard.write([new ClipboardItem({'image/png': koostekuva(a.kuvat)})]).catch(function(){
+                    koostekuva(a.kuvat).then(function(bl){ lataaTiedosto({blob:bl, nimi:'muutoskone-liitteet.png', tyyppi:'image/png', kind:'tilanne', ts:Date.now()}); });
+                    asetaVihje(kohde, 'Kuvan kopiointi ei onnistunut tässä selaimessa, joten koostekuva ladattiin. Raahaa se tekoälyn ikkunaan.');
+                });
+            }catch(e){
+                koostekuva(a.kuvat).then(function(bl){ lataaTiedosto({blob:bl, nimi:'muutoskone-liitteet.png', tyyppi:'image/png', kind:'tilanne', ts:Date.now()}); });
             }
+            asetaVihje(kohde, (n===1 ? 'Kuva on kopioitu.' : 'Kaikki '+n+' kuvaa on kopioitu yhtenä kuvana.') + ' Liitä se samaan keskusteluun (Ctrl+V tai Cmd+V)' + (viimeinen ? ' ja lähetä.' : ' ja paina nappia uudelleen.'));
+        }else{
+            lataaTiedosto(a.k);
+            asetaVihje(kohde, 'PDF ' + (a.k.nimi||'') + ' ladattiin. Raahaa se tekoälyn ikkunaan' + (viimeinen ? ' ja lähetä.' : ' ja paina nappia uudelleen.'));
         }
         v.i++;
-        if(v.i <= n){
-            var seur = v.l[v.i-1], kuvana = onKuva(seur) && navigator.clipboard && window.ClipboardItem;
-            asetaNappi(kohde, (kuvana ? 'Kopioi kuva ' : (onKuva(seur)?'Lataa kuva ':'Lataa tiedosto ')) + v.i + '/' + n);
+        if(v.i < v.askeleet.length){
+            var s2 = v.askeleet[v.i];
+            asetaPaa(kohde, s2.laji==='kuvat' ? (s2.kuvat.length===1 ? 'Kopioi kuva' : 'Kopioi kuvat ('+s2.kuvat.length+')') : 'Lataa PDF');
         }else{
             v.valmis = true;
-            asetaNappi(kohde, 'Valmis');
-            setTimeout(function(){ var w = VAIHEET[kohde]; if(w && w.valmis){ asetaNappi(kohde, oletusTeksti(kohde)); asetaVihje(kohde, 'Kaikki valmista: tekoälyllä on kehote ja liitteet. Voit aloittaa alusta painamalla nappia.'); } }, 2500);
+            asetaPaa(kohde, 'Valmis');
+            setTimeout(function(){ var w = VAIHEET[kohde]; if(w && w.valmis){ asetaPaa(kohde, TYOPOYTA ? 'Kopioi kehote ja liitteet' : PAATEKSTI[kohde]); } }, 2500);
         }
     }
 
@@ -4095,12 +4152,12 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         var teksti = '';
         window.mkVainTeksti = true;
         try{ teksti = fn() || ''; }catch(e){ teksti = ''; } finally{ window.mkVainTeksti = false; }
+        if(TYOPOYTA){ kopioiVaiheittain(kohde, teksti, l); return; }
         if(l.length) teksti += liiteteksti(l);
         var tiedostot = l.map(function(k){
             if(onKuva(k)) return new File([k.blob], 'muutoskone-'+(k.kind==='lahto'?'lahtotilanne':'tilannekuva')+'-'+isoPvm(k.ts)+'.jpg', {type:'image/jpeg'});
             return new File([k.blob], (k.nimi||'tiedosto').replace(/[\\/:*?"<>|]/g,'_'), {type:k.tyyppi});
         });
-        if(TYOPOYTA){ kopioiVaiheittain(kohde, teksti, l); return; }
         try{ if(navigator.clipboard) navigator.clipboard.writeText(teksti).catch(function(){}); }catch(e){}
         var voi = false;
         try{ voi = !!(navigator.share && navigator.canShare && navigator.canShare({files:tiedostot})); }catch(e){}
@@ -4113,6 +4170,17 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             alert('Tämä selain ei osaa jakaa liitteitä suoraan. Kehote on kopioitu leikepöydälle: liitä se tekoälyyn ja lisää liitteet sinne itse.');
         }
     };
+
+    [['copySetupAiPrompt','setup'],['copyNewGoalPrompt','ng'],['copyMentorPrompt','sparraus']].forEach(function(x){
+        var alk = window[x[0]]; if(typeof alk !== 'function') return;
+        window[x[0]] = function(){
+            if(!window.mkVainTeksti && TYOPOYTA){
+                var id = (x[1]==='sparraus') ? (nykyinen() ? gid() : null) : 'uusi';
+                if(id && lista(id).length){ window.mkJaa(x[1]); return; }
+            }
+            return alk.apply(this, arguments);
+        };
+    });
 
     /* Uuden tavoitteen kuvat siirtyvät tavoitteelle, kun se luodaan; peruttaessa ne poistetaan */
     function siirraOdottavat(){
