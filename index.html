@@ -4229,18 +4229,35 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         var teksti = perus + koosteTeksti(l), q = encodeURIComponent(teksti);
         if(q.length > URL_RAJA){ kopioiVaiheittain(kohde, perus, l); return; }
         var lisa = pdf.length ? ' Raahaa myös ladattu PDF samaan viestiin.' : '';
+        var osoite = CLAUDE + '?q=' + q, avattu = false;
+        /* Claude avataan vasta, kun kuva on varmasti leikepöydällä. Jos välilehti aukeaa heti,
+           Muutoskone menettää kohdistuksen ja selain voi hylätä kuvan hiljaa: Claudeen tulee vain teksti. */
+        function avaa(){
+            if(avattu) return; avattu = true;
+            var w = null;
+            try{ w = window.open(osoite, '_blank'); if(w) w.opener = null; }catch(e){}
+            if(!w){
+                var v = el('mkJaaV_'+kohde);
+                if(v){ v.innerHTML = ''; v.appendChild(document.createTextNode('Selain esti uuden välilehden. ')); var a = document.createElement('a'); a.href = osoite; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Avaa Claude tästä'; a.style.cssText = 'color:var(--cyan);text-decoration:underline;'; v.appendChild(a); v.appendChild(document.createTextNode(' ja paina siellä ' + LIITA + ' ja Enter.')); v.style.display = 'block'; }
+            }
+        }
         if(kuvat.length){
             var sana = kuvat.length === 1 ? 'Kuva on' : 'Kuvat ovat';
-            asetaVihje(kohde, sana + ' leikepöydällä ja Claude aukesi kehote valmiina. Paina siellä ' + LIITA + ' ja Enter.' + lisa);
-            kuvaLeikepoydalle(kuvat, function(){}, function(){
+            asetaVihje(kohde, 'Kopioidaan kuvaa…');
+            kuvaLeikepoydalle(kuvat, function(){
+                asetaVihje(kohde, sana + ' leikepöydällä ja Claude aukesi kehote valmiina. Paina siellä ' + LIITA + ', niin kuvat tulevat samaan viestiin, ja sitten Enter.' + lisa);
+                avaa();
+            }, function(){
                 lataaKooste(kuvat);
-                asetaVihje(kohde, 'Claude aukesi kehote valmiina, mutta selain ei antanut kopioida kuvaa, joten koostekuva ladattiin. Raahaa se Clauden viestikenttään ja paina Enter.' + lisa);
+                asetaVihje(kohde, 'Selain ei antanut kopioida kuvaa, joten koostekuva ladattiin. Claude aukesi kehote valmiina: raahaa ladattu kuva sen viestikenttään ja paina Enter.' + lisa);
+                avaa();
             });
+            setTimeout(avaa, 2500);
         }else{
             asetaVihje(kohde, 'Claude aukesi kehote valmiina. Paina siellä Enter.' + lisa);
+            avaa();
         }
         pdf.forEach(function(k){ lataaTiedosto(k); });
-        window.open(CLAUDE + '?q=' + q, '_blank', 'noopener');
     }
     /* Muu tekoäly (Gemini, ChatGPT…): kehote, kuvat ja tallennus erikseen */
     window.mkMuuKopio = function(kohde, laji){
