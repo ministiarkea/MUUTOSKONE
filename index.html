@@ -4013,6 +4013,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             if(TYOPOYTA && !(VAIHEET[x[0]] && !VAIHEET[x[0]].valmis)) asetaPaa(x[0], x[1] ? 'Kopioi kehote ja liitteet' : PAATEKSTI[x[0]]);
         });
         esilue(lista('uusi')); if(nykyinen()) esilue(lista(gid()));
+        if(TYOPOYTA){ try{ valmisteleKooste(jaettavat('uusi').filter(onKuva)); if(nykyinen()) valmisteleKooste(jaettavat(gid()).filter(onKuva)); }catch(e){} }
     }
     window.mkPiirraKuvat = piirra;
 
@@ -4092,6 +4093,16 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             return new Promise(function(res, rej){ cv.toBlob(function(bl){ bl ? res(bl) : rej(new Error('kooste')); }, 'image/png'); });
         });
     }
+    /* Koostekuva kootaan valmiiksi taustalla aina kun liitteet muuttuvat. Kun nappia painetaan,
+       kuva on jo olemassa ja menee leikepöydälle heti samassa painalluksessa (Rokulin tapa).
+       Jos kuva kootaan vasta painalluksen jälkeen, selain ehtii kieltää kopioinnin. */
+    var KOOSTEET = {};
+    function koosteAvain(kuvat){ return kuvat.map(function(k){ return k.id+':'+(k.note||''); }).join('|'); }
+    function valmisteleKooste(kuvat){
+        var av = koosteAvain(kuvat); if(!kuvat.length || KOOSTEET[av]) return;
+        KOOSTEET[av] = { blob:null };
+        koostekuva(kuvat).then(function(b){ KOOSTEET[av] = { blob:b }; }).catch(function(){ delete KOOSTEET[av]; });
+    }
     /* Tekstitiedostojen sisältö luetaan valmiiksi, jotta kopiointi onnistuu heti painalluksessa */
     function esilue(l){ l.forEach(function(k){ if(!onKuva(k) && k.tyyppi!=='application/pdf' && k._teksti===undefined && k.blob && k.blob.text){ k._teksti = null; k.blob.text().then(function(t){ k._teksti = t; }).catch(function(){ k._teksti = ''; }); } }); }
     function koosteTeksti(l){
@@ -4122,7 +4133,9 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         }else if(a.laji === 'kuvat'){
             var n = a.kuvat.length;
             try{
-                navigator.clipboard.write([new ClipboardItem({'image/png': koostekuva(a.kuvat)})]).catch(function(){
+                var valmis = KOOSTEET[koosteAvain(a.kuvat)];
+                var sisalto = (valmis && valmis.blob) ? Promise.resolve(valmis.blob) : koostekuva(a.kuvat);
+                navigator.clipboard.write([new ClipboardItem({'image/png': sisalto})]).catch(function(){
                     koostekuva(a.kuvat).then(function(bl){ lataaTiedosto({blob:bl, nimi:'muutoskone-liitteet.png', tyyppi:'image/png', kind:'tilanne', ts:Date.now()}); });
                     asetaVihje(kohde, 'Kuvan kopiointi ei onnistunut tässä selaimessa, joten koostekuva ladattiin. Raahaa se tekoälyn ikkunaan.');
                 });
