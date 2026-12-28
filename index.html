@@ -3661,6 +3661,15 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         return String(o.id);
     }
     var PILVI = !!el('mkCloudSplash');
+    /* Tietokone tunnistetaan käyttöjärjestelmästä, ei kosketuksesta: kosketusnäytöllinen Windows-kannettava on tietokone.
+       iPad ilmoittaa olevansa Mac, mutta sillä on kosketus, joten se lasketaan tabletiksi. */
+    var TYOPOYTA = (function(){ try{
+        var ua = navigator.userAgent || '';
+        if(/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua)) return false;
+        if(/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return false;
+        return /Windows|Macintosh|Linux|CrOS|X11/i.test(ua);
+    }catch(e){ return false; } })();
+    var VIHJE_TYOPOYTA = 'Sama nappi kopioi ensin kehotteen ja sitten liitteet yksi kerrallaan. Liitä jokainen tekoälyyn (Ctrl+V tai Cmd+V) ennen seuraavaa painallusta.';
 
     /* ════ 1. Niityn ohje ════ */
     window.mkNiittyOhje = function(){
@@ -3810,11 +3819,11 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         var f = document.createDocumentFragment();
         var b = document.createElement('button');
         b.className = 'btn-ghost mk-jaa'; b.id = 'mkJaa_'+kohde; b.type = 'button';
-        b.textContent = 'Jaa kehote ja liitteet';
+        b.textContent = TYOPOYTA ? 'Kopioi kehote ja liitteet' : 'Jaa kehote ja liitteet';
         b.onclick = function(){ window.mkJaa(kohde); };
         var v = document.createElement('div');
         v.className = 'mk-jaa-vihje'; v.id = 'mkJaaV_'+kohde;
-        v.textContent = 'Avaa jakovalikon, josta valitset tekoälysovelluksen. Kehote kopioituu myös leikepöydälle, jos sovellus ottaa vastaan vain liitteet.';
+        v.textContent = TYOPOYTA ? VIHJE_TYOPOYTA : 'Avaa jakovalikon, josta valitset tekoälysovelluksen. Kehote kopioituu myös leikepöydälle, jos sovellus ottaa vastaan vain liitteet.';
         f.appendChild(b); f.appendChild(v);
         return f;
     }
@@ -3989,7 +3998,8 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             '<div class="mk-kuvat-osa">Lähtötilanne</div><div class="mk-kuvat">'+rivi(id,'lahto','+ Lisää')+'</div>' +
             '<div class="mk-kuvat-osa">Matkan varrelta</div><div class="mk-kuvat">'+rivi(id,'tilanne','+ Lisää')+'</div>' +
             '<div class="mk-kuvat-vihje">Kuvia, PDF-tiedostoja, CSV-taulukoita ja tekstitiedostoja (.txt). Ne tallentuvat vain tälle laitteelle'+(PILVI?' eivätkä siirry pilveen':'')+' ja kulkevat sparrauskehotteen mukana tekoälylle, kun jaat ne.</div>' +
-            (onKuvia ? '<button class="btn-ai" type="button" style="margin-top:12px;" onclick="mkJaa(\'kortti\')">Jaa liitteet ja sparrauskehote</button>' : '');
+            (onKuvia ? '<button class="btn-ai" type="button" id="mkJaa_kortti" style="margin-top:12px;" onclick="mkJaa(\'kortti\')">'+(TYOPOYTA?'Kopioi liitteet ja sparrauskehote':'Jaa liitteet ja sparrauskehote')+'</button>' +
+                       (TYOPOYTA ? '<div class="mk-jaa-vihje" id="mkJaaV_kortti" style="display:block;">'+VIHJE_TYOPOYTA+'</div>' : '') : '');
     }
     function piirra(){
         var s = el('mkKuvat_setup'); if(s) s.innerHTML = rivi('uusi','lahto','+ Kuva tai tiedosto');
@@ -4025,6 +4035,59 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         if(til.length) r += ' Matkan varrelta: '+til.join('; ')+'.';
         return r + ' Käytä liitteitä lähtötilanteen ja edistymisen arvioinnissa. Kerro, mitä niistä näet, ja erota havainnot omista arvioistasi.';
     }
+    /* ── Tietokone: sama nappi kopioi ensin kehotteen ja sitten liitteet yksi kerrallaan ── */
+    var VAIHEET = {};
+    function oletusTeksti(kohde){ return kohde==='kortti' ? 'Kopioi liitteet ja sparrauskehote' : 'Kopioi kehote ja liitteet'; }
+    function asetaNappi(kohde, t){ var b = el('mkJaa_'+kohde); if(b) b.textContent = t; }
+    function asetaVihje(kohde, t){ var v = el('mkJaaV_'+kohde); if(v){ v.textContent = t; v.style.display = 'block'; } }
+    function pngLupaus(blob){
+        return new Promise(function(res, rej){
+            var u = URL.createObjectURL(blob), im = new Image();
+            im.onload = function(){ var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+                c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(u); c.toBlob(function(b){ b ? res(b) : rej(new Error('png')); }, 'image/png'); };
+            im.onerror = function(){ URL.revokeObjectURL(u); rej(new Error('kuva')); };
+            im.src = u;
+        });
+    }
+    function lataaTiedosto(k){
+        var a = document.createElement('a'), u = URL.createObjectURL(k.blob);
+        a.href = u; a.download = onKuva(k) ? 'muutoskone-'+(k.kind==='lahto'?'lahtotilanne':'tilannekuva')+'-'+isoPvm(k.ts)+'.jpg' : (k.nimi||'liite');
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 2000);
+    }
+    function kopioiVaiheittain(kohde, teksti, l){
+        var v = VAIHEET[kohde];
+        if(!v || v.valmis || Date.now()-v.aika > 10*60*1000) v = VAIHEET[kohde] = { i:0, l:l, aika:Date.now() };
+        v.aika = Date.now();
+        var n = v.l.length;
+        if(v.i === 0){
+            try{ navigator.clipboard.writeText(teksti); }catch(e){}
+            asetaVihje(kohde, 'Kehote on kopioitu. Liitä se tekoälyyn (Ctrl+V tai Cmd+V) ja paina sitten nappia uudelleen.');
+        }else{
+            var k = v.l[v.i-1], nro = v.i+'/'+n;
+            if(onKuva(k) && navigator.clipboard && window.ClipboardItem){
+                try{
+                    navigator.clipboard.write([new ClipboardItem({'image/png': pngLupaus(k.blob)})]).then(function(){
+                        asetaVihje(kohde, 'Kuva '+nro+' on kopioitu. Liitä se tekoälyyn'+(v.i<=n-1?' ja paina nappia uudelleen.':'.'));
+                    }).catch(function(){ lataaTiedosto(k); asetaVihje(kohde, 'Kuvan kopiointi ei onnistunut tällä selaimella, joten se ladattiin tiedostona. Raahaa se tekoälyn ikkunaan.'); });
+                }catch(e){ lataaTiedosto(k); asetaVihje(kohde, 'Kuva ladattiin tiedostona. Raahaa se tekoälyn ikkunaan.'); }
+                asetaVihje(kohde, 'Kuva '+nro+' on kopioitu. Liitä se tekoälyyn'+(v.i<=n-1?' ja paina nappia uudelleen.':'.'));
+            }else{
+                lataaTiedosto(k);
+                asetaVihje(kohde, (onKuva(k)?'Kuva':'Tiedosto')+' '+nro+' ladattiin. Raahaa se tekoälyn ikkunaan'+(v.i<=n-1?' ja paina nappia uudelleen.':'.'));
+            }
+        }
+        v.i++;
+        if(v.i <= n){
+            var seur = v.l[v.i-1], kuvana = onKuva(seur) && navigator.clipboard && window.ClipboardItem;
+            asetaNappi(kohde, (kuvana ? 'Kopioi kuva ' : (onKuva(seur)?'Lataa kuva ':'Lataa tiedosto ')) + v.i + '/' + n);
+        }else{
+            v.valmis = true;
+            asetaNappi(kohde, 'Valmis');
+            setTimeout(function(){ var w = VAIHEET[kohde]; if(w && w.valmis){ asetaNappi(kohde, oletusTeksti(kohde)); asetaVihje(kohde, 'Kaikki valmista: tekoälyllä on kehote ja liitteet. Voit aloittaa alusta painamalla nappia.'); } }, 2500);
+        }
+    }
+
     window.mkJaa = function(kohde){
         var uusi = (kohde==='setup' || kohde==='ng');
         var l = jaettavat(uusi ? 'uusi' : gid());
@@ -4037,6 +4100,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             if(onKuva(k)) return new File([k.blob], 'muutoskone-'+(k.kind==='lahto'?'lahtotilanne':'tilannekuva')+'-'+isoPvm(k.ts)+'.jpg', {type:'image/jpeg'});
             return new File([k.blob], (k.nimi||'tiedosto').replace(/[\\/:*?"<>|]/g,'_'), {type:k.tyyppi});
         });
+        if(TYOPOYTA){ kopioiVaiheittain(kohde, teksti, l); return; }
         try{ if(navigator.clipboard) navigator.clipboard.writeText(teksti).catch(function(){}); }catch(e){}
         var voi = false;
         try{ voi = !!(navigator.share && navigator.canShare && navigator.canShare({files:tiedostot})); }catch(e){}
