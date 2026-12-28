@@ -516,6 +516,9 @@
         #ftPlant{width:17px;height:21px;display:none;flex-shrink:0;}
         .focus-timer.running #ftPlant{display:block;}
         .focus-timer.running .ft-icon{display:none;}
+.mk-muu{display:none;margin-top:6px;font-size:10px;color:var(--text-3);line-height:1.6;}
+.mk-muu-l{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
+.mk-muu-l:hover{color:rgba(var(--w),0.85);}
     </style>
 </head>
 <body>
@@ -3669,7 +3672,9 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         if(/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return false;
         return /Windows|Macintosh|Linux|CrOS|X11/i.test(ua);
     }catch(e){ return false; } })();
-    var VIHJE_TYOPOYTA = 'Ensimmäinen painallus kopioi kehotteen, toinen kaikki kuvat yhtenä kuvana. Liitä kumpikin tekoälyyn (Ctrl+V tai Cmd+V).';
+    var MAC = /Macintosh|Mac OS/i.test(navigator.userAgent || '');
+    var LIITA = MAC ? '⌘ + V' : 'Ctrl + V';
+    var VIHJE_TYOPOYTA = 'Yksi painallus: kuvat leikepöydälle ja Claude auki kehote valmiina. Paina Claudessa ' + LIITA + ' ja Enter.';
 
     /* ════ 1. Niityn ohje ════ */
     window.mkNiittyOhje = function(){
@@ -3825,6 +3830,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         v.className = 'mk-jaa-vihje'; v.id = 'mkJaaV_'+kohde;
         v.textContent = TYOPOYTA ? VIHJE_TYOPOYTA : 'Avaa jakovalikon, josta valitset tekoälysovelluksen. Kehote kopioituu myös leikepöydälle, jos sovellus ottaa vastaan vain liitteet.';
         f.appendChild(b); f.appendChild(v);
+        if(TYOPOYTA){ var m = document.createElement('div'); m.innerHTML = muuRivi(kohde); f.appendChild(m.firstChild); }
         return f;
     }
     function lisaaJalkeen(viite, solmu){ if(viite && viite.parentNode) viite.parentNode.insertBefore(solmu, viite.nextSibling); }
@@ -3998,8 +4004,8 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             '<div class="mk-kuvat-osa">Lähtötilanne</div><div class="mk-kuvat">'+rivi(id,'lahto','+ Lisää')+'</div>' +
             '<div class="mk-kuvat-osa">Matkan varrelta</div><div class="mk-kuvat">'+rivi(id,'tilanne','+ Lisää')+'</div>' +
             '<div class="mk-kuvat-vihje">Kuvia, PDF-tiedostoja, CSV-taulukoita ja tekstitiedostoja (.txt). Ne tallentuvat vain tälle laitteelle'+(PILVI?' eivätkä siirry pilveen':'')+' ja kulkevat sparrauskehotteen mukana tekoälylle, kun jaat ne.</div>' +
-            (onKuvia ? '<button class="btn-ai" type="button" id="mkJaa_kortti" style="margin-top:12px;" onclick="mkJaa(\'kortti\')">'+(TYOPOYTA?'Kopioi liitteet ja sparrauskehote':'Jaa liitteet ja sparrauskehote')+'</button>' +
-                       (TYOPOYTA ? '<div class="mk-jaa-vihje" id="mkJaaV_kortti" style="display:block;">'+VIHJE_TYOPOYTA+'</div>' : '') : '');
+            (onKuvia ? '<button class="btn-ai" type="button" id="mkJaa_kortti" style="margin-top:12px;" onclick="mkJaa(\'kortti\')">'+(TYOPOYTA?yksiTeksti(id):'Jaa liitteet ja sparrauskehote')+'</button>' +
+                       (TYOPOYTA ? '<div class="mk-jaa-vihje" id="mkJaaV_kortti" style="display:block;">'+VIHJE_TYOPOYTA+'</div>' + muuRivi('kortti', true) : '') : '');
     }
     function piirra(){
         var s = el('mkKuvat_setup'); if(s) s.innerHTML = rivi('uusi','lahto','+ Kuva tai tiedosto');
@@ -4010,7 +4016,8 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             var b = el('mkJaa_'+x[0]), v = el('mkJaaV_'+x[0]);
             if(b) b.style.display = (x[1] && !TYOPOYTA) ? 'block' : 'none';
             if(v) v.style.display = x[1] ? 'block' : 'none';
-            if(TYOPOYTA && !(VAIHEET[x[0]] && !VAIHEET[x[0]].valmis)) asetaPaa(x[0], x[1] ? 'Kopioi kehote ja liitteet' : PAATEKSTI[x[0]]);
+            if(TYOPOYTA && !(VAIHEET[x[0]] && !VAIHEET[x[0]].valmis)) asetaPaa(x[0], x[1] ? yksiTeksti(x[0]==='sparraus' ? gid() : 'uusi') : PAATEKSTI[x[0]]);
+            var mu = el('mkMuu_'+x[0]); if(mu) mu.style.display = (x[1] && TYOPOYTA) ? 'block' : 'none';
         });
         esilue(lista('uusi')); if(nykyinen()) esilue(lista(gid()));
         if(TYOPOYTA){ try{ valmisteleKooste(jaettavat('uusi').filter(onKuva)); if(nykyinen()) valmisteleKooste(jaettavat(gid()).filter(onKuva)); }catch(e){} }
@@ -4101,7 +4108,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     function valmisteleKooste(kuvat){
         var av = koosteAvain(kuvat); if(!kuvat.length || KOOSTEET[av]) return;
         KOOSTEET[av] = { blob:null };
-        koostekuva(kuvat).then(function(b){ KOOSTEET[av] = { blob:b }; }).catch(function(){ delete KOOSTEET[av]; });
+        koostekuva(kuvat).then(function(b){ KOOSTEET[av] = { blob:b, url:URL.createObjectURL(b) }; }).catch(function(){ delete KOOSTEET[av]; });
     }
     /* Tekstitiedostojen sisältö luetaan valmiiksi, jotta kopiointi onnistuu heti painalluksessa */
     function esilue(l){ l.forEach(function(k){ if(!onKuva(k) && k.tyyppi!=='application/pdf' && k._teksti===undefined && k.blob && k.blob.text){ k._teksti = null; k.blob.text().then(function(t){ k._teksti = t; }).catch(function(){ k._teksti = ''; }); } }); }
@@ -4154,9 +4161,103 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         }else{
             v.valmis = true;
             asetaPaa(kohde, 'Valmis');
-            setTimeout(function(){ var w = VAIHEET[kohde]; if(w && w.valmis){ asetaPaa(kohde, TYOPOYTA ? 'Kopioi kehote ja liitteet' : PAATEKSTI[kohde]); } }, 2500);
+            setTimeout(function(){ var w = VAIHEET[kohde]; if(w && w.valmis){ asetaPaa(kohde, TYOPOYTA ? yksiTeksti(kohde==='setup'||kohde==='ng' ? 'uusi' : gid()) : PAATEKSTI[kohde]); } }, 2500);
         }
     }
+
+    /* ── Tietokone: Rokulin tapa. Yksi painallus = valmiiksi koottu kuva leikepöydälle
+       ja Claude auki uudessa välilehdessä kehote valmiina kentässä (?q=).
+       Leikepöydälle mahtuu kerrallaan vain yksi liitettävä asia, joten kehote kulkee osoitteessa
+       ja kuva leikepöydällä. Mitään ei odoteta ennen kopiointia. ── */
+    var CLAUDE = 'https://claude.ai/new', URL_RAJA = 14000;
+    function kehoteTeksti(kohde){
+        var fn = kohde==='setup' ? window.copySetupAiPrompt : kohde==='ng' ? window.copyNewGoalPrompt : window.copyMentorPrompt, t = '';
+        window.mkVainTeksti = true;
+        try{ t = fn() || ''; }catch(e){ t = ''; } finally{ window.mkVainTeksti = false; }
+        return t;
+    }
+    function kohteenLista(kohde){ return jaettavat((kohde==='setup' || kohde==='ng') ? 'uusi' : gid()); }
+    function yksiTeksti(id){
+        var n = jaettavat(id).filter(onKuva).length;
+        return n === 0 ? 'Avaa Claude kehote valmiina' : n === 1 ? 'Kopioi kuva ja avaa Claude' : 'Kopioi kuvat ja avaa Claude';
+    }
+    function muuRivi(kohde, nakyva){
+        var a = function(laji, t){ return '<button type="button" class="mk-muu-l" onclick="mkMuuKopio(\''+kohde+'\',\''+laji+'\')">'+t+'</button>'; };
+        return '<div class="mk-muu" id="mkMuu_'+kohde+'"'+(nakyva?' style="display:block"':'')+'><span>Muu tekoäly:</span> ' + a('teksti','Kopioi kehote') + ' · ' + a('kuvat','Kopioi kuvat') + ' · ' + a('tallenna','Tallenna liitteet') + '</div>';
+    }
+    function kopioiVanhallaKeinolla(url){
+        try{
+            var laatikko = document.createElement('div');
+            laatikko.contentEditable = 'true';
+            laatikko.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';
+            var img = document.createElement('img'); img.src = url; laatikko.appendChild(img);
+            document.body.appendChild(laatikko);
+            var alue = document.createRange(); alue.selectNode(laatikko);
+            var valinta = window.getSelection(); valinta.removeAllRanges(); valinta.addRange(alue);
+            var ok = document.execCommand('copy');
+            valinta.removeAllRanges(); laatikko.remove();
+            return !!ok;
+        }catch(e){ return false; }
+    }
+    function tekstiLeikepoydalle(t){
+        try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).catch(function(){ vanhaTeksti(t); }); return; } }catch(e){}
+        vanhaTeksti(t);
+    }
+    function vanhaTeksti(t){ try{ var ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} }
+    function lataaKooste(kuvat){
+        var v = KOOSTEET[koosteAvain(kuvat)];
+        (v && v.blob ? Promise.resolve(v.blob) : koostekuva(kuvat)).then(function(bl){
+            var a = document.createElement('a'), u = URL.createObjectURL(bl); a.href = u; a.download = 'muutoskone-liitteet.png';
+            document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 2000);
+        });
+    }
+    /* Kuva leikepöydälle heti painalluksessa. Ensin moderni tapa valmiilla kuvalla, sitten vanha tapa. */
+    function kuvaLeikepoydalle(kuvat, ok, virhe){
+        var v = KOOSTEET[koosteAvain(kuvat)], valmis = v && v.blob;
+        /* Vanha keino ajetaan heti ja synkronisesti, koska heti painalluksen jälkeen avautuva
+           Claude-välilehti vie sivulta kohdistuksen. Moderni kopiointi korvaa sen, jos selain sallii. */
+        var vanhaOk = !!(valmis && v.url && kopioiVanhallaKeinolla(v.url));
+        if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+            try{
+                navigator.clipboard.write([new ClipboardItem({'image/png': valmis ? Promise.resolve(v.blob) : koostekuva(kuvat)})])
+                    .then(ok, virhe);
+            }catch(e){ virhe(); }
+        }else if(vanhaOk) ok(); else virhe();
+    }
+    function kopioiYhdella(kohde, perus, l){
+        var kuvat = l.filter(onKuva), pdf = l.filter(function(k){ return k.tyyppi==='application/pdf'; });
+        var teksti = perus + koosteTeksti(l), q = encodeURIComponent(teksti);
+        if(q.length > URL_RAJA){ kopioiVaiheittain(kohde, perus, l); return; }
+        var lisa = pdf.length ? ' Raahaa myös ladattu PDF samaan viestiin.' : '';
+        if(kuvat.length){
+            var sana = kuvat.length === 1 ? 'Kuva on' : 'Kuvat ovat';
+            asetaVihje(kohde, sana + ' leikepöydällä ja Claude aukesi kehote valmiina. Paina siellä ' + LIITA + ' ja Enter.' + lisa);
+            kuvaLeikepoydalle(kuvat, function(){}, function(){
+                lataaKooste(kuvat);
+                asetaVihje(kohde, 'Claude aukesi kehote valmiina, mutta selain ei antanut kopioida kuvaa, joten koostekuva ladattiin. Raahaa se Clauden viestikenttään ja paina Enter.' + lisa);
+            });
+        }else{
+            asetaVihje(kohde, 'Claude aukesi kehote valmiina. Paina siellä Enter.' + lisa);
+        }
+        pdf.forEach(function(k){ lataaTiedosto(k); });
+        window.open(CLAUDE + '?q=' + q, '_blank', 'noopener');
+    }
+    /* Muu tekoäly (Gemini, ChatGPT…): kehote, kuvat ja tallennus erikseen */
+    window.mkMuuKopio = function(kohde, laji){
+        var l = kohteenLista(kohde), kuvat = l.filter(onKuva);
+        if(laji === 'teksti'){
+            tekstiLeikepoydalle(kehoteTeksti(kohde) + koosteTeksti(l));
+            asetaVihje(kohde, 'Kehote on kopioitu. Liitä se tekoälyyn (' + LIITA + ').' + (kuvat.length ? ' Kopioi sitten kuvat ja liitä ne samaan keskusteluun.' : ''));
+        }else if(laji === 'kuvat'){
+            if(!kuvat.length){ asetaVihje(kohde, 'Liitteissä ei ole kuvia.'); return; }
+            asetaVihje(kohde, (kuvat.length === 1 ? 'Kuva on kopioitu.' : 'Kaikki ' + kuvat.length + ' kuvaa on kopioitu yhtenä kuvana.') + ' Liitä se tekoälyyn (' + LIITA + ').');
+            kuvaLeikepoydalle(kuvat, function(){}, function(){ lataaKooste(kuvat); asetaVihje(kohde, 'Selain ei antanut kopioida kuvaa, joten koostekuva ladattiin. Raahaa se tekoälyn ikkunaan.'); });
+        }else{
+            if(kuvat.length) lataaKooste(kuvat);
+            l.filter(function(k){ return !onKuva(k); }).forEach(function(k){ lataaTiedosto(k); });
+            asetaVihje(kohde, 'Liitteet ladattiin. Raahaa ne tekoälyn ikkunaan.');
+        }
+    };
 
     window.mkJaa = function(kohde){
         var uusi = (kohde==='setup' || kohde==='ng');
@@ -4165,7 +4266,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         var teksti = '';
         window.mkVainTeksti = true;
         try{ teksti = fn() || ''; }catch(e){ teksti = ''; } finally{ window.mkVainTeksti = false; }
-        if(TYOPOYTA){ kopioiVaiheittain(kohde, teksti, l); return; }
+        if(TYOPOYTA){ kopioiYhdella(kohde, teksti, l); return; }
         if(l.length) teksti += liiteteksti(l);
         var tiedostot = l.map(function(k){
             if(onKuva(k)) return new File([k.blob], 'muutoskone-'+(k.kind==='lahto'?'lahtotilanne':'tilannekuva')+'-'+isoPvm(k.ts)+'.jpg', {type:'image/jpeg'});
