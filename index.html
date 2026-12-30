@@ -1829,7 +1829,7 @@ function openSetupGuide(key){
     document.getElementById('sgcKicker').innerText=d.k;
     document.getElementById('sgcTitle').innerText=d.t;
     let bodyHtml=d.b.map(p=>`<p style="margin-bottom:10px;">${escHtml(p)}</p>`).join('');
-    let exHtml='<div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px 16px;margin:14px 0;"><div style="font-size:8px;color:var(--text-3);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:9px;">Esimerkkejä</div>'+d.e.map(e=>`<div style="font-size:12px;color:var(--text-2);line-height:1.7;padding:2px 0;display:flex;gap:8px;"><span style="color:var(--cyan);font-size:10px;flex-shrink:0;margin-top:2px;">→</span><span>${escHtml(e)}</span></div>`).join('')+'</div>';
+    let exHtml=(!d.e||!d.e.length)?'':'<div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px 16px;margin:14px 0;"><div style="font-size:8px;color:var(--text-3);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:9px;">Esimerkkejä</div>'+d.e.map(e=>`<div style="font-size:12px;color:var(--text-2);line-height:1.7;padding:2px 0;display:flex;gap:8px;"><span style="color:var(--cyan);font-size:10px;flex-shrink:0;margin-top:2px;">→</span><span>${escHtml(e)}</span></div>`).join('')+'</div>';
     let tipHtml=`<div style="background:linear-gradient(135deg,rgba(0,200,240,0.05),rgba(124,92,191,0.04));border:1px solid rgba(0,200,240,0.13);border-radius:10px;padding:12px 14px;margin-top:4px;"><div style="font-size:8px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Vinkki</div><div style="font-size:12px;color:var(--text-2);line-height:1.6;">${escHtml(d.tip)}</div></div>`;
     let chainHtml='';
     if(d.chain){const c=d.chain;const steps=c.steps.map((s,i)=>{const last=i===c.steps.length-1;const lbl=last?'Miksi? (todellinen syy)':'Miksi?';const st=last?'font-size:12px;color:var(--text-1);font-weight:500;line-height:1.5;padding-left:12px;border-left:2px solid var(--purple);':'font-size:12px;color:var(--text-2);line-height:1.5;padding-left:12px;border-left:2px solid rgba(124,92,191,0.25);';return `<div style="font-size:9px;color:var(--purple);letter-spacing:1px;text-transform:uppercase;font-weight:600;margin:8px 0 3px;">${escHtml(lbl)}</div><div style="${st}">${escHtml(s)}</div>`;}).join('');chainHtml=`<div style="background:rgba(124,92,191,0.05);border:1px solid rgba(124,92,191,0.16);border-radius:12px;padding:14px 16px;margin:14px 0;"><div style="font-size:8px;color:var(--purple);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:10px;">Esimerkkipolku</div><div style="font-size:12px;color:var(--text-1);font-weight:600;line-height:1.5;">"${escHtml(c.goal)}"</div>${steps}</div>`;}
@@ -1988,6 +1988,7 @@ function copyAiPrompt(){
     params.push(`Lähtötilanne: ${baseline?'"'+baseline+'"':'EI ASETETTU'}`);
     if(identity) params.push(`Identiteetti: "${identity}"`);
     if(why) params.push(`Miksi: "${why}"`);
+    if(s.maali) params.push(`Perillä, kun: "${s.maali}"`);
     if(deadline) params.push(`Tavoitepäivä: ${deadline}`);
     const rutiinit=[r1?`1 XP: ${r1}`:'',r5?`5 XP: ${r5}`:'',r20?`20 XP: ${r20}`:'',r50?`50 XP: ${r50}`:''].filter(Boolean);
     params.push(rutiinit.length?`Rutiinit:\n${rutiinit.map(r=>'  · '+r).join('\n')}`:`Rutiinit: EI ASETETTU`);
@@ -2000,7 +2001,7 @@ function copyMentorPrompt(){
     const avg=g().days>0?Math.round(g().total/g().days):0;const pct=g().v>0?((g().total/g().v)*100).toFixed(1):'0';
     const today=getTodayStr();const intentioTxt=(g().intentioDate===today&&g().intentioText)?g().intentioText:'ei asetettu';const todayXP=g().weekLog[today]||0;const momentum=calcMomentum();
     const todayNote=g().dayNotes&&g().dayNotes[today]?g().dayNotes[today]:'';
-    const identityLine=g().identity?`· Identiteetti: "${g().identity}"\n`:'';const whyLine=g().why?`· Miksi tämä on tärkeää: "${g().why}"\n`:'';
+    const identityLine=g().identity?`· Identiteetti: "${g().identity}"\n`:'';const whyLine=(g().why?`· Miksi tämä on tärkeää: "${g().why}"\n`:'')+(g().maali?`· Perillä, kun: "${g().maali}"\n`:'');
     const dgLine=g().dailyGoal?`· Päivätavoite: ${todayXP}/${g().dailyGoal} XP\n`:'';
     const mentorLine=(g().mentors&&g().mentors.length)?`· Tunnistetut asiantuntijat: ${g().mentors.map(m=>m.name+(m.role?' ('+m.role+')':'')).join(', ')}\n`:'';
     const rutiiniLista=`· 1 XP = ${g().r1||'Mikrotehtävä'} (1–10 min)\n· 5 XP = ${g().r5||'Harppaus'} (15–30 min)\n· 20 XP = ${g().r20||'Panostus'} (45–90 min)\n· 50 XP = ${g().r50||'Uroteko'} (2–4 h)`;
@@ -3734,6 +3735,8 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
                 if(nimi && !/^<.*>$/.test(nimi)){ tulos['r'+m[1]] = nimi; n++; }
             }else if((m = r.match(/^tavoitep[äa]iv[äa]\S*\s*[:：=]\s*(.+)$/i))){
                 var d = pvmIso(m[1]); if(d){ tulos.deadline = d; n++; }
+            }else if((m = r.match(/^perill[äa]\S*,?\s*kun\s*[:：=]\s*(.+)$/i))){
+                var ma = teksti1(m[1]); if(ma){ tulos.maali = ma; n++; }
             }else if((m = r.match(/^tavoite\s*[:：=]\s*(.+)$/i))){
                 var tv = teksti1(m[1]); if(tv){ tulos.goal = tv; n++; }
             }else if((m = r.match(/^l[äa]ht[öo]tilanne\s*[:：=]\s*(.+)$/i))){
@@ -3797,7 +3800,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         var o = nykyinen(), laatikko = el('mkEsik_sparraus');
         if(!o || !laatikko) return;
         var rivit = [], muutos = {};
-        [['goal','Tavoite'],['baseline','Lähtötilanne'],['why','Miksi'],['identity','Identiteetti']].forEach(function(x){
+        [['goal','Tavoite'],['maali','Perillä, kun'],['baseline','Lähtötilanne'],['why','Miksi'],['identity','Identiteetti']].forEach(function(x){
             if(t[x[0]] && t[x[0]] !== (o[x[0]]||'')){ muutos[x[0]] = t[x[0]]; rivit.push([x[1], o[x[0]]||'ei asetettu', t[x[0]]]); }
         });
         [['r1','1 XP'],['r5','5 XP'],['r20','20 XP'],['r50','50 XP']].forEach(function(x){
@@ -5704,5 +5707,835 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
 })();
 </script>
 
+<!-- ═══ LEMPEÄ ALOITUS (v57) ═══
+     Uusi aloitus: yksi kysymys kerrallaan (tavoite, tavoitepäivä, pienin teko), ensimmäinen kuittaus,
+     ensimmäinen kukka, retkeilijän värit ja valinta suunnitella loput nyt tai päivä kerrallaan.
+     Vanha yhden sivun lomake on tallessa (#mkVanha), ja kaikki tiedot kulkevat sen kenttien kautta
+     tutulle start()-funktiolle. Suunnitelma (g().suunnitelma) on vain tällä aloituksella luoduilla
+     tavoitteilla, joten vanhojen käyttäjien näkymä ei muutu. -->
+<style>
+.ma{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--text-1);}
+#mkaKerros{position:fixed;inset:0;z-index:5500;background:var(--bg);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#mkaKerros.on{display:block;}
+.ma-sisa{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(30px + env(safe-area-inset-top)) 26px calc(30px + env(safe-area-inset-bottom));box-sizing:border-box;}
+#mkAlku .ma-sisa{min-height:calc(100vh - 20px);padding-left:4px;padding-right:4px;}
+.ma-ylä{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;min-height:14px;}
+.ma-merkki{font-size:10px;letter-spacing:5px;color:var(--text-3);font-weight:500;text-transform:uppercase;}
+.ma-pisteet{display:flex;gap:6px;} .ma-p{width:18px;height:3px;border-radius:2px;background:var(--border-2);} .ma-p.ohi{background:var(--cyan-line);} .ma-p.nyt{background:var(--cyan);}
+.ma-vaihe{font-size:10px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:14px;font-weight:600;}
+.ma h1{font-size:30px;font-weight:300;line-height:1.22;letter-spacing:-0.5px;margin:0 0 14px;color:var(--text-1);}
+.ma-ohje{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--cyan-line);background:transparent;color:var(--cyan);font-size:11px;margin-left:10px;vertical-align:middle;font-weight:500;cursor:pointer;font-family:inherit;padding:0;}
+.ma-ali{font-size:14px;line-height:1.6;color:var(--text-2);font-weight:300;margin-bottom:28px;}
+.ma-kentta{display:block;width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid var(--cyan-line);border-radius:0;padding:10px 2px 12px;font-size:20px;font-weight:300;color:var(--text-1);margin-bottom:16px;font-family:inherit;outline:none;resize:none;}
+textarea.ma-kentta{font-size:17px;line-height:1.5;}
+.ma-kentta::placeholder{color:var(--text-3);opacity:1;}
+.ma-kentta:focus{border-bottom-color:var(--cyan);}
+.ma-chipit{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.ma-chip{font-size:12px;color:var(--text-2);border:1px solid var(--border-2);border-radius:20px;padding:8px 13px;background:transparent;font-family:inherit;cursor:pointer;text-align:left;}
+.ma-chip.val{border-color:var(--cyan);color:var(--text-1);background:var(--cyan-dim);}
+.ma-kortit{display:flex;flex-direction:column;gap:10px;}
+.ma-kortti{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text-1);width:100%;}
+.ma-kortti b{font-weight:400;font-size:15px;display:block;margin-bottom:3px;}
+.ma-kortti em{display:block;font-style:normal;font-size:11px;color:var(--text-3);line-height:1.5;margin-top:4px;}
+.ma-kortti.val{border-color:var(--cyan);background:var(--cyan-dim);}
+.ma-kortti i{width:18px;height:18px;border-radius:50%;border:1px solid var(--border-2);flex-shrink:0;box-sizing:border-box;}
+.ma-kortti.val i{border:5px solid var(--cyan);}
+.ma-xp{font-size:10px;color:var(--cyan);letter-spacing:1px;margin-left:6px;font-weight:500;}
+.ma-tila{flex:1;}
+.ma-ala{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:28px;}
+.ma-nappi{width:100%;border:1px solid var(--cyan-line);background:transparent;color:var(--text-1);border-radius:13px;padding:17px;font-size:11px;letter-spacing:4px;text-transform:uppercase;font-weight:500;font-family:inherit;cursor:pointer;}
+.ma-nappi.tayt{background:var(--cyan-dim);border-color:var(--cyan);}
+.ma-nappi:disabled{opacity:0.35;cursor:default;}
+.ma-linkki{font-size:12px;color:var(--text-3);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;font-family:inherit;cursor:pointer;}
+.ma-alarivi{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--text-3);}
+.ma-alarivi button{background:none;border:0;padding:2px 0;font-family:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--text-3);}
+.ma-alarivi .ai{color:#b09fe0;} .ma-alarivi .liita{color:var(--cyan);}
+:root[data-theme="light"] .ma-alarivi .ai{color:#6b4ea8;}
+.ma-pieni{font-size:11px;color:var(--text-3);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;}
+.ma-pieni button{background:none;border:0;color:var(--text-3);font-size:11px;font-family:inherit;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px;}
+.ma-aiko{margin-top:24px;border:1px solid rgba(124,92,191,0.35);background:rgba(124,92,191,0.10);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+.ma-aiko b{display:block;font-weight:500;font-size:13px;margin-bottom:3px;}
+.ma-aiko span{font-size:12px;color:var(--text-2);line-height:1.5;}
+.ma-aiko button{flex-shrink:0;background:rgba(124,92,191,0.22);border:1px solid rgba(124,92,191,0.5);color:var(--text-1);border-radius:10px;padding:10px 12px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-family:inherit;cursor:pointer;}
+.ma-liitto{margin-top:12px;}
+.ma-liitto textarea{width:100%;box-sizing:border-box;border:1px dashed var(--cyan-line);background:transparent;border-radius:14px;min-height:96px;padding:12px 14px;font-size:12px;color:var(--text-1);line-height:1.5;font-family:inherit;resize:vertical;outline:none;}
+.ma-liitto textarea::placeholder{color:var(--text-3);}
+.ma-viesti{font-size:12px;color:var(--text-2);line-height:1.5;margin-top:8px;min-height:1px;}
+.ma-viesti.virhe{color:#e8857a;}
+.ma-pvm{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--cyan-line);background:var(--surface);border-radius:14px;padding:6px 14px;margin-bottom:14px;}
+.ma-pvm input{flex:1;background:transparent;border:0;color:var(--text-1);font-size:18px;font-weight:300;font-family:inherit;padding:9px 0;outline:none;min-width:0;color-scheme:dark;}
+:root[data-theme="light"] .ma-pvm input{color-scheme:light;}
+.ma-pvm span{font-size:10px;color:var(--text-3);letter-spacing:1px;}
+.ma-koko{font-size:12px;color:var(--text-3);margin-top:18px;}
+.ma-koko button{background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:var(--text-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.ma-rutiini{border:1px solid var(--cyan-line);background:var(--surface);border-radius:16px;padding:20px;display:flex;align-items:center;gap:16px;margin-top:6px;}
+.ma-rutiini b{display:block;font-weight:400;font-size:17px;margin-bottom:4px;word-break:break-word;}
+.ma-rutiini span{font-size:11px;color:var(--cyan);letter-spacing:1px;}
+.ma-kuittaa{width:64px;height:64px;border-radius:50%;border:1.5px solid var(--cyan);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 28px rgba(0,200,240,0.25);background:transparent;cursor:pointer;padding:0;}
+.ma-maisema{border-radius:18px;overflow:hidden;border:1px solid var(--border);margin-top:26px;position:relative;}
+.ma-maisema .mkh-liekki,.ma-maisema .mkh-hehku{animation:none!important;opacity:1!important;transform:none!important;}
+.ma-valinta{display:block;width:100%;text-align:left;font-family:inherit;color:var(--text-1);cursor:pointer;border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:18px 20px;margin-bottom:12px;}
+.ma-valinta.paa{border-color:var(--cyan-line);}
+.ma-valinta b{display:block;font-weight:400;font-size:16px;margin-bottom:6px;}
+.ma-valinta span{font-size:12px;color:var(--text-2);line-height:1.55;}
+.ma-varit{display:flex;flex-direction:column;gap:14px;margin-top:6px;}
+.ma-vrivi{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+#mkAlku .ma-ylä{padding-right:46px;}
+body.mka-auki #firstToast{display:none!important;}
+.ma-vrivi small{width:46px;font-size:11px;color:var(--text-3);letter-spacing:1px;text-transform:uppercase;}
+.ma-v{width:25px;height:25px;border-radius:50%;border:0;padding:0;cursor:pointer;}
+.ma-v.val{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--cyan);}
+.ma-askel{display:flex;gap:14px;margin-bottom:18px;}
+.ma-askel .nro{width:26px;height:26px;border-radius:50%;border:1px solid var(--cyan-line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--cyan);flex-shrink:0;}
+.ma-askel .nro.ok{background:var(--cyan-dim);}
+.ma-askel b{display:block;font-weight:400;font-size:15px;margin-bottom:4px;}
+.ma-askel span{font-size:12px;color:var(--text-2);line-height:1.5;}
+.ma-ehd{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:6px 18px;}
+.ma-ehd div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.ma-ehd div:last-child{border:0;}
+.ma-ehd small{color:var(--text-3);font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;}
+.ma-ehd span{text-align:right;color:var(--text-1);word-break:break-word;}
+.ma-tarkistus{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:18px;margin-top:18px;}
+.ma-tarkistus p{margin:0;font-size:14px;line-height:1.6;color:var(--text-2);}
+.ma-tarkistus p b{color:var(--text-1);font-weight:500;}
+.ma-lause{border-left:2px solid var(--cyan);padding:4px 0 4px 14px;font-size:15px;line-height:1.6;color:var(--text-1);margin-top:22px;font-weight:300;word-break:break-word;}
+.ma-lause small{display:block;font-size:10px;letter-spacing:2px;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;}
+.ma-vinkki{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:14px 16px;margin-top:12px;font-size:13px;line-height:1.6;color:var(--text-2);}
+.ma-vinkki .ma-nappi{margin-top:12px;padding:12px;letter-spacing:3px;}
+/* Päivän kysymys Tänään-näkymässä */
+#mkPaivanKysymys{border:1px solid var(--cyan-line);background:var(--surface);border-radius:16px;padding:18px 20px;margin-bottom:9px;}
+#mkPaivanKysymys .mkp-k{font-size:10px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+#mkPaivanKysymys .mkp-t{font-size:18px;line-height:1.35;font-weight:400;color:var(--text-1);margin-bottom:6px;}
+#mkPaivanKysymys .ma-kentta{font-size:16px;margin:10px 0 12px;}
+#mkPaivanKysymys .ma-ali{font-size:13px;margin-bottom:14px;}
+#mkPaivanKysymys .mkp-napit{display:flex;gap:10px;margin-top:14px;}
+#mkPaivanKysymys .mkp-napit .ma-nappi{padding:13px;letter-spacing:3px;}
+#mkPaivanKysymys .mkp-napit .ma-nappi.toissij{border-color:var(--border-2);color:var(--text-2);}
+#mkPaivanKysymys .ma-aiko{margin-top:14px;}
+#mkPaivanKysymys .ma-alarivi{margin-top:12px;}
+</style>
+<script>
+(function(){
+    'use strict';
+    function el(i){ return document.getElementById(i); }
+    function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function lz(){ return document.documentElement.getAttribute('data-theme') === 'light'; }
+    function tanaan(){ try{ return getTodayStr(); }catch(e){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } }
+    function isoPvm(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    function fiPvm(iso){ var m = String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? (+m[3])+'.'+(+m[2])+'.'+m[1] : ''; }
+    function onPeli(){ try{ return typeof state!=='undefined' && state && state.goals && state.goals.length > 0 && !!g(); }catch(e){ return false; } }
+    var VS = el('viewSetup');
+    if(!VS) return;
+
+    /* ════ Tekstit ════ */
+    var KOOT = [
+        {v:1000,   n:'Uusi tapa',         e:'10 000 askelta päivässä, meditaation aloittaminen, päivittäinen lukeminen'},
+        {v:5000,   n:'Merkittävä muutos', e:'10 kilon pudotus, kirjan ensimmäinen versio, sivubisneksen ensimmäinen lasku'},
+        {v:10000,  n:'Elämänmuutos',      e:'Alanvaihto, oma yritys, tutkinto'},
+        {v:100000, n:'Mestari',           e:'Huippuosaaminen vuosien työllä'}
+    ];
+    function kokoNimi(v){ for(var i=0;i<KOOT.length;i++) if(KOOT[i].v===+v) return KOOT[i].n; return 'Merkittävä muutos'; }
+    var AJAT = [{h:0.5, n:'Alle tunnin'}, {h:2, n:'1–3 h'}, {h:4.5, n:'3–6 h'}, {h:8, n:'Yli 6 h'}];
+    var TASOT = {
+        1:  {nimi:'Mikroteko', aika:'1–10 min', kuvaus:'1 XP, mikroteko, 1–10 minuuttia. Tämä on käyttäjän ensimmäinen teko, ja hän tekee sen heti tänään. Sen pitää olla niin pieni, että se onnistuu varmasti myös huonona päivänä, ja silti oikeasti tavoitteen suuntainen. Siitä tulee hänen päivittäinen 1 XP:n rutiininsa.'},
+        5:  {nimi:'Harppaus', aika:'15–30 min', kuvaus:'5 XP, harppaus, 15–30 minuuttia. Tämä on käyttäjän päivittäinen perussuoritus, jonka hän voi tehdä useimpina päivinä viikossa. Sen pitää olla tavoitteen tärkein toistuva teko, se, jonka säännöllinen tekeminen ennustaa parhaiten maaliin pääsyä.'},
+        20: {nimi:'Panostus', aika:'45–90 min', kuvaus:'20 XP, panostus, 45–90 minuuttia. Tämä on merkittävä työjakso, jonka käyttäjä tekee 1–3 kertaa viikossa. Sen pitää viedä tavoitetta selvästi eteenpäin tavalla, johon lyhyet rutiinit eivät riitä, esimerkiksi syvä keskittyminen, harjoittelu lähellä omaa rajaa tai isomman kokonaisuuden valmiiksi saaminen.'},
+        50: {nimi:'Uroteko', aika:'2–4 h', kuvaus:'50 XP, uroteko, 2–4 tuntia. Tämä on harvinaisempi iso ponnistus (esimerkiksi kerran viikossa tai kuukaudessa), joka tuottaa harppauksen: näkyvän välitavoitteen, valmiin kokonaisuuden tai testin, joka näyttää, missä mennään.'}
+    };
+    var RKYS = {
+        r5:  {taso:5,  t:'Mikä noin 15–30 minuutin rutiini veisi tavoitettasi eteenpäin?', esim:'Esim. käyn läpi kuukauden kulut', ai:'Tekoäly ehdottaa viisi 15–30 minuutin rutiinia juuri sinun tavoitteeseesi.'},
+        r20: {taso:20, t:'Mikä noin 45–90 minuutin panostus veisi tavoitettasi eteenpäin?', esim:'Esim. kilpailutan yhden laskun', ai:'Tekoäly ehdottaa viisi 45–90 minuutin panostusta juuri sinun tavoitteeseesi.'},
+        r50: {taso:50, t:'Mikä 2–4 tunnin uroteko veisi tavoitettasi selvästi eteenpäin?', esim:'Esim. myyn tarpeettomat tavarat', ai:'Tekoäly ehdottaa viisi 2–4 tunnin urotekoa juuri sinun tavoitteeseesi.'}
+    };
+    var OLETUSNIMET = {r1:'Mikrotehtävä', r5:'Harppaus', r20:'Panostus', r50:'Uroteko'};
+
+    /* ?-ohjeet (Riinan kanssa käyty läpi 30.12.2026) */
+    try{
+        var yhteiset = ['Hyvä rutiini vie tavoitetta suoraan eteenpäin, on tekemistä eikä pelkkää suunnittelua, ja siitä on selvää, milloin se on tehty.',
+            'Päätä myös, milloin ja missä teet sen. 94 tutkimuksen meta-analyysissä etukäteen tehty päätös "kun X, teen Y" lisäsi tavoitteen mukaista toimintaa selvästi (Gollwitzer & Sheeran 2006).'];
+        var rEsim = ['Säästäminen: käyn läpi viikon kulut · kilpailutan yhden laskun · myyn tarpeettomat tavarat','Juoksu: 20 minuutin reipas kävely tai hölkkä · intervalliharjoitus · pitkä lenkki ja liikkuvuusharjoitukset'];
+        var rTip = 'Jos et keksi mitään, "Kysy ideoita" ehdottaa viisi rutiinia juuri sinun tavoitteeseesi.';
+        Object.assign(SG, {
+            alku_tavoite:{k:'Ohje', t:'Mitä haluat saavuttaa?',
+                b:['Kirjoita tavoitteesi yhdelle riville. Sen ei tarvitse olla vielä valmis, sillä tarkennat sitä myöhemmin.',
+                   'Mitä konkreettisemmin kirjoitat, sitä paremmin Muutoskone ja tekoäly osaavat auttaa. Tarkka ja riittävän haastava tavoite vie perille paremmin kuin "teen parhaani" (Locke & Latham 2002).',
+                   'Unelman koolla ei ole väliä. Isokin tavoite pilkotaan pieniksi teoiksi.'],
+                e:['Säästöpuskurissa on 3 000 €','Juoksen Cooperin testissä 2 500 metriä','Kirjani ensimmäinen versio on valmis','Sivubisnekseni on laskuttanut ensimmäiset 1 000 €'],
+                tip:'"Voin paremmin" on hyvä suunta, mutta siitä kannattaa tehdä tarkempi. Mitä voiminen paremmin tarkoittaa juuri sinulle?'},
+            alku_paiva:{k:'Ohje', t:'Milloin haluat olla perillä?',
+                b:['Päivämäärä tekee tavoitteesta konkreettisen. Muutoskone laskee sen avulla, paljonko XP:tä tarvitset päivässä.',
+                   'Voit valita haluamasi päivän vapaasti. Suunnittelussa näet, mitä valitsemasi päivä vaatii. Voit halutessasi myöhemmin siirtää päivää sopivaksi.',
+                   'Jos et vielä tiedä, valitse "Ei vielä päivää". Matka alkaa silti.'],
+                e:['Puolimaraton toukokuussa','Säästöpuskuri valmiina ennen kesälomaa','Kielikoe syksyllä'],
+                tip:'Voit muuttaa päivää milloin tahansa.'},
+            alku_teko:{k:'Ohje', t:'Mikä on pienin teko, jonka voit tehdä heti?',
+                b:['Pienin teko on 1 XP:n rutiinisi. Se on niin pieni, että ehdit tehdä sen väsyneenäkin ja kiireisenä päivänä. Se pitää koneen käynnissä silloin, kun isompaan ei ole voimia.',
+                   'Pienikin edistys kantaa. Kun ihminen huomaa edistyvänsä merkityksellisessä asiassa, motivaatio ja mieliala paranevat (Amabile & Kramer 2011, 238 ihmisen lähes 12 000 päiväkirjamerkintää).',
+                   'Tavat syntyvät toistosta. Tutkimuksessa uuden tavan vakiinnuttaminen kesti keskimäärin 66 päivää, eikä yksi väliin jäänyt päivä haittaa (Lally ym. 2010).'],
+                e:['Avaan säästötilin','Siirrän 10 € säästöön','Puen lenkkivaatteet päälle','Kirjoitan yhden lauseen','Lähetän yhden viestin mahdolliselle asiakkaalle'],
+                tip:'Kirjoita teko mahdollisimman tarkasti. "Siirrän 10 € säästötilille" toimii paremmin kuin "Haluan säästää".'},
+            alku_tahti:{k:'Ohje', t:'Kuinka paljon aikaa aiot käyttää tähän viikossa?',
+                b:['Kun tiedät, paljonko aikaa käytät, Muutoskone voi arvioida, kauanko matka kestää, ja verrata sitä tavoitepäivääsi.',
+                   'Vastaa tavallisen viikon mukaan, älä parhaan. Ihmiset arvioivat tarvittavan ajan tyypillisesti liian lyhyeksi (suunnitteluharha, Buehler, Griffin & Ross 1994).',
+                   'Arvio on suuntaa antava. Kun kuittaat rutiineja, "Päiviä maaliin" tarkentuu todellisen tahtisi mukaan.'],
+                e:[],
+                tip:'Jos aika ei riitä, sekin on hyvä tieto. Voit lisätä aikaa, siirtää päivää tai pitää päivän ja katsoa, mihin ehdit.'},
+            alku_maali:{k:'Ohje', t:'Mistä tiedät, että olet perillä?',
+                b:['Aseta maaliviiva siten, että kuka tahansa muukin voisi sanoa sekunnilleen sen hetken, kun olet perillä.',
+                   'Kuvittele hetki, jolloin olet saavuttanut tavoitteesi. Mistä sen huomaa?',
+                   'Jos tavoitteesi on tunne, kuten "haluan voida paremmin", mieti, mikä arjessasi muuttuisi silloin, kun tavoitteesi toteutuu. Siitä löytyy usein mitattava maali.'],
+                e:['Parempi juoksukunto → juoksen Cooperin testissä 2 500 metriä','Kirja → ensimmäinen versio on valmis, 50 000 sanaa','Sivubisnes → olen laskuttanut ensimmäiset 1 000 €','Vahvemmaksi → vedän yhden puhtaan leuan'],
+                tip:'Tarkka maali ei pienennä unelmaa. Kun olet perillä, voit asettaa uuden.'},
+            alku_r5: {k:'Ohje', t:'Harppaus, 5 XP', b:['5 XP, harppaus (15–30 min): tavoitteesi tärkein toistuva teko, jonka ehdit useimpina päivinä.'].concat(yhteiset), e:rEsim, tip:rTip},
+            alku_r20:{k:'Ohje', t:'Panostus, 20 XP', b:['20 XP, panostus (45–90 min): keskittynyt työjakso, jonka teet 1–3 kertaa viikossa.'].concat(yhteiset), e:rEsim, tip:rTip},
+            alku_r50:{k:'Ohje', t:'Uroteko, 50 XP', b:['50 XP, uroteko (2–4 h): harvinaisempi iso ponnistus, joka tuottaa näkyvän harppauksen.'].concat(yhteiset), e:rEsim, tip:rTip}
+        });
+    }catch(e){}
+    window.mkaOhje = function(k){
+        if(k === 'koko'){ window._mkaKokoOhje = true; try{ openDiffGuide('setup'); }catch(e){} return; }
+        try{ openSetupGuide('alku_'+k); }catch(e){}
+    };
+    /* Vaikeuskerroinohjeen "Valitse"-nappi valitsee koon myös aloituksessa */
+    if(typeof window.applyDiffTier === 'function'){
+        var alkApply = window.applyDiffTier;
+        window.applyDiffTier = function(){
+            var v = (typeof _diffSelected !== 'undefined') ? _diffSelected : null;
+            var r = alkApply.apply(this, arguments);
+            if(window._mkaKokoOhje && v){ T.v = +v; if(!onPeli()){ D.v = +v; tallennaD(); } piirraNyt(); }
+            window._mkaKokoOhje = false;
+            return r;
+        };
+    }
+    if(typeof window.closeDiffGuide === 'function'){
+        var alkSulje = window.closeDiffGuide;
+        window.closeDiffGuide = function(){ var r = alkSulje.apply(this, arguments); setTimeout(function(){ window._mkaKokoOhje = false; }, 0); return r; };
+    }
+
+    /* ════ Luonnos ennen käynnistystä ════ */
+    var D = {};
+    try{ D = JSON.parse(localStorage.getItem('mk_alku')||'{}') || {}; }catch(e){ D = {}; }
+    if(!D.goal){ try{ if(typeof draft!=='undefined' && draft && draft.goal) D.goal = draft.goal; }catch(e){} }
+    if(!D.v) D.v = 5000;
+    function tallennaD(){ try{ localStorage.setItem('mk_alku', JSON.stringify(D)); }catch(e){} }
+    var T = {};                  /* näkymän väliaikaiset valinnat */
+    var NYT = null;              /* {paikka:'alku'|'kerros'|'kortti', n:...} */
+    var sparrattu = false;
+
+    /* ════ Kestoarvio: tunnit viikossa → XP ════
+       Rutiinien aikaikkunoiden keskikohdista: 1 XP ≈ 5 min, 5 XP ≈ 22 min, 20 XP ≈ 67 min, 50 XP ≈ 3 h,
+       eli noin 13–18 perus-XP:tä tunnissa. Käytetään 15 XP/h. Kertymäkerroin kasvaa ×1 → ×2 päivinä 1–84,
+       kuten getMultiplier(). */
+    function kestoPaivina(v, h){
+        var paiva = h*15/7, sum = 0, d = 0;
+        if(!(paiva > 0)) return null;
+        while(sum < v && d < 36500){ d++; sum += paiva * (1 + (Math.min(d,84)-1)/83); }
+        return d;
+    }
+    function kestoTeksti(pv){
+        if(pv < 14) return 'alle kaksi viikkoa';
+        if(pv < 60) return 'noin ' + Math.round(pv/7) + ' viikkoa';
+        var kk = pv/30.44;
+        if(kk < 24) return 'noin ' + Math.round(kk) + ' kuukautta';
+        var v = Math.round(kk/12*2)/2;
+        return 'noin ' + String(v).replace('.', ',') + ' vuotta';
+    }
+    function paiviaPvmaan(iso){ if(!iso) return null; var a = new Date(iso+'T00:00:00'), b = new Date(tanaan()+'T00:00:00'); return Math.round((a-b)/864e5); }
+
+    /* ════ Kehotteet ════ */
+    function tiedot(){
+        var o = onPeli() ? g() : null, s = {};
+        if(o){
+            s.goal = o.goal; s.maali = o.maali; s.deadline = o.deadline; s.v = o.v; s.baseline = o.baseline; s.h = o.viikkoAika;
+            ['r1','r5','r20','r50'].forEach(function(r){ if(o[r] && o[r] !== OLETUSNIMET[r]) s[r] = o[r]; });
+        }else{
+            s.goal = D.goal; s.maali = D.maali; s.deadline = D.deadline; s.v = D.v; s.baseline = D.baseline; s.h = D.h; s.r1 = D.r1;
+        }
+        return s;
+    }
+    function aikaNimi(h){ for(var i=0;i<AJAT.length;i++) if(AJAT[i].h===+h) return AJAT[i].n; return ''; }
+    function tietoRivit(s, rutiinit){
+        var r = [];
+        if(s.goal) r.push('· Tavoite: ' + s.goal);
+        if(s.maali) r.push('· Perillä, kun: ' + s.maali);
+        if(s.deadline) r.push('· Tavoitepäivä: ' + fiPvm(s.deadline));
+        if(s.v) r.push('· Matkan koko: ' + kokoNimi(s.v) + ' (' + Number(s.v).toLocaleString('fi-FI') + ' XP)');
+        if(s.baseline) r.push('· Lähtötilanne: ' + s.baseline);
+        if(s.h) r.push('· Aikaa viikossa: ' + aikaNimi(s.h));
+        if(rutiinit){
+            var rr = ['r1','r5','r20','r50'].filter(function(k){ return s[k]; }).map(function(k){ return k.slice(1)+' XP: '+s[k]; });
+            if(rr.length) r.push('· Nykyiset rutiinit: ' + rr.join(', '));
+        }
+        return r.join('\n');
+    }
+    var KONE = 'MUUTOSKONE LYHYESTI:\n· Käyttäjä etenee kohti tavoitetta kuittaamalla rutiineja. Rutiineja on vain neljällä tasolla: 1 XP (mikroteko, 1–10 min), 5 XP (harppaus, 15–30 min), 20 XP (panostus, 45–90 min) ja 50 XP (uroteko, 2–4 h). Älä ehdota muita XP-arvoja.\n· Kertymäkerroin kasvaa ×1.0 → ×2.0 päivinä 1–84, joten säännöllisyys palkitaan. Tapa vakiintuu tutkimusten mukaan keskimäärin noin 66 päivässä, mutta vaihteluväli on suuri (Lally ym. 2010).\n· Muutoskoneen ydinajatus on muutoskynnys: hetki, jolloin tekeminen alkaa näkyä tuloksina. Moni luovuttaa juuri ennen sitä. Rutiinien tehtävä on pitää ihminen liikkeessä kynnyksen yli.';
+    function ideaKehote(taso){
+        var s = tiedot(), t = TASOT[taso];
+        return 'Olet MUUTOSKONE-järjestelmän rutiinisuunnittelija. Tehtäväsi on ehdottaa käyttäjälle viisi rutiinia yhdelle tasolle. Niiden pitää viedä hänen tavoitettaan oikeasti eteenpäin, ja jokaisen pitää perustua parhaaseen saatavilla olevaan tietoon siitä, mikä tässä aiheessa toimii.\n\n' +
+            KONE + '\n\nKÄYTTÄJÄN TIEDOT:\n' + (tietoRivit(s, true) || '· Tavoite: ei vielä kirjoitettu') + '\n\nTASO, JOLLE EHDOTAT:\n' + t.kuvaus + '\n\n' +
+            'MIKÄ TEKEE RUTIINISTA HYVÄN:\n1. Se vaikuttaa suoraan mitattavaan maaliin tai sitä ennustavaan tekemiseen. Älä ehdota yleistä hyvinvointia tai "tsemppaamista", jos se ei liity tähän tavoitteeseen.\n2. Se on tekemistä, ei pelkkää lukemista tai suunnittelua, ellei juuri se ole tämän tavoitteen pullonkaula.\n3. Se on konkreettinen: verbi ja kohde, ja on selvää, milloin se on tehty.\n4. Se mahtuu annettuun aikaan ja on toistettavissa ilman erityisjärjestelyjä.\n5. Se ei riipu muiden ihmisten tekemisistä.\n6. Se ei toista käyttäjän nykyisiä rutiineja.\n7. Viisi ehdotusta käyttävät eri keinoja, esimerkiksi ympäristön muokkaus, valmistelu, suora tekeminen, edistymisen mittaaminen ja sitoutuminen toiselle ihmiselle. Näin käyttäjä voi valita omaan elämäänsä sopivimman.\n\n' +
+            'VAIKUTTAVIMMAT KEINOT:\nEnnen kuin ehdotat mitään, ETSI, mikä tässä aiheessa oikeasti toimii. Jos sinulla on haku, käytä sitä aina. Melkein kaikesta on tutkimusta, mittausdataa tai testattuja käytäntöjä, kunhan haet oikealta tasolta: jos juuri tästä kapeasta aiheesta ei löydy mitään, etsi sen alla oleva yleisempi ilmiö (esimerkiksi säästämisestä löytyy automaattisista siirroista ja ennakkositoutumisesta paljon tutkimusta). "En tiedä" kelpaa vasta, kun olet etsinyt.\nMerkitse jokaisen perustelun laatu yhdellä näistä:\n· [tutkimus] nimetty tutkija, tutkimus tai menetelmä (esim. "Gollwitzer & Sheeran 2006, toteutusaikomukset, meta-analyysi, 94 tutkimusta")\n· [mittaus] alan data tai raportti. Nimeä lähde ja aineiston koko, ja kerro suoraan, jos sen on tuottanut yritys, joka myy kyseistä palvelua\n· [käytäntö] alalla vakiintunut, laajasti käytetty tapa\n· [arvio] oma päättelysi. Käytä tätä vasta, kun olet etsinyt etkä löytänyt\nÄlä koskaan kirjoita "perustuu tutkimukseen" nimeämättä sitä, äläkä keksi lähdettä. Nimeämätön tutkimus on arvio.\n\n' +
+            'VASTAUKSEN MUOTO:\nÄlä kysy tarkentavia kysymyksiä, vaan anna ehdotukset heti. Jos tavoite on niin epäselvä, ettei hyviä ehdotuksia voi tehdä, kysy yksi tarkentava kysymys ja ehdota silti parhaasi.\nKirjoita jokaisesta ehdotuksesta:\n· Lyhyt nimi (1–4 sanaa, sopii sovelluksen kenttään)\n· Mitä tehdään ja miten, lyhyesti ja konkreettisesti\n· Miksi se vie tavoitetta eteenpäin, laatumerkintä ja yhden lauseen perustelu\nKerro lopuksi yhdellä lauseella, minkä viidestä valitsisit itse tämän käyttäjän tilanteessa ja miksi.\n\n' +
+            'Lopeta vastaus täsmälleen tähän lohkoon. Kirjoita lohkoon vain nimet, ei mitään muuta:\nEHDOTUKSET [' + taso + ' XP]\n1. <nimi>\n2. <nimi>\n3. <nimi>\n4. <nimi>\n5. <nimi>';
+    }
+    function pohdiKehote(){
+        return 'Olet MUUTOSKONE-järjestelmän tavoiteohjaaja. Käyttäjä haluaa aloittaa muutoksen, mutta ei vielä tiedä, mitä tavoitella. Tehtäväsi on auttaa häntä löytämään yksi tavoite, joka on hänelle oikeasti merkityksellinen ja jonka saavuttamisen voi todeta.\n\n' +
+            'MUUTOSKONE LYHYESTI:\n· Yksi tavoite on yksi peli. Käyttäjä voi pelata enintään viittä peliä yhtä aikaa, joten tässä riittää löytää yksi, ja muut voi tallentaa myöhemmäksi.\n· Muutoskoneen ydinajatus on muutoskynnys: hetki, jolloin tekeminen alkaa näkyä tuloksina. Moni luovuttaa juuri ennen sitä. Siksi tavoitteen pitää olla sellainen, jonka eteen käyttäjä jaksaa tehdä töitä myös silloin, kun tuloksia ei vielä näy.\n\n' +
+            'MITEN TOIMIT:\n1. Kysy yksi kysymys kerrallaan ja odota vastaus. Älä esitä kysymyslistaa.\n2. Käytä näitä tutkittuja lähestymistapoja, sen mukaan mikä keskustelussa toimii:\n   · Arvot ja sisäinen motivaatio: tavoitteet, jotka nousevat omista arvoista ja kiinnostuksesta, kantavat pidemmälle ja lisäävät hyvinvointia enemmän kuin tavoitteet, joita tavoitellaan ulkoisesta paineesta (Sheldon & Elliot 1999, self-concordance). Kysy, mikä on käyttäjälle tärkeää ja miksi.\n   · Paras mahdollinen minä: pyydä käyttäjää kuvittelemaan elämänsä esimerkiksi vuoden päästä, kun kaikki on mennyt hyvin (King 2001, Best Possible Self). Mikä siinä kuvassa on toisin kuin nyt?\n   · Kateus vihjeenä: mikä toisten elämässä tekee hänet hieman kateelliseksi? Hyväntahtoinen kateus voi kertoa, mitä ihminen itse haluaa, ja se motivoi parantamaan omaa tilannetta (van de Ven, Zeelenberg & Pieters 2011).\n   · Jos et voisi epäonnistua eikä kukaan katsoisi, mitä tekisit?\n3. Kun keskustelusta alkaa nousta suunta, ehdota 2–3 tavoitetta, jotka sopivat hänen vastauksiinsa. Muotoile jokainen mitattavaksi, niin että kuka tahansa voisi todeta, milloin se on saavutettu (tarkat tavoitteet vievät perille paremmin kuin "teen parhaani", Locke & Latham 2002). Kerro yhdellä lauseella, miksi kukin sopii juuri hänelle.\n4. Kysy, mikä niistä tuntuu omimmalta. Jos mikään ei tunnu, jatka pohdintaa.\n5. Älä tyrkytä omia arvojasi tai "järkeviä" tavoitteita. Tavoitteen pitää olla käyttäjän oma.\n6. Pidä keskustelu kevyenä ja lämpimänä. Jos keskustelu kääntyy raskaisiin elämäntilanteisiin, ole lempeä, älä painosta tavoitteen asettamiseen ja kerro tarvittaessa, että raskaissa asioissa kannattaa hakea tukea myös ihmisiltä tai ammattilaiselta.\n\n' +
+            'Heti kun käyttäjä on valinnut tavoitteen, lopeta jokainen vastauksesi täsmälleen tähän lohkoon, jotta hän voi liittää sen Muutoskoneeseen:\nMUUTOSKONE\nTavoite: <tavoite yhdellä rivillä>\nPerillä, kun: <mitattava merkki>';
+    }
+    function tarkennusKehote(){
+        var s = tiedot();
+        return 'Olet MUUTOSKONE-järjestelmän tavoitesparraaja. Käyttäjä on aloittamassa tavoitetta. Tehtäväsi on auttaa tekemään siitä niin tarkka, että sen saavuttamisen voi todeta, ja varmistaa, että aikataulu ja matkan koko ovat linjassa.\n\n' +
+            'MUUTOSKONE LYHYESTI:\n· Matkan koko (vaikeuskerroin) määrää, kuinka paljon XP:tä maaliin tarvitaan:\n  – 1 000 XP, Uusi tapa: yksittäisen tottumuksen vakiinnuttaminen. Esim. 10 000 askelta päivässä, meditaation aloittaminen, päivittäinen lukeminen.\n  – 5 000 XP, Merkittävä muutos: selkeä, mitattava tulos, joka vaatii pitkäjänteistä työtä. Esim. 10 kilon pudotus, kirjan ensimmäinen versio, sivubisneksen ensimmäinen lasku.\n  – 10 000 XP, Elämänmuutos: identiteettitason muutos. Esim. alanvaihto, oma yritys, tutkinto.\n  – 100 000 XP, Mestari: huippuosaaminen vuosien työllä.\n· Rutiinit ovat 1, 5, 20 tai 50 XP:n arvoisia, ja kertymäkerroin kasvaa ×1.0 → ×2.0 päivinä 1–84.\n· Tavoitepäivä saa olla rohkea. Käyttäjä on voinut valita sen sydämellä, eikä sitä pidä tyrmätä.\n\n' +
+            'KÄYTTÄJÄN TIEDOT:\n' + (tietoRivit(s, true) || '· Tavoite: ei vielä kirjoitettu') + '\n\n' +
+            'TEHTÄVÄSI:\n1. Arvioi lyhyesti, onko tavoite mitattava: voisiko kuka tahansa ulkopuolinen todeta, milloin se on saavutettu? Tarkat ja riittävän haastavat tavoitteet vievät perille paremmin kuin epämääräiset (Locke & Latham 2002).\n2. Jos ei ole, ehdota 2–3 mitattavaa muotoilua eri kunnianhimon tasoilla ja kysy, mikä tuntuu omimmalta.\n3. Arvioi, onko tavoitepäivä realistinen suhteessa lähtötilanteeseen ja viikkoaikaan. Kerro rehellisesti, mutta älä vesitä unelmaa: kerro, mitä aikataulu vaatisi, ja anna käyttäjän valita, pitääkö hän päivän, siirtääkö sitä vai muuttaako tavoitetta.\n4. Käy lyhyesti läpi, mikä todennäköisimmin voisi estää onnistumisen ja miten sen voi kiertää. Kun ihminen vertaa toivottua lopputulosta siihen, mikä on tiellä, hän sitoutuu realistisiin tavoitteisiin vahvemmin ja tekee enemmän töitä niiden eteen (Oettingen, mentaalinen kontrastointi, WOOP).\n5. Vahvista tai korjaa matkan koko ja perustele yhdellä lauseella.\n6. Kysy enintään yksi asia kerrallaan.\n\n' +
+            'Jos sinulla on haku, käytä sitä aina, kun arvioit, mikä on tämän tavoitteen kohdalla realistinen tahti (esimerkiksi kuinka nopeasti juoksukunto tai säästöt tyypillisesti kehittyvät). Nimeä lähde, äläkä keksi lähteitä.\n\n' +
+            'TALLENNUSLOHKO: Lopeta JOKAINEN vastauksesi, myös ensimmäinen ja kysymysvaiheen vastaukset, ajantasaiseen koosteeseen täsmälleen tässä muodossa. Käyttäjä voi liittää minkä tahansa vastauksesi Muutoskoneeseen, joka näyttää muutokset ennen tallennusta. Kirjoita vain rivit, joista on jo tietoa tai joihin ehdotat muutosta:\nMUUTOSKONE\nTavoite: <tavoite>\nPerillä, kun: <mitattava merkki>\nTavoitepäivä: <pp.kk.vvvv>\nVaikeuskerroin: <1000, 5000, 10000 tai 100000>';
+    }
+    function synkkaaVanhat(){
+        var m = {inGoal:D.goal, inDeadline:D.deadline, inR1:D.r1, inR5:D.r5, inR20:D.r20, inR50:D.r50, inBaseline:D.baseline};
+        Object.keys(m).forEach(function(id){ var e = el(id); if(e){ e.value = m[id] || ''; } });
+        var v = el('inV'); if(v) v.value = String(D.v || 5000);
+        ['inGoal','inBaseline'].forEach(function(id){ var e = el(id); if(e) try{ e.dispatchEvent(new Event('input',{bubbles:true})); }catch(x){} });
+    }
+    function strategiaKehote(){
+        var fn = onPeli() ? window.copyAiPrompt : (synkkaaVanhat(), window.copySetupAiPrompt), t = '';
+        window.mkVainTeksti = true;
+        try{ t = fn() || ''; }catch(e){ t = ''; } finally{ window.mkVainTeksti = false; }
+        return t;
+    }
+    var CLAUDE = 'https://claude.ai/new';
+    function leikepoydalle(t){
+        try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).catch(function(){ vanha(t); }); return; } }catch(e){}
+        vanha(t);
+        function vanha(x){ try{ var ta = document.createElement('textarea'); ta.value = x; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} }
+    }
+    function avaaClaude(teksti){
+        leikepoydalle(teksti);
+        var q = encodeURIComponent(teksti), osoite = q.length < 14000 ? CLAUDE + '?q=' + q : CLAUDE;
+        try{ var w = window.open(osoite, '_blank'); if(w) w.opener = null; }catch(e){}
+    }
+    function lueLeikepoyta(ta, kun){
+        var t = el(ta); if(!t) return;
+        if(navigator.clipboard && navigator.clipboard.readText){
+            navigator.clipboard.readText().then(function(x){ t.value = x || ''; kun(); }, function(){ t.focus(); kun('Selain ei antanut lukea leikepöytää. Liitä vastaus kenttään painamalla pitkään tai Ctrl+V.'); });
+        }else{ t.focus(); kun('Liitä vastaus kenttään painamalla pitkään tai Ctrl+V.'); }
+    }
+
+    /* ════ EHDOTUKSET [x XP] -lohkon lukeminen ════ */
+    function siisti(t){
+        t = String(t).replace(/\*\*|__|`/g,'').replace(/\[(tutkimus|mittaus|käytäntö|kaytanto|arvio)\].*$/i,'').trim();
+        var katko = t.search(/\s[–—-]\s|\s\(/); if(katko > 0) t = t.slice(0, katko);
+        t = t.replace(/[\s–—-]+$/,'');
+        return t.replace(/^["'“”]+|["'“”]+$/g,'').replace(/[.,;:]+$/,'').trim().slice(0, 80);
+    }
+    window.mkLueEhdotukset = function(teksti){
+        var t = String(teksti||'').replace(/\r/g,''), iso = t.toUpperCase(), i = iso.lastIndexOf('EHDOTUKSET');
+        if(i < 0) return [];
+        var tulos = [];
+        t.slice(i).split('\n').slice(1).some(function(rivi){
+            var r = rivi.replace(/\*\*|__/g,'').trim(), m = r.match(/^(\d+)\s*[.)]\s*(.+)$/) || r.match(/^[-•·]\s*(.+)$/);
+            if(!r){ return tulos.length > 0; }
+            if(!m){ return tulos.length > 0; }
+            var n = siisti(m[2] || m[1]);
+            if(n && !/^<.*>$/.test(n)) tulos.push(n);
+            return tulos.length >= 5;
+        });
+        return tulos;
+    };
+
+    /* ════ Rakennuspalat ════ */
+    function pisteet(i, k){ var r = ''; for(var j=1;j<=k;j++) r += '<span class="ma-p'+(j<i?' ohi':j===i?' nyt':'')+'"></span>'; return '<div class="ma-pisteet">'+r+'</div>'; }
+    function yla(merkki, i, k){ return '<div class="ma-ylä"><span class="ma-merkki">'+merkki+'</span>'+(k?pisteet(i,k):'')+'</div>'; }
+    function alarivi(ohita, kohde){
+        var o = [];
+        if(ohita) o.push('<button type="button" onclick="mkaOhita()">Ohita</button>');
+        o.push('<button type="button" class="ai" onclick="mkaSparraa(\''+kohde+'\')">Sparraa tekoälyn kanssa</button>');
+        if(sparrattu) o.push('<button type="button" class="liita" onclick="mkaLiitaVastaus(\''+kohde+'\')">Liitä vastaus</button>');
+        return '<div class="ma-alarivi">' + o.join('<span>·</span>') + '</div>';
+    }
+    function varit(){ var h = {}; try{ h = (state && state.hahmo) || {}; }catch(e){} return { takki:h.takki||'#ff7a5c', reppu:h.reppu||'#7c5cbf', pipo:h.pipo||'#3cc6dd' }; }
+    function hahmoSvg(s){ return window.mkHahmo ? '<svg width="'+(24*s)+'" height="'+(32*s)+'" viewBox="0 0 24 32" style="overflow:visible">'+window.mkHahmo('seisoo', varit(), lz())+'</svg>' : ''; }
+    function maisema(kukka, askel){
+        var L = lz(), c = L ? ['#e7f0e2','#d6e7d0'] : ['#121c19','#10201a'];
+        var g2 = '<svg viewBox="0 0 340 150" width="100%" style="display:block">' +
+          '<defs><radialGradient id="maHiil"><stop offset="0" stop-color="#ffb35c" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient><linearGradient id="maTuli" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f08a30"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>' +
+          '<rect width="340" height="150" fill="'+(L?'#eef3f8':'#0d1220')+'"/>' +
+          '<path d="M0 70 Q80 40 170 62 T340 52 L340 150 L0 150 Z" fill="'+c[0]+'"/>' +
+          '<path d="M0 98 Q90 78 180 96 T340 88 L340 150 L0 150 Z" fill="'+c[1]+'"/>' +
+          '<path d="M30 118 C110 104 200 128 320 110" stroke="'+(L?'rgba(40,50,70,0.2)':'rgba(255,255,255,0.14)')+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+        for(var i=0;i<12;i++){ var x = 48 + i*24, y = 118 - (x-30)*0.02 + Math.sin(i)*3; g2 += i<askel ? '<rect x="'+(x-3)+'" y="'+(y-3)+'" width="6" height="6" rx="1.4" fill="'+(L?'#0a93b3':'#5ee0f2')+'"/>' : '<rect x="'+(x-2.6)+'" y="'+(y-2.6)+'" width="5.2" height="5.2" rx="1.2" fill="none" stroke="'+(L?'rgba(40,50,70,0.3)':'rgba(255,255,255,0.25)')+'"/>'; }
+        var hx = 48 + askel*24 + (askel?4:0), hy = 118 - (hx-30)*0.02 + Math.sin(askel)*3;
+        if(window.mkHahmo) g2 += '<g transform="translate('+(hx-19.2)+','+(hy-49.6)+') scale(1.6)">'+window.mkHahmo(askel?'seisoo':'nuotio', varit(), L).replace(/mkhTuli/g,'maTuli').replace(/mkhHiil/g,'maHiil')+'</g>';
+        g2 += '</svg>';
+        return '<div class="ma-maisema">'+g2+(kukka?'<canvas id="mkaKukka" width="680" height="300" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>':'')+'</div>';
+    }
+    function piirraKukka(){
+        var cv = el('mkaKukka'); if(!cv || !window.mkNiittyKukka) return;
+        var c = cv.getContext('2d'), x = 96, y = 238, L = lz();
+        c.strokeStyle = L ? 'hsla(140,30%,38%,0.85)' : 'hsla(150,32%,46%,0.8)'; c.lineWidth = 3; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x-4, y-46, x-8, y-80); c.stroke();
+        try{ window.mkNiittyKukka(c, 'ruiskaunokki', x-8, y-80, 20, 1, 0, 1, 1); }catch(e){}
+    }
+
+    /* ── Kysymysten rungot (px = id-etuliite, jotta kerros ja Tänään-kortti eivät törmää) ── */
+    function ideaOsa(taso, px, otsikko, teksti){
+        return '<div class="ma-chipit" id="'+px+'Ehd"></div>' +
+            '<div class="ma-aiko"><div><b>'+otsikko+'</b><span>'+teksti+'</span></div><button type="button" onclick="mkaIdeat('+taso+',\''+px+'\')">Kysy ideoita</button></div>' +
+            '<div class="ma-liitto" id="'+px+'Liitto" style="display:none"><textarea id="'+px+'IdeaTa" placeholder="Liitä tähän tekoälyn vastaus. Muutoskone poimii sen lopusta viisi ehdotusta napeiksi." oninput="mkaLueIdeat(\''+px+'\')"></textarea>' +
+            '<button type="button" class="ma-nappi" style="padding:12px;letter-spacing:3px;margin-top:8px;" onclick="mkaLiitaIdeat(\''+px+'\')">Liitä leikepöydältä</button><div class="ma-viesti" id="'+px+'IdeaMsg"></div></div>';
+    }
+    function kokoRunko(px){
+        var v = T.v || (onPeli() ? g().v : D.v) || 5000;
+        return '<div class="ma-kortit">' + KOOT.map(function(k){
+            return '<button type="button" class="ma-kortti'+(k.v===+v?' val':'')+'" onclick="mkaValitseKoko('+k.v+',\''+px+'\')"><div><b>'+k.n+' <small class="ma-xp">'+k.v.toLocaleString('fi-FI')+' XP</small></b><em>'+k.e+'</em></div><i></i></button>';
+        }).join('') + '</div>';
+    }
+    function tahtiTarkistus(){
+        if(!T.h) return '';
+        var v = onPeli() ? g().v : D.v, dl = T.dl !== undefined ? T.dl : (onPeli() ? g().deadline : D.deadline);
+        var kesto = kestoPaivina(v||5000, T.h), jaljella = paiviaPvmaan(dl);
+        var ehtii = !dl || jaljella === null || kesto <= jaljella;
+        var h = '<div class="ma-tarkistus"><p>';
+        if(!dl) h += 'Tällä tahdilla matka kestää <b>' + kestoTeksti(kesto) + '</b>.';
+        else if(ehtii) h += 'Tällä tahdilla matka kestää <b>' + kestoTeksti(kesto) + '</b>. Ehdit hyvin tavoitepäivään.';
+        else h += 'Tällä tahdilla matka kestää <b>' + kestoTeksti(kesto) + '</b>, mutta tavoitepäivääsi on <b>' + kestoTeksti(Math.max(jaljella,0)) + '</b>. Voit lisätä aikaa, siirtää päivää tai pitää päivän ja katsoa, mihin ehdit.';
+        h += '</p></div>';
+        if(dl && !ehtii){
+            h += '<div class="ma-chipit" style="margin-top:14px;">' +
+                '<button type="button" class="ma-chip" onclick="mkaTahtiValinta(\'aika\')">Lisään aikaa</button>' +
+                '<button type="button" class="ma-chip'+(T.siirra?' val':'')+'" onclick="mkaTahtiValinta(\'pvm\')">Siirrän päivää</button>' +
+                '<button type="button" class="ma-chip'+(T.pida?' val':'')+'" onclick="mkaTahtiValinta(\'pida\')">Pidän päivän</button></div>';
+        }
+        if(T.siirra) h += '<label class="ma-pvm" style="margin-top:14px;"><input type="date" id="mkaTahtiPvm" value="'+esc(dl||'')+'" onchange="mkaTahtiPvm(this.value)"><span>UUSI PÄIVÄ</span></label>';
+        return h;
+    }
+    function tahtiRunko(){
+        return '<div class="ma-chipit" style="margin-top:8px;">' + AJAT.map(function(a){
+            return '<button type="button" class="ma-chip'+(+T.h===a.h?' val':'')+'" onclick="mkaValitseAika('+a.h+')">'+a.n+'</button>'; }).join('') + '</div>' +
+            '<div id="mkaTahtiTulos">' + tahtiTarkistus() + '</div>';
+    }
+    function maaliRunko(px){
+        var goal = onPeli() ? g().goal : D.goal, m = T.maali !== undefined ? T.maali : ((onPeli() ? g().maali : D.maali) || '');
+        return '<textarea class="ma-kentta" rows="2" id="'+px+'Maali" placeholder="Esim. tilillä on 3 000 €" oninput="mkaMaaliKirjoitus(this.value,\''+px+'\')">'+esc(m)+'</textarea>' +
+            '<div class="ma-lause"><small>Tavoite</small>'+esc(goal||'')+'<small style="margin-top:12px;">Perillä, kun</small><span id="'+px+'MaaliLause">'+esc(m)+'</span></div>';
+    }
+    function rutiiniRunko(k, px){
+        var r = RKYS[k], o = onPeli() ? g() : {}, arvo = T[k] !== undefined ? T[k] : ((o[k] && o[k] !== OLETUSNIMET[k]) ? o[k] : '');
+        return '<input type="text" class="ma-kentta" id="'+px+'R" placeholder="'+esc(r.esim)+'" value="'+esc(arvo)+'" oninput="mkaKirjoitus(\''+k+'\',this.value)" maxlength="80">' +
+            ideaOsa(r.taso, px, 'Etkö keksi mitään?', r.ai);
+    }
+    var SUUNNITTELU = ['koko','tahti','maali'];
+    var PAIVITTAIN = ['r5','r20','r50','maali','koko','tahti'];
+    var KYS = {
+        koko:  {vaihe:'Matkan koko', t:'Kuinka iso muutos tämä on?', ali:'Vertaa tavoitettasi esimerkkeihin ja valitse se, joka tuntuu lähimmältä. Voit muuttaa sitä myöhemmin.', ohje:'koko'},
+        tahti: {vaihe:'Tahti', t:'Kuinka paljon aikaa aiot käyttää tähän viikossa?', ali:'', ohje:'tahti'},
+        maali: {vaihe:'Maali', t:'Mistä tiedät, että olet perillä?', ali:'Kirjoita tähän se hetki, kun olet saavuttanut tavoitteesi. Miltä elämäsi silloin näyttää? Kirjoita se mahdollisimman tarkasti ja mitattavasti siten, että kuka tahansa ulkopuolinenkin voisi nyökytellä ja todeta, että olet saavuttanut tavoitteesi. Esimerkiksi luku, määrä tai jokin, minkä voi mitata.', ohje:'maali'},
+        r5:    {vaihe:'Harppaus', t:RKYS.r5.t, ali:'', ohje:'r5'},
+        r20:   {vaihe:'Panostus', t:RKYS.r20.t, ali:'', ohje:'r20'},
+        r50:   {vaihe:'Uroteko', t:RKYS.r50.t, ali:'', ohje:'r50'}
+    };
+    function runko(k, px){
+        if(k === 'koko') return kokoRunko(px);
+        if(k === 'tahti') return tahtiRunko();
+        if(k === 'maali') return maaliRunko(px);
+        return rutiiniRunko(k, px);
+    }
+    function arvo(k){
+        if(k === 'koko') return T.v || null;
+        if(k === 'tahti') return T.h || null;
+        if(k === 'maali'){ var m = T.maali; return m && m.trim() ? m.trim() : null; }
+        var r = T[k]; return r && r.trim() ? r.trim() : null;
+    }
+
+    /* ════ Ennen käynnistystä: näkymät 1–3 viewSetupin sisällä ════ */
+    var alku = document.createElement('div'); alku.id = 'mkAlku'; alku.className = 'ma';
+    var vanha = document.createElement('div'); vanha.id = 'mkVanha'; vanha.style.display = 'none';
+    while(VS.firstChild) vanha.appendChild(VS.firstChild);
+    VS.appendChild(alku); VS.appendChild(vanha);
+    var paluu = document.createElement('div'); paluu.style.cssText = 'text-align:center;margin:18px 0 6px;';
+    paluu.innerHTML = '<button type="button" class="ma-linkki" onclick="mkaVanhaPois()">Palaa kysymyksiin yksi kerrallaan</button>';
+    vanha.insertBefore(paluu, vanha.firstChild);
+    window.mkaVanhaPois = function(){ vanha.style.display = 'none'; alku.style.display = ''; lueVanhat(); piirraAlku(D.vaihe || 1); window.scrollTo(0,0); };
+    window.mkaVanhaEsiin = function(){ synkkaaVanhat(); alku.style.display = 'none'; vanha.style.display = ''; window.scrollTo(0,0); };
+    function lueVanhat(){
+        var m = {goal:'inGoal', deadline:'inDeadline', r1:'inR1', r5:'inR5', r20:'inR20', r50:'inR50', baseline:'inBaseline'};
+        Object.keys(m).forEach(function(k){ var e = el(m[k]); if(e && e.value.trim()) D[k] = e.value.trim(); });
+        var v = el('inV'); if(v && +v.value) D.v = +v.value;
+        tallennaD();
+    }
+
+    function piirraAlku(n){
+        D.vaihe = n; tallennaD(); T = {};
+        NYT = {paikka:'alku', n:n};
+        var h = '<div class="ma-sisa">' + yla('Muutoskone', n, 4);
+        if(n === 1){
+            h += '<div class="ma-tila"><div class="ma-vaihe">Tavoite · 1 / 4</div><h1>Mitä haluat saavuttaa?<button type="button" class="ma-ohje" onclick="mkaOhje(\'tavoite\')" aria-label="Ohje">?</button></h1>' +
+                '<div class="ma-ali">Yksi tavoite = yksi peli. Älä huoli, jos mielessä on useampi tavoite: voit pelata Muutoskoneella jopa viittä peliä yhtä aikaa. Muille tavoitteillesi ehdit luoda pelit tuota pikaa.</div>' +
+                '<input type="text" class="ma-kentta" id="mkaGoal" maxlength="120" placeholder="Esim. Säästöpuskurissa on 3 000 €" value="'+esc(D.goal||'')+'" oninput="mkaAseta(\'goal\',this.value)" onkeydown="if(event.key===\'Enter\')mkaSeuraava()">' +
+                '<div><button type="button" class="ma-linkki" onclick="mkaEnTieda()">En tiedä, mitä haluan</button></div>' +
+                '<div class="ma-vinkki" id="mkaEnTiedaBox" style="display:none">Kysy itseltäsi: mitä tekisit, jos et voisi epäonnistua eikä kukaan katsoisi? Mikä toisten elämässä tekee sinut hieman kateelliseksi? Ne tunteet osoittavat usein suoraan kohti sitä, mitä oikeasti haluat.' +
+                '<button type="button" class="ma-nappi" onclick="mkaPohdi()">Pohdi tekoälyn kanssa</button></div></div>' +
+                '<div class="ma-ala"><button type="button" class="ma-nappi tayt" onclick="mkaSeuraava()">Seuraava</button>' + alarivi(true, 'alku') +
+                '<div class="ma-pieni"><button type="button" onclick="document.getElementById(\'inFileIn\').click()">Tuo varmuuskopio</button><span>·</span><button type="button" onclick="mkaVanhaEsiin()">Kaikki kentät kerralla</button></div></div>';
+        }else if(n === 2){
+            var dl = D.deadline || '';
+            var pik = pikaPaivat();
+            h += '<div class="ma-tila"><div class="ma-vaihe">Tavoitepäivä · 2 / 4</div><h1>Milloin haluat olla perillä?<button type="button" class="ma-ohje" onclick="mkaOhje(\'paiva\')" aria-label="Ohje">?</button></h1>' +
+                '<div class="ma-ali">Valitse päivä, jolloin haluaisit tavoitteesi toteutuvan. Voit valita tässä vaiheessa rohkeasti! Ei haittaa, vaikkei se olisi realistinen. Ehdimme viilata päivää myöhemmin.</div>' +
+                '<label class="ma-pvm"><input type="date" id="mkaPvm" value="'+esc(dl)+'" min="'+tanaan()+'" onchange="mkaPaiva(this.value)"><span>KALENTERI</span></label>' +
+                '<div class="ma-chipit">' + pik.map(function(p){ return '<button type="button" class="ma-chip'+(dl===p[1]?' val':'')+'" onclick="mkaPaiva(\''+p[1]+'\')">'+p[0]+'</button>'; }).join('') + '</div>' +
+                '<div style="margin-top:16px;"><button type="button" class="ma-linkki" onclick="mkaEiPaivaa()">Ei vielä päivää</button></div>' +
+                '<div class="ma-koko">Matkan koko: '+kokoNimi(D.v)+' · <button type="button" onclick="mkaKokoAuki()">muuta</button></div>' +
+                '<div id="mkaKokoBox" style="display:none;margin-top:14px;">' + kokoRunko('mka') + '</div></div>' +
+                '<div class="ma-ala"><button type="button" class="ma-nappi tayt" onclick="mkaSeuraava()">Seuraava</button>' + alarivi(true, 'alku') +
+                '<button type="button" class="ma-linkki" onclick="mkaEdellinen()">Takaisin</button></div>';
+        }else{
+            h += '<div class="ma-tila"><div class="ma-vaihe">Pienin teko · 3 / 4</div><h1>Mikä on pienin teko, jonka voit tehdä heti?<button type="button" class="ma-ohje" onclick="mkaOhje(\'teko\')" aria-label="Ohje">?</button></h1>' +
+                '<div class="ma-ali">Tee yksi pienen pieni teko, joka veisi tavoitettasi eteenpäin. Isot unelmat rakentuvat juuri näistä.</div>' +
+                '<input type="text" class="ma-kentta" id="mkaR1" maxlength="80" placeholder="Esim. Avaan säästötilin" value="'+esc(D.r1||'')+'" oninput="mkaAseta(\'r1\',this.value)" onkeydown="if(event.key===\'Enter\')mkaSeuraava()">' +
+                ideaOsa(1, 'mka', 'Etkö keksi mitään?', 'Tekoäly ehdottaa viisi pientä tekoa juuri sinun tavoitteeseesi.') + '</div>' +
+                '<div class="ma-ala"><button type="button" class="ma-nappi tayt" id="mkaKayntiin" onclick="mkaSeuraava()"'+(D.r1&&D.r1.trim()?'':' disabled')+'>Seuraava</button>' + alarivi(false, 'alku') +
+                '<button type="button" class="ma-linkki" onclick="mkaEdellinen()">Takaisin</button></div>';
+        }
+        h += '</div>';
+        alku.innerHTML = h;
+        if(n === 3 && T._ehd) naytaEhdotukset('mka', T._ehd);
+    }
+    function pikaPaivat(){
+        var n = new Date(); n.setHours(0,0,0,0);
+        var kk = new Date(n); kk.setMonth(kk.getMonth()+1);
+        var y = n.getFullYear(), kes = new Date(y, 5, 30); if(n >= kes) kes = new Date(y+1, 5, 30);
+        var vl = new Date(y, 11, 31); if(n.getMonth() === 11) vl = new Date(y+1, 11, 31);
+        return [['Kuukauden päästä', isoPvm(kk)], ['Kesäkuussa', isoPvm(kes)], ['Vuoden loppuun mennessä', isoPvm(vl)]];
+    }
+    window.mkaAseta = function(k, v){
+        D[k] = v; tallennaD();
+        if(k === 'goal'){ try{ if(typeof draft!=='undefined' && draft){ draft.goal = v; saveDraft(); } }catch(e){} }
+        if(k === 'r1'){ var b = el('mkaKayntiin'); if(b) b.disabled = !v.trim(); }
+    };
+    window.mkaPaiva = function(v){ D.deadline = v || ''; tallennaD(); piirraAlku(2); };
+    window.mkaEiPaivaa = function(){ D.deadline = ''; tallennaD(); piirraAlku(3); };
+    window.mkaKokoAuki = function(){ var b = el('mkaKokoBox'); if(b) b.style.display = b.style.display === 'none' ? '' : 'none'; };
+    window.mkaEnTieda = function(){ var b = el('mkaEnTiedaBox'); if(b) b.style.display = b.style.display === 'none' ? '' : 'none'; };
+    window.mkaPohdi = function(){ sparrattu = true; avaaClaude(pohdiKehote()); avaaPaneeli('alku', true); };
+    window.mkaEdellinen = function(){ if(NYT && NYT.paikka === 'alku' && NYT.n > 1) piirraAlku(NYT.n - 1); };
+    window.mkaSeuraava = function(){
+        if(!NYT || NYT.paikka !== 'alku') return;
+        if(NYT.n < 3){ piirraAlku(NYT.n + 1); window.scrollTo(0,0); return; }
+        if(!(D.r1 && D.r1.trim())) return;
+        kaynnista();
+    };
+
+    function kaynnista(){
+        synkkaaVanhat();
+        var maali = D.maali || '', tehty = {};
+        if(D.aiV) tehty.koko = 1;
+        if(maali) tehty.maali = 1;
+        if(D.h) tehty.tahti = 1;
+        ['r5','r20','r50'].forEach(function(r){ if(D[r] && D[r].trim()) tehty[r] = 1; });
+        window._mkaVirta = true;
+        try{ start(); }catch(e){ window._mkaVirta = false; throw e; }
+        try{
+            var o = g();
+            o.maali = maali;
+            if(D.h) o.viikkoAika = D.h;
+            o.suunnitelma = { tehty: tehty, paiva: tanaan() };
+            save();
+        }catch(e){}
+        D = {v:5000}; try{ localStorage.removeItem('mk_alku'); }catch(e){}
+    }
+
+    /* ════ Käynnistyksen jälkeen: koko näytön kerros ════ */
+    var kerros = document.createElement('div'); kerros.id = 'mkaKerros'; kerros.className = 'ma';
+    document.body.appendChild(kerros);
+    function kerrosAuki(h){ kerros.innerHTML = '<div class="ma-sisa">' + h + '</div>'; kerros.classList.add('on'); document.body.classList.add('mka-auki'); kerros.scrollTop = 0; }
+    function kerrosKiinni(){ kerros.classList.remove('on'); document.body.classList.remove('mka-auki'); kerros.innerHTML = ''; NYT = null; T = {}; }
+
+    if(typeof window.showFirstAct === 'function'){
+        var alkFirst = window.showFirstAct;
+        window.showFirstAct = function(){
+            if(window._mkaVirta){ window._mkaVirta = false; naytaKerros(4); return; }
+            return alkFirst.apply(this, arguments);
+        };
+    }
+
+    function naytaKerros(n){
+        NYT = {paikka:'kerros', n:n}; T = {};
+        var o = g(), h = '';
+        if(n === 4){
+            h = yla('Muutoskone', 4, 4) + '<div class="ma-tila"><div class="ma-vaihe">Ensimmäinen kuittaus · 4 / 4</div><h1>Tee se nyt.</h1><div class="ma-ali">Retkeilijä odottaa nuotiolla. Kun kuittaat, matka alkaa.</div>' +
+                '<div class="ma-rutiini"><div style="flex:1;min-width:0"><b>'+esc(o.r1)+'</b><span>MIKROTEKO · 1 XP</span></div>' +
+                '<button type="button" class="ma-kuittaa" aria-label="Kuittaa" onclick="mkaKuittaa(event)"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M6 13.5 L11 18.5 L20 8" stroke="'+(lz()?'#0a93b3':'#5ee0f2')+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
+                maisema(false, 0) + '</div>' +
+                '<div class="ma-ala"><button type="button" class="ma-linkki" onclick="mkaMyohemmin()">Teen sen myöhemmin tänään</button></div>';
+        }else if(n === 5){
+            h = '<div class="ma-ylä"></div><div class="ma-tila" style="display:flex;flex-direction:column;justify-content:center;"><div class="ma-vaihe">Päivä 1</div><h1>Ensimmäinen kukka puhkesi.</h1><div class="ma-ali">Matka on alkanut! Isotkin tavoitteet koostuvat pienistä teoista, ja juuri niistä muutos syntyy.</div>' +
+                maisema(true, 1) + '</div><div class="ma-ala"><button type="button" class="ma-nappi tayt" onclick="mkaNayta(6)">Jatka</button></div>';
+        }else if(n === 6){
+            var V = varit(), VAR = ['#ff7a5c','#f2b84b','#3cc6dd','#2fa39a','#7c5cbf','#e86a9a','#6f8cff','#f4f0e6'];
+            h = '<div class="ma-ylä"></div><div class="ma-tila"><div class="ma-vaihe">Vapaaehtoinen</div><h1>Retkeilijä on valmis lähtöön.</h1><div class="ma-ali">Hän kulkee kanssasi koko matkan. Voit valita hänelle mieleisesi värit ja vaihtaa niitä myöhemmin.</div>' +
+                '<div style="display:flex;justify-content:center;margin:4px 0 24px;">'+hahmoSvg(4.2)+'</div><div class="ma-varit">' +
+                [['Pipo','pipo'],['Takki','takki'],['Reppu','reppu']].map(function(r){
+                    return '<div class="ma-vrivi"><small>'+r[0]+'</small>' + VAR.map(function(c){ return '<button type="button" aria-label="'+r[0]+' '+c+'" class="ma-v'+(V[r[1]]===c?' val':'')+'" style="background:'+c+'" onclick="mkaVari(\''+r[1]+'\',\''+c+'\')"></button>'; }).join('') + '</div>';
+                }).join('') + '</div></div><div class="ma-ala"><button type="button" class="ma-nappi tayt" onclick="mkaNayta(7)">Jatka</button></div>';
+        }else if(n === 7){
+            h = '<div class="ma-ylä"></div><div class="ma-tila"><h1>Suunnitellaanko loput nyt?</h1><div class="ma-ali">Hyvin asetettu tavoite tekee onnistumisesta todennäköisempää kuin epämääräiset toiveet.</div>' +
+                '<button type="button" class="ma-valinta paa" onclick="mkaSuunnittele()"><b>Jatka suunnittelua nyt</b><span>Muutama kysymys. Voit jatkaa myöhemmin siitä, mihin jäit.</span></button>' +
+                '<button type="button" class="ma-valinta" onclick="mkaHuomenna()"><b>Jatketaan huomenna</b><span>Siirryt Tänään-näkymään. Huomenna saat yhden kysymyksen.</span></button></div>';
+        }
+        kerrosAuki(h);
+        if(n === 5) piirraKukka();
+    }
+    window.mkaNayta = function(n){ naytaKerros(n); };
+    window.mkaKuittaa = function(e){
+        try{ addXP(1, g().r1, e); }catch(x){}
+        setTimeout(function(){ naytaKerros(5); }, 650);
+    };
+    window.mkaMyohemmin = function(){ naytaKerros(6); };
+    window.mkaVari = function(avain, c){
+        if(typeof window.mkHahmoVari === 'function') window.mkHahmoVari(avain, c);
+        else{ try{ if(!state.hahmo) state.hahmo = {}; state.hahmo[avain] = c; save(); }catch(e){} }
+        naytaKerros(6);
+    };
+    function seuraavaSuunnittelu(){ var s = (g().suunnitelma||{}).tehty || {}; for(var i=0;i<SUUNNITTELU.length;i++) if(!s[SUUNNITTELU[i]]) return SUUNNITTELU[i]; return null; }
+    window.mkaSuunnittele = function(){ var k = seuraavaSuunnittelu(); if(k) naytaSuunnittelu(k); else valmis(); };
+    window.mkaHuomenna = function(){ valmis(); };
+    function valmis(){
+        kerrosKiinni();
+        try{ if(typeof mkNayta === 'function') mkNayta('tanaan'); }catch(e){}
+        try{ updateUI(); }catch(e){}
+        window.scrollTo(0,0);
+    }
+
+    function naytaSuunnittelu(k){
+        var i = SUUNNITTELU.indexOf(k) + 1, q = KYS[k];
+        T = {}; NYT = {paikka:'kerros', k:k};
+        if(k === 'koko') T.v = g().v;
+        if(k === 'tahti' && g().viikkoAika) T.h = g().viikkoAika;
+        if(k === 'maali') T.maali = g().maali || '';
+        var viim = i === SUUNNITTELU.length;
+        var h = yla('Suunnittelu', i, SUUNNITTELU.length) + '<div class="ma-tila"><div class="ma-vaihe">'+q.vaihe+' · '+i+' / '+SUUNNITTELU.length+'</div><h1>'+q.t+'<button type="button" class="ma-ohje" onclick="mkaOhje(\''+q.ohje+'\')" aria-label="Ohje">?</button></h1>' +
+            (q.ali ? '<div class="ma-ali"'+(k==='koko'?' style="margin-bottom:20px;"':'')+'>'+q.ali+'</div>' : '') + runko(k, 'mka') + '</div>' +
+            '<div class="ma-ala"><button type="button" class="ma-nappi tayt" onclick="mkaTallennaSuunnittelu()">'+(viim?'Valmis':'Seuraava')+'</button>' + alarivi(true, 'suunnittelu') + '</div>';
+        kerrosAuki(h);
+    }
+    function merkitse(k){ var o = g(); if(!o.suunnitelma) o.suunnitelma = {tehty:{}}; if(!o.suunnitelma.tehty) o.suunnitelma.tehty = {}; o.suunnitelma.tehty[k] = 1; }
+    function tallennaArvo(k, a){
+        var o = g();
+        if(a !== null && a !== undefined){
+            if(k === 'koko') o.v = +a;
+            else if(k === 'tahti'){ o.viikkoAika = +a; if(T.dl !== undefined) o.deadline = T.dl || null; }
+            else if(k === 'maali') o.maali = a;
+            else o[k] = a;
+        }
+        merkitse(k);
+    }
+    function paivita(){ try{ save(); }catch(e){} try{ render(); }catch(e){} }
+    window.mkaTallennaSuunnittelu = function(){
+        if(!NYT || !NYT.k) return;
+        tallennaArvo(NYT.k, arvo(NYT.k)); paivita();
+        var s = seuraavaSuunnittelu(); if(s) naytaSuunnittelu(s); else valmis();
+    };
+    window.mkaOhita = function(){
+        if(!NYT) return;
+        if(NYT.paikka === 'alku'){
+            if(NYT.n === 2){ D.deadline = ''; tallennaD(); }
+            if(NYT.n < 3) piirraAlku(NYT.n + 1);
+            return;
+        }
+        if(NYT.k){ merkitse(NYT.k); paivita(); var s = seuraavaSuunnittelu(); if(s) naytaSuunnittelu(s); else valmis(); }
+    };
+    window.mkaValitseKoko = function(v, px){
+        T.v = +v;
+        if(NYT && NYT.paikka === 'alku'){ D.v = +v; tallennaD(); piirraAlku(2); var b = el('mkaKokoBox'); if(b) b.style.display = ''; return; }
+        document.querySelectorAll('#'+(px==='mkp'?'mkPaivanKysymys':'mkaKerros')+' .ma-kortti').forEach(function(b){ b.classList.toggle('val', b.getAttribute('onclick').indexOf('('+v+',') > 0); });
+    };
+    function piirraNyt(){
+        if(!NYT) return;
+        if(NYT.paikka === 'alku') piirraAlku(NYT.n);
+        else if(NYT.paikka === 'kerros' && NYT.k){ var t = T; naytaSuunnittelu(NYT.k); T = t; var b = el('mkaKerros'); if(b && NYT.k==='koko') mkaValitseKoko(T.v,'mka'); }
+        else if(NYT.paikka === 'kortti') piirraKortti(true);
+    }
+    window.mkaValitseAika = function(h){ T.h = h; T.siirra = false; T.pida = false; paivitaTahti(); };
+    function paivitaTahti(){
+        var box = el('mkaTahtiTulos'); if(!box) return;
+        box.innerHTML = tahtiTarkistus();
+        var juuri = box.parentNode; juuri.querySelectorAll('.ma-chipit')[0].querySelectorAll('.ma-chip').forEach(function(b, i){ b.classList.toggle('val', AJAT[i].h === +T.h); });
+    }
+    window.mkaTahtiValinta = function(m){
+        if(m === 'aika'){ var c = document.querySelector('#mkaTahtiTulos'); if(c){ var ch = c.parentNode.querySelector('.ma-chipit'); if(ch){ ch.style.outline = '1px solid var(--cyan-line)'; ch.style.borderRadius = '22px'; ch.style.outlineOffset = '6px'; setTimeout(function(){ ch.style.outline = ''; }, 1600); } } return; }
+        if(m === 'pvm'){ T.siirra = !T.siirra; T.pida = false; }
+        if(m === 'pida'){ T.pida = true; T.siirra = false; }
+        paivitaTahti();
+    };
+    window.mkaTahtiPvm = function(v){ T.dl = v || ''; paivitaTahti(); };
+    window.mkaMaaliKirjoitus = function(v, px){ T.maali = v; var s = el(px+'MaaliLause'); if(s) s.textContent = v; };
+    window.mkaKirjoitus = function(k, v){ T[k] = v; };
+
+    /* ── Ideat ── */
+    var ideaPx = null;
+    window.mkaIdeat = function(taso, px){
+        avaaClaude(ideaKehote(taso));
+        var l = el(px+'Liitto'); if(l){ l.style.display = ''; }
+        var m = el(px+'IdeaMsg'); if(m){ m.className = 'ma-viesti'; m.textContent = 'Kehote on kopioitu, ja Claude aukesi. Jos käytät muuta tekoälyä, liitä kehote sinne. Kun saat vastauksen, kopioi se ja liitä tähän.'; }
+    };
+    window.mkaLiitaIdeat = function(px){ lueLeikepoyta(px+'IdeaTa', function(virhe){ if(virhe){ var m = el(px+'IdeaMsg'); if(m){ m.className='ma-viesti'; m.textContent = virhe; } return; } mkaLueIdeat(px); }); };
+    window.mkaLueIdeat = function(px){
+        var ta = el(px+'IdeaTa'), m = el(px+'IdeaMsg'); if(!ta) return;
+        var l = window.mkLueEhdotukset(ta.value);
+        if(!l.length){ if(m && ta.value.trim()){ m.className = 'ma-viesti virhe'; m.textContent = 'Vastauksesta ei löytynyt ehdotuksia. Kirjoita tekoälylle: Anna EHDOTUKSET-lohko. Liitä sitten sen vastaus tähän.'; } return; }
+        T._ehd = l; naytaEhdotukset(px, l);
+        if(m){ m.className = 'ma-viesti'; m.textContent = 'Napauta ehdotusta, niin se siirtyy kenttään.'; }
+    };
+    function naytaEhdotukset(px, l){
+        var b = el(px+'Ehd'); if(!b) return;
+        b.style.marginTop = '4px';
+        b.innerHTML = l.map(function(n, i){ return '<button type="button" class="ma-chip" onclick="mkaValitseIdea(\''+px+'\','+i+')">'+esc(n)+'</button>'; }).join('');
+    }
+    window.mkaValitseIdea = function(px, i){
+        var n = (T._ehd||[])[i]; if(!n) return;
+        var kentta = (NYT && NYT.paikka === 'alku') ? el('mkaR1') : el(px+'R');
+        if(kentta){ kentta.value = n; kentta.dispatchEvent(new Event('input',{bubbles:true})); }
+        var b = el(px+'Ehd'); if(b) b.querySelectorAll('.ma-chip').forEach(function(c, j){ c.classList.toggle('val', j === i); });
+    };
+
+    /* ════ Sparrauspaneeli ════ */
+    var paluuKohde = null;
+    window.mkaSparraa = function(kohde){
+        sparrattu = true;
+        var k = NYT && NYT.k, n = NYT && NYT.n;
+        var rutiini = (kohde === 'alku' && n === 3) || (k && /^r\d/.test(k));
+        avaaClaude(rutiini ? strategiaKehote() : tarkennusKehote());
+        avaaPaneeli(kohde, true);
+    };
+    window.mkaLiitaVastaus = function(kohde){ avaaPaneeli(kohde, false); };
+    function avaaPaneeli(kohde, kopioitu){
+        paluuKohde = {kohde:kohde, NYT:NYT, T:T};
+        var h = yla('Sparraa tekoälyn kanssa') + '<div class="ma-tila">' +
+            (kopioitu ? '<div class="ma-askel"><div class="nro ok">✓</div><div><b>Kehote on kopioitu</b><span>Claude aukesi, ja kehote on valmiina. Mukana on kaikki, mitä olet jo kirjoittanut. Jos käytät muuta tekoälyä, liitä kehote sinne.</span></div></div>' : '') +
+            '<div class="ma-askel"><div class="nro">'+(kopioitu?'2':'1')+'</div><div><b>Liitä vastaus tähän</b><span>Kun tekoäly on antanut lopullisen suosituksen, kopioi koko vastaus ja liitä se tähän.</span></div></div>' +
+            '<div class="ma-liitto"><textarea id="mkaSpTa" placeholder="Liitä tähän…" oninput="mkaLueSparraus()" style="min-height:120px"></textarea></div>' +
+            '<button type="button" class="ma-nappi" style="padding:13px;letter-spacing:3px;margin-top:10px;" onclick="mkaLiitaSparraus()">Liitä leikepöydältä</button><div class="ma-viesti" id="mkaSpMsg"></div></div>' +
+            '<div class="ma-ala"><button type="button" class="ma-linkki" onclick="mkaPalaa()">Palaa kysymyksiin</button></div>';
+        kerrosAuki(h);
+        NYT = {paikka:'paneeli'};
+    }
+    window.mkaPalaa = function(){
+        var p = paluuKohde; paluuKohde = null; odottava = null;
+        if(!p){ kerrosKiinni(); return; }
+        if(p.kohde === 'alku'){ kerrosKiinni(); piirraAlku(p.NYT ? p.NYT.n : (D.vaihe||1)); return; }
+        if(p.kohde === 'kortti'){ kerrosKiinni(); piirraKortti(true); return; }
+        if(p.NYT && p.NYT.k){ naytaSuunnittelu(p.NYT.k); T = p.T || T; return; }
+        kerrosKiinni();
+    };
+    window.mkaLiitaSparraus = function(){ lueLeikepoyta('mkaSpTa', function(virhe){ if(virhe){ var m = el('mkaSpMsg'); if(m){ m.className='ma-viesti'; m.textContent = virhe; } return; } mkaLueSparraus(); }); };
+    var odottava = null;
+    window.mkaLueSparraus = function(){
+        var ta = el('mkaSpTa'), m = el('mkaSpMsg'); if(!ta) return;
+        var t = window.mkLueVastaus ? window.mkLueVastaus(ta.value) : null;
+        if(!t){ if(m && ta.value.trim()){ m.className = 'ma-viesti virhe'; m.textContent = 'Vastauksesta ei löytynyt koostetta. Kirjoita tekoälylle: Anna MUUTOSKONE-kooste. Liitä sitten sen vastaus tähän.'; } return; }
+        odottava = t; naytaEhdotus(t);
+    };
+    function naytaEhdotus(t){
+        var rivit = [];
+        if(t.goal) rivit.push(['Tavoite', t.goal]);
+        if(t.maali) rivit.push(['Perillä, kun', t.maali]);
+        if(t.deadline) rivit.push(['Tavoitepäivä', fiPvm(t.deadline)]);
+        if(t.v) rivit.push(['Matkan koko', kokoNimi(t.v)]);
+        if(t.baseline) rivit.push(['Lähtötilanne', t.baseline]);
+        if(t.why) rivit.push(['Miksi', t.why]);
+        if(t.identity) rivit.push(['Identiteetti', t.identity]);
+        ['r1','r5','r20','r50'].forEach(function(r){ if(t[r]) rivit.push([r.slice(1)+' XP', t[r]]); });
+        if(!rivit.length){ var m = el('mkaSpMsg'); if(m){ m.className='ma-viesti virhe'; m.textContent='Koosteesta ei löytynyt mitään tallennettavaa.'; } return; }
+        var h = yla('Sparraa tekoälyn kanssa') + '<div class="ma-tila"><h1 style="font-size:26px;">Tekoäly ehdottaa</h1><div class="ma-ali" style="margin-bottom:18px;">Tarkista ehdotukset. Mikään ei muutu, ennen kuin hyväksyt ne.</div>' +
+            '<div class="ma-ehd">' + rivit.map(function(r){ return '<div><small>'+esc(r[0])+'</small><span>'+esc(r[1])+'</span></div>'; }).join('') + '</div></div>' +
+            '<div class="ma-ala"><button type="button" class="ma-nappi tayt" onclick="mkaKayta()">Käytä näitä</button><button type="button" class="ma-linkki" onclick="mkaPalaa()">Muokkaan itse</button></div>';
+        kerrosAuki(h);
+    }
+    window.mkaKayta = function(){
+        var t = odottava, p = paluuKohde; odottava = null; paluuKohde = null;
+        if(!t){ kerrosKiinni(); return; }
+        if(!onPeli()){
+            ['goal','maali','deadline','r1','r5','r20','r50','baseline'].forEach(function(k){ if(t[k]) D[k] = t[k]; });
+            if(t.v){ D.v = t.v; D.aiV = 1; }
+            tallennaD(); kerrosKiinni();
+            try{ if(t.goal && typeof draft!=='undefined' && draft){ draft.goal = t.goal; saveDraft(); } }catch(e){}
+            var mista = (p && p.NYT && p.NYT.n) || 1, seur = 3;
+            if(mista <= 1 && !D.goal) seur = 1; else if(mista <= 2 && !D.deadline) seur = 2;
+            piirraAlku(seur); window.scrollTo(0,0);
+            return;
+        }
+        var o = g();
+        ['goal','maali','deadline','baseline','why','identity','r1','r5','r20','r50'].forEach(function(k){ if(t[k]) o[k] = t[k]; });
+        if(t.v) o.v = t.v;
+        if(o.suunnitelma){
+            if(t.v) merkitse('koko');
+            if(t.maali) merkitse('maali');
+            ['r5','r20','r50'].forEach(function(r){ if(t[r]) merkitse(r); });
+        }
+        paivita();
+        if(p && p.kohde === 'kortti'){ kerrosKiinni(); o.suunnitelma && (o.suunnitelma.paiva = tanaan()); try{ save(); }catch(e){} piirraKortti(true); return; }
+        var s = o.suunnitelma ? seuraavaSuunnittelu() : null;
+        if(s) naytaSuunnittelu(s); else valmis();
+    };
+
+    /* ════ Päivän kysymys Tänään-näkymässä ════ */
+    function seuraavaPaivan(){
+        var o = g(); if(!o || !o.suunnitelma) return null;
+        var s = o.suunnitelma.tehty || {};
+        for(var i=0;i<PAIVITTAIN.length;i++) if(!s[PAIVITTAIN[i]]) return PAIVITTAIN[i];
+        return null;
+    }
+    function piirraKortti(pakota){
+        var vT = el('mkV-tanaan'), kortti = el('mkPaivanKysymys');
+        var o = onPeli() ? g() : null, k = o ? seuraavaPaivan() : null;
+        var nayta = !!(o && k && o.suunnitelma && o.suunnitelma.paiva !== tanaan() && !kerros.classList.contains('on'));
+        if(!nayta || !vT){ if(kortti) kortti.remove(); if(NYT && NYT.paikka === 'kortti') NYT = null; return; }
+        if(kortti && !pakota && kortti.dataset.k === k && kortti.dataset.g === String(o.id)) return;
+        if(!kortti){ kortti = document.createElement('div'); kortti.id = 'mkPaivanKysymys'; }
+        if(vT.firstChild !== kortti) vT.insertBefore(kortti, vT.firstChild);
+        kortti.dataset.k = k; kortti.dataset.g = String(o.id);
+        if(!NYT || NYT.paikka !== 'kortti' || NYT.k !== k){ T = {}; if(k === 'koko') T.v = o.v; if(k === 'maali') T.maali = o.maali || ''; if(k === 'tahti' && o.viikkoAika) T.h = o.viikkoAika; }
+        NYT = {paikka:'kortti', k:k};
+        var q = KYS[k];
+        kortti.innerHTML = '<div class="mkp-k"><span>Päivä ' + (o.days||1) + ' · yksi kysymys</span><button type="button" class="ma-ohje" style="margin:0" onclick="mkaOhje(\''+q.ohje+'\')" aria-label="Ohje">?</button></div>' +
+            '<div class="mkp-t">' + q.t + '</div>' + (k==='koko' ? '<div class="ma-ali">'+q.ali+'</div>' : '') +
+            runko(k, k === 'tahti' ? 'mka' : 'mkp') +
+            '<div class="mkp-napit"><button type="button" class="ma-nappi tayt" onclick="mkaKorttiTallenna()">Tallenna</button><button type="button" class="ma-nappi toissij" onclick="mkaKorttiMyohemmin()">Myöhemmin</button></div>' +
+            alarivi(false, 'kortti');
+        if(T._ehd) naytaEhdotukset('mkp', T._ehd);
+    }
+    window.mkaKorttiTallenna = function(){
+        if(!NYT || NYT.paikka !== 'kortti') return;
+        var k = NYT.k, a = arvo(k);
+        if(a === null){ var e = el('mkpR') || el('mkpMaali'); if(e){ e.focus(); } return; }
+        tallennaArvo(k, a);
+        g().suunnitelma.paiva = tanaan();
+        NYT = null; T = {};
+        paivita(); piirraKortti(true);
+        try{ showToast('Tallennettu'); }catch(e){}
+    };
+    window.mkaKorttiMyohemmin = function(){ var o = g(); if(o && o.suunnitelma){ o.suunnitelma.paiva = tanaan(); try{ save(); }catch(e){} } NYT = null; T = {}; piirraKortti(true); };
+    /* Tahti-kortti käyttää samoja tunnisteita kuin kerros, mutta niitä ei ole koskaan auki yhtä aikaa */
+
+    if(typeof window.updateUI === 'function'){
+        var alkUI = window.updateUI;
+        window.updateUI = function(){ var r = alkUI.apply(this, arguments); try{ piirraKortti(false); }catch(e){} return r; };
+    }
+
+    /* ════ Viiden pelin katto ════ */
+    if(typeof window.openNewGoal === 'function'){
+        var alkUusi = window.openNewGoal;
+        window.openNewGoal = function(){
+            try{ if(state.goals.length >= 5){ alert('Voit pelata Muutoskoneella enintään viittä peliä yhtä aikaa. Kun saat yhden tavoitteen maaliin tai poistat sen, voit aloittaa uuden.'); return; } }catch(e){}
+            return alkUusi.apply(this, arguments);
+        };
+    }
+
+    /* Käynnistys: jos pelejä ei ole, näytetään kysymykset. Muuten viewSetup on piilossa eikä tämä näy. */
+    piirraAlku(D.vaihe && D.vaihe <= 3 ? D.vaihe : 1);
+})();
+</script>
 </body>
 </html>
