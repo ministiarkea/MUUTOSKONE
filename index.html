@@ -1725,7 +1725,7 @@ function addXP(baseAmt,label,e){
         explodeJar();
         setTimeout(()=>document.getElementById('victoryOverlay').style.display='flex',2200);
     }
-    const est=calculateDaysToGoal();if(est!==null){if(g().initialEstimate===null){g().initialEstimate=est;g().lowestEstimate=est;}else if(est<g().lowestEstimate)g().lowestEstimate=est;}
+    const est=calculateDaysToGoal();if(est!==null){if(g().initialEstimate===null){g().initialEstimate=est;g().lowestEstimate=est;}else if(est<g().lowestEstimate){if(!Array.isArray(g().lowHist))g().lowHist=[];g().lowHist.push([g().total,g().lowestEstimate]);if(g().lowHist.length>300)g().lowHist.shift();g().lowestEstimate=est;}}
     save();updateUI();
     const pct=g().v>0?(g().total/g().v)*100:0;updateJar(pct,true);
     document.getElementById('undoMsg').innerText=`${label} · +${finalAmt} XP`;
@@ -1748,6 +1748,8 @@ function updateUI(){
     document.getElementById('multNum').innerText=`×${multi.toFixed(2)}`;document.getElementById('streakNum').innerText=g().streak;document.getElementById('valLvl').innerText=g().lvl;document.getElementById('valDays').innerText=g().days;document.getElementById('pctVal').innerText=pctStr+' ';document.getElementById('xpDisplay').innerText=`${g().total.toLocaleString('fi-FI')} XP`;
     const lvlProg=getLevelProgress(g().total);document.getElementById('barXP').style.width=`${lvlProg.pct*100}%`;
     const nextLbl=document.getElementById('lvlNextLabel');if(nextLbl){const cd=getMultiplierCountdown();nextLbl.innerText=cd?`→ ${lvlProg.nextAt.toLocaleString('fi-FI')} XP · ×2.00 ${cd} pv`:lvlProg.nextAt>0?`→ ${lvlProg.nextAt.toLocaleString('fi-FI')} XP`:'';}
+    /* Jos kuittaus perutaan tai poistetaan, "Päiviä maaliin" palaa siihen lukuun, joka oli ennen sitä */
+    if(Array.isArray(g().lowHist)){const h=g().lowHist;while(h.length&&h[h.length-1][0]>g().total){g().lowestEstimate=h.pop()[1];}}
     let dv='—';if(g().total>=g().v){dv='0';}else{const est=calculateDaysToGoal();if(est!==null)dv=String(g().lowestEstimate!==null?Math.min(est,g().lowestEstimate):est);}document.getElementById('valM').innerText=dv;
     MILESTONES.forEach(ms=>{const el=document.getElementById(`ms${ms}`),lbl=document.getElementById(`mslbl${ms}`);if(!el)return;if(g().passedMilestones.includes(ms)||(ms===100&&g().total>=g().v)){el.className='ms done';if(lbl)lbl.className='ms-lbl done-lbl';}else if(pct>=ms*0.75){el.className='ms near';}else{el.className='ms';}});
     const levels=[{base:1,name:g().r1,cls:'rbtn-1',dot:'rdot-1',xpCls:'rxp-1'},{base:5,name:g().r5,cls:'rbtn-5',dot:'rdot-5',xpCls:'rxp-5'},{base:20,name:g().r20,cls:'rbtn-20',dot:'rdot-20',xpCls:'rxp-20'},{base:50,name:g().r50,cls:'rbtn-50',dot:'rdot-50',xpCls:'rxp-50'}];
@@ -4917,7 +4919,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             'Makkaratikku':'<path d="M6 27 L22 10" stroke="#a0714f" stroke-width="1.8" stroke-linecap="round"/><rect x="18.5" y="5.5" width="11" height="5.6" rx="2.8" transform="rotate(-45 24 8.3)" fill="#c0573e"/><path d="M21.2 11 L22.8 10.6 L22.9 9.1 L24.5 8.7 L24.6 7.2 L26.2 6.8" stroke="#f5c518" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
             'Puukko':'<path d="M14 18 L25 7 Q26.4 9 24.6 11.2 L16.6 20.2 Z" fill="#c9ced8"/><rect x="6.5" y="18.6" width="10.5" height="4.2" rx="2.1" transform="rotate(-45 11.75 20.7)" fill="#a0714f"/>',
             'Kattila':'<path d="M7 13 H25 V21 Q25 26 20 26 H12 Q7 26 7 21 Z" fill="'+c+'" opacity="0.85"/><path d="M5 13 H27" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/><path d="M11 9.5 Q16 6 21 9.5" stroke="'+c+'" stroke-width="1.4" fill="none"/>',
-            'Sikarilaatikko':'<rect x="6" y="13" width="20" height="12" rx="1.5" fill="#8a5a3c"/><rect x="5" y="10" width="22" height="4" rx="1.2" fill="#a86f4a"/><rect x="12" y="17" width="8" height="4" rx="0.8" fill="#e8c77a"/>',
+            'Sikarilaatikko':'<path d="M6.5 14.2 L25.5 14.2 L24.6 6.6 L7.4 6.6 Z" fill="#a86f4a"/><path d="M7.4 6.6 L24.6 6.6" stroke="#8a5a3c" stroke-width="0.8"/><path d="M10.6 12.9 L21.4 12.9 L21 8.1 L11 8.1 Z" fill="#f1e2bf" stroke="#c0392b" stroke-width="0.7"/><path d="M13.4 10.5 H18.6" stroke="#c0392b" stroke-width="0.8"/><path d="M6.5 14.2 L25.5 14.2 L29 19.2 L3 19.2 Z" fill="#4a2e1c"/><rect x="7.4" y="14.7" width="17.2" height="1.4" rx="0.7" fill="#7a4a2a"/><rect x="19.6" y="14.7" width="1.2" height="1.4" fill="#e3b34c"/><rect x="5.9" y="16.1" width="20.2" height="1.5" rx="0.75" fill="#83512e"/><rect x="20.6" y="16.1" width="1.3" height="1.5" fill="#e3b34c"/><rect x="4.4" y="17.6" width="23.2" height="1.5" rx="0.75" fill="#7a4a2a"/><rect x="21.6" y="17.6" width="1.4" height="1.5" fill="#e3b34c"/><rect x="3" y="19.2" width="26" height="5.6" rx="0.8" fill="#8a5a3c"/><path d="M3.4 19.6 H28.6" stroke="#e3b34c" stroke-width="0.6" opacity="0.85"/><path d="M5 22.4 H27" stroke="#7a4d31" stroke-width="0.5"/>',
             'Kompassi':'<circle cx="16" cy="16" r="10" fill="none" stroke="'+c+'" stroke-width="1.6"/><circle cx="16" cy="16" r="1.4" fill="'+c+'"/><path d="M16 8.5 L18.2 16 L16 23.5 L13.8 16 Z" fill="'+a+'"/>',
             'Lyhty':'<circle cx="16" cy="18" r="9" fill="#ffd27a" opacity="0.22"/><path d="M12.5 8.5 Q16 4.5 19.5 8.5" stroke="'+c+'" stroke-width="1.4" fill="none"/><rect x="11" y="9" width="10" height="2" rx="1" fill="'+c+'"/><rect x="11.8" y="11" width="8.4" height="11" rx="1.6" fill="none" stroke="'+c+'" stroke-width="1.4"/><path d="M16 13.5 C17.6 15.4 17.6 17.4 16 19.2 C14.4 17.4 14.4 15.4 16 13.5 Z" fill="#f2b84b"/><rect x="11" y="22" width="10" height="2" rx="1" fill="'+c+'"/>',
             'Torvi':'<path d="M6 18 L18 13 L26 7 L26 27 L18 21 L6 18 Z" fill="#e3b34c"/><rect x="4" y="16" width="4" height="4" rx="1" fill="#c9952f"/>',
@@ -5193,9 +5195,26 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         edellinen = { id:o.id, m:rt.m, s:rt.s };
     }
     function paivita(){ try{ tarkista(); }catch(e){} var v = el('mkV-matka'); if(v && v.classList.contains('on')) try{ piirra(); }catch(e){} }
+    /* Matkan koko (vaikeuskerroin) muuttui kesken matkan: kerätyt XP:t säilyvät, mutta koosta riippuvat
+       luvut lasketaan uudelleen. Toimii kaikilla reiteillä (Muokkaa tavoitetta, tekoälyn vastaus, varmuuskopio). */
+    function sovitaKoko(){
+        var o = nyk(); if(!o || !o.v) return;
+        if(o._v === undefined){ o._v = o.v; return; }
+        if(o._v === o.v) return;
+        o._v = o.v;
+        o.initialEstimate = null; o.lowestEstimate = null; o.lowHist = [];
+        var pct = (o.total||0) / o.v * 100;
+        if(Array.isArray(o.passedMilestones)) o.passedMilestones = o.passedMilestones.filter(function(ms){ return ms <= pct; });
+        if((o.total||0) < o.v) o.done = false;
+        var rt = reitti(o);
+        if(rt && o.reppu){ var nyt = loydetyt(o, rt), uusi = {}; Object.keys(o.reppu).forEach(function(a){ if(nyt[a]) uusi[a] = o.reppu[a]; }); o.reppu = uusi; o.reppuUusi = null; }
+        edellinen = null; nakyva = null; valittu = null;
+        try{ save(); }catch(e){}
+    }
+    window.mkSovitaKoko = sovitaKoko;
     if(typeof window.updateUI === 'function'){
         var alkUI = window.updateUI;
-        window.updateUI = function(){ var r = alkUI.apply(this, arguments); paivita(); return r; };
+        window.updateUI = function(){ try{ sovitaKoko(); }catch(e){} var r = alkUI.apply(this, arguments); paivita(); return r; };
     }
     if(typeof window.mkNayta === 'function'){
         var alkN = window.mkNayta;
@@ -5228,6 +5247,10 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         });
     }
     function pyorea(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r); c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h); c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r); c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath(); }
+    function hs(i,k){ var x = Math.sin(i*127.1 + k*311.7)*43758.5453; return x - Math.floor(x); }
+    function hsh(i,salt){ var x=(i*2654435761+salt*40503)>>>0; x^=x>>>15; x=Math.imul(x,2246822507); x^=x>>>13; return (x>>>0)/4294967296; }
+    var TIER = { a:{r:1.9, sp:['ketoneilikka','kissankello','niittyleinikki','punaapila','siankarsamo']}, b:{r:2.6, sp:['paivankakkara','ruiskaunokki','harakankello','ruiskaunokki','kaenkukka','makitervakko']},
+                 c:{r:3.0, sp:['ahdekaunokki','nurmikaunokki','ruusuruoho','metsakurjenpolvi']}, d:{r:4.1, sp:['huopaohdake','kullero']} };
     function lyhenna(c, t, max){ if(c.measureText(t).width <= max) return t; while(t.length > 1 && c.measureText(t+'…').width > max) t = t.slice(0,-1); return t+'…'; }
 
     var piirto = null;
@@ -5283,17 +5306,39 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
                 c.fillStyle = lz ? 'rgba(255,255,255,0.86)' : 'rgba(10,10,24,0.72)'; pyorea(c, X + 22, kY + 22, tw, 48, 24); c.fill();
                 c.fillStyle = V.teksti; c.fillText(tieto, X + 42, kY + 55);
             }
-            /* Niitty */
-            var nY = kY + kH + 24, nH = 210, mc = document.getElementById('meadowCanvas'), kukkia = (typeof o.flog === 'string') ? o.flog.length - ((o.fpend||[]).length) : 0;
+            /* Niitty: käyttäjän omat kukat piirretään uudelleen kauniiksi riviksi (vähänkin kukkia näyttää tarkoitukselliselta) */
+            var nY = kY + kH + 24, nH = 210, flog = (typeof o.flog === 'string') ? o.flog : '', pend = Array.isArray(o.fpend) ? o.fpend : [];
+            var istutetut = []; for(var fi2=0; fi2<flog.length; fi2++) if(pend.indexOf(fi2) < 0) istutetut.push(fi2);
+            var kukkia = istutetut.length;
             c.save(); pyorea(c, X, nY, Wi, nH, 30); c.clip();
-            c.fillStyle = V.kehys; c.fillRect(X, nY, Wi, nH);
-            if(mc && mc.width > 10 && mc.height > 10){
-                var s2 = Math.max(Wi / mc.width, nH / mc.height), dw = mc.width * s2, dh = mc.height * s2;
-                try{ c.drawImage(mc, X + (Wi - dw)/2, nY + (nH - dh), dw, dh); }catch(e){}
+            var ng = c.createLinearGradient(0, nY, 0, nY + nH);
+            ng.addColorStop(0, lz ? '#f1f6ee' : '#121c19'); ng.addColorStop(1, lz ? '#d9e9d3' : '#0f1d15');
+            c.fillStyle = ng; c.fillRect(X, nY, Wi, nH);
+            c.lineWidth = 1.4; c.lineCap = 'round';
+            for(var hq=0; hq<170; hq++){
+                var gx = X + hs(hq,1)*Wi, gy = nY + nH*0.5 + hs(hq,2)*nH*0.5;
+                c.strokeStyle = lz ? 'rgba(90,140,90,'+(0.18+hs(hq,6)*0.25)+')' : 'rgba(120,180,130,'+(0.1+hs(hq,6)*0.18)+')';
+                c.beginPath(); c.moveTo(gx, gy); c.quadraticCurveTo(gx+(hs(hq,3)-0.5)*6, gy-8, gx+(hs(hq,4)-0.5)*12, gy-12-hs(hq,5)*18); c.stroke();
             }
+            var nayta = istutetut.slice(-36), nn = nayta.length, kerroin = nn <= 3 ? 7 : nn <= 8 ? 5.4 : nn <= 18 ? 3.8 : 2.8;
+            var kukat = nayta.map(function(ii, jj){
+                var kk = flog.charAt(ii), T = TIER[kk] || TIER.a, sp = T.sp[Math.floor(hsh(ii,9)*T.sp.length)];
+                var syv = nn > 10 ? hsh(ii,2) : 0.55 + hsh(ii,2)*0.2;
+                var x = X + 60 + ((jj + 0.5)/nn)*(Wi - 120) + (hsh(ii,1)-0.5)*Math.min(60, (Wi-120)/nn)*0.8;
+                var pohja = nY + nH*(0.66 + syv*0.28), korkeus = (52 + hsh(ii,4)*46) * (0.75 + syv*0.35) * (kerroin/3.6);
+                korkeus = Math.min(korkeus, pohja - nY - 34);
+                return { x:x, pohja:pohja, h:korkeus, sp:sp, R:T.r*kerroin*(0.85+syv*0.3), kalt:(hsh(ii,3)-0.5)*korkeus*0.25 };
+            }).sort(function(a,b){ return a.pohja - b.pohja; });
+            kukat.forEach(function(k){
+                c.strokeStyle = lz ? 'hsla(140,30%,38%,0.8)' : 'hsla(150,32%,46%,0.75)'; c.lineWidth = Math.max(1.4, k.R*0.16);
+                c.beginPath(); c.moveTo(k.x, k.pohja); c.quadraticCurveTo(k.x + k.kalt*0.3, k.pohja - k.h*0.6, k.x + k.kalt, k.pohja - k.h); c.stroke();
+                c.fillStyle = lz ? 'hsla(130,32%,46%,0.7)' : 'hsla(140,30%,40%,0.7)';
+                c.beginPath(); c.ellipse(k.x + k.kalt*0.15 + 5, k.pohja - k.h*0.35, k.R*0.55, k.R*0.2, -0.6, 0, 7); c.fill();
+                try{ if(window.mkNiittyKukka) window.mkNiittyKukka(c, k.sp, k.x + k.kalt, k.pohja - k.h, k.R, 1, 0, 1, 1); }catch(e){}
+            });
             c.restore();
             c.font = '500 24px Inter, sans-serif';
-            var nt = kukkia + (kukkia === 1 ? ' kukka' : ' kukkaa') + ' niityllä';
+            var nt = kukkia ? kukkia + (kukkia === 1 ? ' kukka' : ' kukkaa') + ' niityllä' : 'Niitty odottaa ensimmäistä kukkaa';
             var nw = c.measureText(nt).width + 40;
             c.fillStyle = lz ? 'rgba(255,255,255,0.86)' : 'rgba(10,10,24,0.72)'; pyorea(c, X + 22, nY + 22, nw, 48, 24); c.fill();
             c.fillStyle = V.teksti; c.fillText(nt, X + 42, nY + 55);
