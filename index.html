@@ -2075,18 +2075,18 @@ function checkCustomMilestones(){if(!g().customMilestones||!g().customMilestones
 function getFavouriteRoutine(){const counts=g().routineCount||{r1:0,r5:0,r20:0,r50:0};const keys=['r1','r5','r20','r50'];const max=Math.max(...keys.map(k=>counts[k]||0));if(max<3)return null;return keys.find(k=>(counts[k]||0)===max)||null;}
 
 const STAT_DATA={
-    days:{title:'Päiviä maaliin',fn:()=>({val:document.getElementById('valM').innerText+' pv',body:'Laskettu nykyisellä päivätahdillasi. Jos XP/pv kasvaa, tämä luku pienenee. Kertymäkerroin nopeuttaa matkaa automaattisesti.'})},
-    pct:{title:'Edistymisprosentti',fn:()=>({val:document.getElementById('pctVal').innerText,body:'Kerättyä XP:tä suhteessa tavoitteen kokonais-XP:hen. Kasvaa jokaisen rutiininapin painalluksesta.'})},
-    avg:{title:'XP per päivä',fn:()=>({val:document.getElementById('statAvg').innerText+' XP',body:'Kokonais-XP jaettuna matkan päivillä. Mittaa pitkän aikavälin tuottavuuttasi. Ei romahda yhden heikon päivän takia.'})},
-    best:{title:'Paras päivä',fn:()=>({val:document.getElementById('statBest').innerText+' XP',body:'Korkein yhden päivän XP-kertymäsi. Katso kuinka kaukana olet tästä tänään, se on konkreettinen tavoite.'})},
-    bestStreak:{title:'Paras putki',fn:()=>({val:document.getElementById('statBestStreak').innerText,body:'Pisin peräkkäisten aktiivisten päivien jakso. Armopäivä (1/vk) ei katkaise putkea.'})},
-    weekXP:{title:'Tällä viikolla',fn:()=>({val:document.getElementById('statWeekXP').innerText+' XP',body:'Tämän viikon (ma–su) kertyneet XP:t.'})},
-    streak:{title:'Aktiivisuusputki',fn:()=>({val:document.getElementById('streakNum').innerText+' pv',body:'Peräkkäiset päivät joina olet tehnyt vähintään yhden rutiinin. Kerran viikossa armopäivä sallitaan, älä katkaise putkea.'})},
-    mult:{title:'Kertymäkerroin',fn:()=>({val:document.getElementById('multNum').innerText,body:'Kasvaa lineaarisesti päivästä 1 (×1.00) päivään 84 (×2.00). Sen jälkeen pysyy ×2.00. Jokainen rutiini on arvokkaampi mitä pidempään jatkat.'})},
-    forecast:{title:'Etenemisennuste',fn:()=>({val:document.getElementById('forecastDate').innerText,body:'Arvioitu maali nykyisellä tahdilla. Kertymäkerroin nopeuttaa matkaa, todellisuudessa voi olla hieman aiemmin maalissa.'})},
+    days:{title:'Päiviä maaliin',fn:()=>({val:document.getElementById('valM').innerText+' pv',body:'Päivien määrä maaliin on laskettu nykyisellä tahdillasi. Jos XP/pv kasvaa, tämä luku pienenee. Kun jatkat seikkailua tarpeeksi kauan, kertymäkerroin nopeuttaa matkaa automaattisesti.'})},
+    pct:{title:'Edistymisprosentti',fn:()=>({val:document.getElementById('pctVal').innerText,body:'Edistymisprosentti kertoo, kuinka suuren osan tavoitteen XP:stä olet jo kerännyt. Se kasvaa jokaisesta kuittauksesta.'})},
+    avg:{title:'XP per päivä',fn:()=>({val:document.getElementById('statAvg').innerText+' XP',body:'XP per päivä on kokonais-XP jaettuna matkan päivillä. Se mittaa pitkän aikavälin tahtiasi, eikä yksi heikko päivä romahduta sitä.'})},
+    best:{title:'Paras päivä',fn:()=>({val:document.getElementById('statBest').innerText+' XP',body:'Paras päivä on suurin XP-määrä, jonka olet kerännyt yhden päivän aikana. Katso, kuinka lähellä olet sitä tänään.'})},
+    bestStreak:{title:'Paras putki',fn:()=>({val:document.getElementById('statBestStreak').innerText,body:'Paras putki on pisin jaksosi peräkkäisiä päiviä, joina olet tehnyt ainakin yhden rutiinin. Kerran viikossa sallittu armopäivä ei katkaise putkea.'})},
+    weekXP:{title:'Tällä viikolla',fn:()=>({val:document.getElementById('statWeekXP').innerText+' XP',body:'Tällä viikolla olet kerännyt näin paljon XP:tä. Viikko lasketaan maanantaista sunnuntaihin.'})},
+    streak:{title:'Aktiivisuusputki',fn:()=>({val:document.getElementById('streakNum').innerText+' pv',body:'Aktiivisuusputki näyttää peräkkäiset päivät, joina olet tehnyt ainakin yhden rutiinin. Kerran viikossa sallitaan yksi armopäivä ilman putken katkeamista. Älä katkaise aktiivisuusputkea!'})},
+    mult:{title:'Kertymäkerroin',fn:()=>({val:document.getElementById('multNum').innerText,body:'Kertymäkerroin kasvaa tasaisesti päivän 1 kertoimesta ×1.00 päivän 84 kertoimeen ×2.00 ja pysyy sen jälkeen ×2.00:ssa. Mitä pidempään jatkat, sitä arvokkaampi jokainen rutiini on.'})},
+    forecast:{title:'Etenemisennuste',fn:()=>({val:document.getElementById('forecastDate').innerText,body:'Etenemisennuste arvioi, milloin olet maalissa nykyisellä tahdilla. Kertymäkerroin nopeuttaa matkaa, joten voit olla perillä hieman aiemminkin.'})},
     dailygoal:{title:'Päivittäinen XP-tavoite',fn:()=>({val:document.getElementById('dgCurrent').innerText+' / '+document.getElementById('dgTarget').innerText+' XP',body:'Oma asettamasi päivätavoite.'})},
     rutiinit:{title:'Rutiinit',fn:()=>({val:'',body:'Rutiinit ovat ne pienet, toistuvat teot, jotka vievät sinua kohti tavoitettasi. Kuittaa rutiini napista aina kun teet sen, niin XP kertyy. Napin XP-arvo kertoo teon koon: 1 XP mikroteko (1–10 min), 5 XP harppaus (15–30 min), 20 XP panostus (45–90 min), 50 XP uroteko (2–4 h). Väsyneenäkin kannattaa tehdä edes se pienin, se pitää koneen käynnissä ja putken ehjänä.'})},
-    viikkohaaste:{title:'Viikkohaaste',fn:()=>({val:'',body:'Henkilökohtainen haaste joka viikko, perustuu tavoitteeseesi ja rutiineihisi. ↺-napista saat uuden haasteen.'})},
+    viikkohaaste:{title:'Viikkohaaste',fn:()=>({val:'',body:'Viikkohaaste on henkilökohtainen haaste, joka perustuu tavoitteeseesi ja rutiineihisi. ↺-napista saat uuden haasteen.'})},
     aikomus:{title:'Miksi kirjoittaa päivän aikomus?',fn:()=>({val:'',body:'Aikomus on aamulla kirjoitettu lause siitä, mitä teet tänään. Tutkimusten mukaan ihmiset, jotka päättävät etukäteen mitä, milloin ja missä he tekevät (ns. toteutusaikomus), toteuttavat aikeensa useammin kuin ne, jotka luottavat pelkkään motivaatioon. Vaikutus on todellinen mutta maltillinen, ja se syntyy nimenomaan ajasta ja paikasta: "Tänään aion juosta 20 min heti töiden jälkeen" toimii, pelkkä "tänään juoksen" ei. Yksi lause riittää, ja sen voi käydä kerran mielessään läpi.'})},
     paivakirja:{title:'Miksi kirjoittaa muistiinpanoja?',fn:()=>({val:'',body:'Lyhyt iltamerkintä ("Mitä opin? Mikä toimi?") juurruttaa muutoksen: reflektointi auttaa huomaamaan, mikä oikeasti vie eteenpäin ja mikä ei. Se myös tekee edistymisen näkyväksi, huonona päivänä voit lukea, kuinka pitkälle olet jo tullut. Yksi lause päivässä riittää. Muistiinpanot tallentuvat päiväkohtaisesti ja kulkevat mukana Sparrauskumppanin kehotteessa.'})},
 };
@@ -3230,7 +3230,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         void wrap.offsetWidth;
         wrap.classList.add('kick');
         try{ if(navigator.vibrate) navigator.vibrate([25,18,45]); }catch(e){}
-        try{ if(typeof showToast === 'function') showToast(window.mkPaivaTahti() > 0 ? 'Päivän tahti täynnä' : 'Päivätavoite täynnä'); }catch(e){}
+        try{ if(typeof showToast === 'function') showToast(window.mkPaivaTahti() > 0 ? 'Päivän tavoite täynnä' : 'Päivätavoite täynnä'); }catch(e){}
     }
 
     function rakenna(bar){
@@ -3304,7 +3304,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             if(pct) pct.innerText = Math.round(osuus * 100) + '%';
             var taysi = tanaanXP >= tavoite;
             if(wrap) wrap.classList.toggle('done', taysi);
-            if(lbl) lbl.childNodes[0].nodeValue = (window.mkPaivaTahti() > 0) ? 'Tahti ' : 'Tavoite ';
+            if(lbl) lbl.childNodes[0].nodeValue = (window.mkPaivaTahti() > 0) ? 'Tänään ' : 'Tavoite ';
             if(taysi && merkitseTaysi(tanaan)) juhli(wrap);
         }else{
             if(tgt) tgt.innerText = 'aseta';
@@ -3336,11 +3336,12 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             STAT_DATA.dailygoal = { title:'Tavoite tänään', fn:function(){
                 var o = go(), tahti = window.mkPaivaTahti(),
                     runko = tahti > 0
-                      ? 'Luku kertoo, paljonko XP:tä tarvitset tänään, jotta pysyt tavoitepäivässäsi. Se on laskettu kertymäkerroin huomioiden, eli pienempi kuin pelkkä jäljellä oleva XP jaettuna päivillä. Oma päivätavoitteesi on Matka-välilehdellä.'
-                      : 'Tämä on itse asettamasi päivätavoite. Kun asetat tavoitepäivän, kiekko näyttää sen vaatiman päivän tahdin, ja oma tavoitteesi näkyy Matka-välilehdellä.';
+                      ? 'Tämä tavoiteluku kertoo, paljonko XP:tä tarvitset tänään, jotta pysyt tavoitepäivässäsi. Se on laskettu kertymäkerroin huomioiden, eli se on pienempi kuin pelkkä jäljellä oleva XP jaettuna päivillä. Itse asettamasi päivätavoitteen löydät Matka-välilehdeltä.'
+                      : 'Päivätavoite on itse asettamasi XP-määrä päivälle. Kun asetat tavoitepäivän, kiekko näyttää sen vaatiman tahdin, ja oma tavoitteesi näkyy Matka-välilehdellä.';
                 if(o && !(tahti > 0) && !(o.dailyGoal > 0))
-                    runko = 'Aseta tavoitepäivä, niin kiekko kertoo, paljonko tänään tarvitaan.';
-                runko += ' Kiekon alla oleva seitsemän palkin rivi on tämän viikon rytmi: täyttyneet päivät näkyvät siinä.';
+                    runko = 'Päivätavoite näkyy tässä, kun asetat tavoitepäivän tai oman päivätavoitteen.';
+                STAT_DATA.dailygoal.title = tahti > 0 ? 'Tavoite tänään' : 'Päivätavoite';
+                runko += ' Kiekon alla oleva seitsemän palkin rivi on tämän viikon rytmi, ja kaikki täyttyneet päivät näkyvät siinä.';
                 runko += ' Jos tahti tuntuu kohtuuttomalta, siirrä tavoitepäivää tai pilko tavoite osatavoitteeseen. Kone ei moiti kummastakaan.';
                 return { val:(document.getElementById('dgCurrent')||{}).innerText + ' / ' + (document.getElementById('dgTarget')||{}).innerText + ' XP', body:runko };
             }};
@@ -5209,7 +5210,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             var kk = Number(valittu.split('-')[1]), tv = T[kk], ts = o.reppu && o.reppu[valittu];
             var maastoV = M.vy[vyohyke(polku(m).R[RU[kk]][1])];
             tieto = '<b>'+tv[0]+'</b> · löytyi: '+maastoV+', ruutu '+RU[kk]+(ts ? ', '+new Date(ts).toLocaleDateString('fi-FI') : '')+'<br><i>'+tv[1]+'</i>';
-        }else tieto = lkm ? '<i>Napauta tarviketta, niin näet, mistä se löytyi.</i>' : '<i>Jokaiselta kymmenen ruudun matkalta löytyy jotain. Mistä kohtaa, sen näet vasta perillä.</i>';
+        }else tieto = lkm ? '<i>Napauta tarviketta, niin näet, mistä se löytyi.</i>' : '<i>Jokaiselta kymmenen ruudun matkalta löytyy jotain reppuun. Löytöpaikka on yllätys, ja tarvike ilmestyy reppuun heti, kun saavut sen kohdalle.</i>';
         reppu.innerHTML = '<div class="mkk-yla"><div class="lbl" style="margin:0;"><span class="lbl-dot"></span>Reppu</div><div class="mkk-maara">'+lkm+' / 10'+(rt.K > 1 ? ' · yhteensä '+kaikki+' / '+(rt.K*10) : ' tarviketta')+'</div></div>' +
             '<div class="mkr-ruudukko">'+paikat+'</div><div class="mkr-tieto">'+tieto+'</div>';
     }
@@ -5656,7 +5657,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     function muistutusTeksti(){
         var ts = Number(ls(LS_TS)) || 0;
         if(KAHVA && kahvaTila === 'prompt') return ['Jatketaanko varmuuskopiointia?', 'Selain kysyy luvan kerran käynnistyksen jälkeen. Sen jälkeen kopio päivittyy taas itsestään.', 'Jatka'];
-        if(!ts) return ['Ota varmuuskopio', 'Edistymisesi on vain tällä laitteella. Yksi painallus, niin se on tallessa, vaikka laite vaihtuisi.', 'Tallenna'];
+        if(!ts) return ['Ota varmuuskopio', 'Edistymisesi on tallessa vain tämän selaimen muistissa. Yksi painallus, niin se on turvassa, ja voit tarvittaessa ladata sen myös toisella laitteella.', 'Tallenna'];
         return ['Aika päivittää varmuuskopio', 'Edellinen kopio on ' + milloin(ts) + '. Sen jälkeen olet edistynyt.', 'Tallenna'];
     }
     function piirra(){
@@ -6167,7 +6168,7 @@ body.mka-auki #firstToast{display:none!important;}
     }
     function varit(){ var h = {}; try{ h = (state && state.hahmo) || {}; }catch(e){} return { takki:h.takki||'#ff7a5c', reppu:h.reppu||'#7c5cbf', pipo:h.pipo||'#3cc6dd' }; }
     function hahmoSvg(s){ return window.mkHahmo ? '<svg width="'+(24*s)+'" height="'+(32*s)+'" viewBox="0 0 24 32" style="overflow:visible">'+window.mkHahmo('seisoo', varit(), lz())+'</svg>' : ''; }
-    function maisema(kukka, askel){
+    function maisema(kukka, askel, siemen){
         var L = lz(), c = L ? ['#e7f0e2','#d6e7d0'] : ['#121c19','#10201a'];
         var g2 = '<svg viewBox="0 0 340 150" width="100%" style="display:block">' +
           '<defs><radialGradient id="maHiil"><stop offset="0" stop-color="#ffb35c" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient><linearGradient id="maTuli" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f08a30"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>' +
@@ -6177,7 +6178,8 @@ body.mka-auki #firstToast{display:none!important;}
           '<path d="M30 118 C110 104 200 128 320 110" stroke="'+(L?'rgba(40,50,70,0.2)':'rgba(255,255,255,0.14)')+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
         for(var i=0;i<12;i++){ var x = 48 + i*24, y = 118 - (x-30)*0.02 + Math.sin(i)*3; g2 += i<askel ? '<rect x="'+(x-3)+'" y="'+(y-3)+'" width="6" height="6" rx="1.4" fill="'+(L?'#0a93b3':'#5ee0f2')+'"/>' : '<rect x="'+(x-2.6)+'" y="'+(y-2.6)+'" width="5.2" height="5.2" rx="1.2" fill="none" stroke="'+(L?'rgba(40,50,70,0.3)':'rgba(255,255,255,0.25)')+'"/>'; }
         var hx = 48 + askel*24 + (askel?4:0), hy = 118 - (hx-30)*0.02 + Math.sin(askel)*3;
-        if(window.mkHahmo) g2 += '<g transform="translate('+(hx-19.2)+','+(hy-49.6)+') scale(1.6)">'+window.mkHahmo(askel?'seisoo':'nuotio', varit(), L).replace(/mkhTuli/g,'maTuli').replace(/mkhHiil/g,'maHiil')+'</g>';
+        if(siemen){ var sx = hx + 30, sy = hy - 2; g2 += '<circle cx="'+sx+'" cy="'+(sy-3)+'" r="15" fill="'+(L?'rgba(201,168,76,0.25)':'rgba(232,201,122,0.22)')+'"/><ellipse cx="'+sx+'" cy="'+(sy-3)+'" rx="4.6" ry="6.6" transform="rotate(-28 '+sx+' '+(sy-3)+')" fill="'+(L?'#a8792a':'#e8c97a')+'"/><path d="M'+(sx-1)+' '+(sy-6)+' q1.6 2.4 0.4 5" stroke="'+(L?'rgba(255,255,255,0.5)':'rgba(255,255,255,0.45)')+'" stroke-width="0.8" fill="none"/>'; }
+        if(window.mkHahmo) g2 += '<g transform="translate('+(hx-19.2)+','+(hy-49.6)+') scale(1.6)">'+window.mkHahmo((askel||siemen)?'seisoo':'nuotio', varit(), L).replace(/mkhTuli/g,'maTuli').replace(/mkhHiil/g,'maHiil')+'</g>';
         g2 += '</svg>';
         return '<div class="ma-maisema">'+g2+(kukka?'<canvas id="mkaKukka" width="680" height="300" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>':'')+'</div>';
     }
@@ -6381,11 +6383,11 @@ body.mka-auki #firstToast{display:none!important;}
                 maisema(false, 0) + '</div>' +
                 '<div class="ma-ala"><button type="button" class="ma-linkki" onclick="mkaMyohemmin()">Teen sen myöhemmin tänään</button></div>';
         }else if(n === 5){
-            h = '<div class="ma-ylä"></div><div class="ma-tila" style="display:flex;flex-direction:column;justify-content:center;"><div class="ma-vaihe">Päivä 1</div><h1>Ensimmäinen kukka puhkesi.</h1><div class="ma-ali">Matka on alkanut! Isotkin tavoitteet koostuvat pienistä teoista, ja juuri niistä muutos syntyy.</div>' +
-                maisema(true, 1) + '</div><div class="ma-ala"><button type="button" class="ma-nappi tayt" onclick="mkaNayta(6)">Jatka</button></div>';
+            h = '<div class="ma-ylä"></div><div class="ma-tila" style="display:flex;flex-direction:column;justify-content:center;"><div class="ma-vaihe">Päivä 1</div><h1>Löysit ensimmäisen tavoitesiemenen.</h1><div class="ma-ali">Matka on alkanut! Isotkin tavoitteet koostuvat pienistä teoista, ja juuri niistä muutos syntyy.</div>' +
+                maisema(false, 0, true) + '</div><div class="ma-ala"><button type="button" class="ma-nappi tayt" onclick="mkaNayta(6)">Jatka</button></div>';
         }else if(n === 6){
             var V = varit(), VAR = ['#ff7a5c','#f2b84b','#3cc6dd','#2fa39a','#7c5cbf','#e86a9a','#6f8cff','#f4f0e6'];
-            h = '<div class="ma-ylä"></div><div class="ma-tila"><div class="ma-vaihe">Vapaaehtoinen</div><h1>Retkeilijä on valmis lähtöön.</h1><div class="ma-ali">Hän kulkee kanssasi koko matkan. Voit valita hänelle mieleisesi värit ja vaihtaa niitä myöhemmin.</div>' +
+            h = '<div class="ma-ylä"></div><div class="ma-tila"><div class="ma-vaihe">Vapaaehtoinen</div><h1>Retkeilijä on valmis lähtöön.</h1><div class="ma-ali">Hän kulkee kanssasi koko matkan. Kun keräät XP:tä, hän etenee kartalla ruutu kerrallaan kohti maalia. Jokaisesta kuittauksesta saat siemenen, jonka voit istuttaa niitylle. Näin näet joka päivä, että jokaisella teolla on väliä. Isotkin unelmat koostuvat tuhansista pienistä teoista. Voit valita retkeilijälle mieleisesi värit ja vaihtaa niitä halutessasi myöhemmin.</div>' +
                 '<div style="display:flex;justify-content:center;margin:4px 0 24px;">'+hahmoSvg(4.2)+'</div><div class="ma-varit">' +
                 [['Pipo','pipo'],['Takki','takki'],['Reppu','reppu']].map(function(r){
                     return '<div class="ma-vrivi"><small>'+r[0]+'</small>' + VAR.map(function(c){ return '<button type="button" aria-label="'+r[0]+' '+c+'" class="ma-v'+(V[r[1]]===c?' val':'')+'" style="background:'+c+'" onclick="mkaVari(\''+r[1]+'\',\''+c+'\')"></button>'; }).join('') + '</div>';
@@ -6709,8 +6711,8 @@ body.mka-auki #firstToast{display:none!important;}
             STAT_DATA.omapaiva = { title:'Oma päivätavoite', fn:function(){
                 var o = go(), t = o ? (o.dailyGoal||0) : 0, tahti = window.mkPaivaTahti ? window.mkPaivaTahti() : 0;
                 var runko = t > 0
-                    ? 'Tämä on itse asettamasi päivätavoite. Kiekko täyttyy sitä mukaa kuin kerrytät XP:tä, ja rivi sen vieressä näyttää tämän viikon päivät, joina tavoite täyttyi.'
-                    : 'Voit asettaa itsellesi oman päivätavoitteen kynästä. Se on oma lisätavoitteesi. Tänään-näkymän kiekko näyttää edelleen tavoitepäivän vaatiman tahdin.';
+                    ? 'Oma päivätavoite on itse asettamasi XP-määrä päivälle. Kiekko täyttyy sitä mukaa kuin kerrytät XP:tä, ja rivi sen vieressä näyttää tämän viikon päivät, joina tavoite täyttyi.'
+                    : 'Oma päivätavoite on vapaaehtoinen lisätavoite, jonka voit asettaa kynästä. Tänään-näkymän kiekko näyttää edelleen tavoitepäivän vaatiman tahdin.';
                 if(t > 0 && tahti > 0 && t < tahti) runko += ' Huomaa: tavoitepäiväsi vaatii tänään ' + tahti + ' XP, eli oma tavoitteesi on sitä matalampi.';
                 return { val:(el('mkOdgNyt')||{}).innerText + ' / ' + (el('mkOdgTav')||{}).innerText + ' XP', body:runko };
             }};
