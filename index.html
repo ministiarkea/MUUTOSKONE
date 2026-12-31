@@ -1753,7 +1753,7 @@ function updateUI(){
     let dv='—';if(g().total>=g().v){dv='0';}else{const est=calculateDaysToGoal();if(est!==null)dv=String(g().lowestEstimate!==null?Math.min(est,g().lowestEstimate):est);}document.getElementById('valM').innerText=dv;
     MILESTONES.forEach(ms=>{const el=document.getElementById(`ms${ms}`),lbl=document.getElementById(`mslbl${ms}`);if(!el)return;if(g().passedMilestones.includes(ms)||(ms===100&&g().total>=g().v)){el.className='ms done';if(lbl)lbl.className='ms-lbl done-lbl';}else if(pct>=ms*0.75){el.className='ms near';}else{el.className='ms';}});
     const levels=[{base:1,name:g().r1,cls:'rbtn-1',dot:'rdot-1',xpCls:'rxp-1'},{base:5,name:g().r5,cls:'rbtn-5',dot:'rdot-5',xpCls:'rxp-5'},{base:20,name:g().r20,cls:'rbtn-20',dot:'rdot-20',xpCls:'rxp-20'},{base:50,name:g().r50,cls:'rbtn-50',dot:'rdot-50',xpCls:'rxp-50'}];
-    const today=getTodayStr();const todayXP=g().weekLog[today]||0;const dg=g().dailyGoal||0;
+    const today=getTodayStr();const todayXP=g().weekLog[today]||0;const dg=(window.mkPaivaTavoite?window.mkPaivaTavoite():0)||g().dailyGoal||0;
     document.getElementById('taskList').innerHTML=levels.map(l=>{const xp=Math.round(l.base*multi);const progPct=dg>0?Math.min(100,Math.round((todayXP/dg)*100)):(avg>0?Math.min(100,Math.round((todayXP/avg)*100)):0);const progBar=(progPct>0)?`<div class="rbtn-progress" style="width:${progPct}%"></div>`:'';return`<button class="rbtn ${l.cls}" onclick="addXP(${l.base},'${escQ(l.name)}',event)"><div class="rbtn-inner"><div class="rbtn-left"><span class="rbtn-dot ${l.dot}"></span><div class="rbtn-text"><span class="rbtn-name">${l.name}</span><span class="rbtn-min"><span style="color:var(--cyan);opacity:0.7;font-weight:500;">${XP_LABELS[l.base]}</span> · ${MINS[l.base]}</span></div></div><span class="rbtn-xp ${l.xpCls}">+${xp}</span></div>${progBar}</button>`;}).join('');
     renderHeatmap();updateSignal();updateMomentum();renderTabs();initDailyGoal();
     document.getElementById('statAvg').innerText=avg||'—';document.getElementById('statBest').innerText=g().bestDay||'—';
@@ -3207,10 +3207,12 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     };
 
     /* Kiekon tavoite: oma asetettu luku voittaa, muuten tavoitepäivän tahti. */
+    /* v59: Tänään-kiekko näyttää tavoitepäivän tahdin aina, kun tavoitepäivä on asetettu.
+       Oma päivätavoite näkyy Matka-näkymässä, ja tässä vain silloin, kun tavoitepäivää ei ole. */
     window.mkPaivaTavoite = function(){
         var o = go(); if(!o) return 0;
-        if(o.dailyGoal > 0) return o.dailyGoal;
-        return window.mkPaivaTahti();
+        var t = window.mkPaivaTahti(); if(t > 0) return t;
+        return o.dailyGoal > 0 ? o.dailyGoal : 0;
     };
 
     function merkitseTaysi(pvm){
@@ -3228,7 +3230,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         void wrap.offsetWidth;
         wrap.classList.add('kick');
         try{ if(navigator.vibrate) navigator.vibrate([25,18,45]); }catch(e){}
-        try{ if(typeof showToast === 'function') showToast('Päivätavoite täynnä'); }catch(e){}
+        try{ if(typeof showToast === 'function') showToast(window.mkPaivaTahti() > 0 ? 'Päivän tahti täynnä' : 'Päivätavoite täynnä'); }catch(e){}
     }
 
     function rakenna(bar){
@@ -3247,7 +3249,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
               '<div class="dgr-top">' +
                 '<div class="dg-label" id="dgrLabel" onclick="openStatGuide(\'dailygoal\')" style="cursor:pointer;">Tavoite <button class="stat-help-btn">?</button></div>' +
                 '<div class="dg-vals"><strong id="dgCurrent">0</strong> / <span id="dgTarget">—</span> XP ' +
-                  '<span id="dgEditBtn" onclick="editDailyGoal()" style="color:var(--text-3);cursor:pointer;margin-left:5px;font-size:10px;">✎</span></div>' +
+                  '<span id="dgEditBtn" onclick="mkDgMuokkaa()" style="color:var(--text-3);cursor:pointer;margin-left:5px;font-size:10px;">✎</span></div>' +
               '</div>' +
               '<div class="dgr-week" id="dgrWeek"></div>' +
             '</div>' +
@@ -3302,7 +3304,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             if(pct) pct.innerText = Math.round(osuus * 100) + '%';
             var taysi = tanaanXP >= tavoite;
             if(wrap) wrap.classList.toggle('done', taysi);
-            if(lbl) lbl.childNodes[0].nodeValue = (o.dailyGoal > 0) ? 'Tavoite ' : 'Tahti ';
+            if(lbl) lbl.childNodes[0].nodeValue = (window.mkPaivaTahti() > 0) ? 'Tahti ' : 'Tavoite ';
             if(taysi && merkitseTaysi(tanaan)) juhli(wrap);
         }else{
             if(tgt) tgt.innerText = 'aseta';
@@ -3333,14 +3335,12 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             if(typeof STAT_DATA === 'undefined') return;
             STAT_DATA.dailygoal = { title:'Tavoite tänään', fn:function(){
                 var o = go(), tahti = window.mkPaivaTahti(),
-                    runko = o && o.dailyGoal > 0
-                      ? 'Tämä on itse asettamasi päivätavoite. Kiekko täyttyy sitä mukaa kun kerrytät XP:tä, ja sulkeutuu kun tavoite on saavutettu.'
-                      : 'Luku kertoo, paljonko tänään tarvitaan, jotta tavoitepäiväsi pitää. Se on laskettu kertymäkerroin huomioiden, eli pienempi kuin pelkkä jäljellä oleva XP jaettuna päivillä.';
-                if(o && !o.deadline && !(o.dailyGoal > 0))
-                    runko = 'Aseta tavoitepäivä tai oma päivätavoite, niin kiekko kertoo mitä tänään tarvitaan.';
+                    runko = tahti > 0
+                      ? 'Luku kertoo, paljonko XP:tä tarvitset tänään, jotta pysyt tavoitepäivässäsi. Se on laskettu kertymäkerroin huomioiden, eli pienempi kuin pelkkä jäljellä oleva XP jaettuna päivillä. Oma päivätavoitteesi on Matka-välilehdellä.'
+                      : 'Tämä on itse asettamasi päivätavoite. Kun asetat tavoitepäivän, kiekko näyttää sen vaatiman päivän tahdin, ja oma tavoitteesi näkyy Matka-välilehdellä.';
+                if(o && !(tahti > 0) && !(o.dailyGoal > 0))
+                    runko = 'Aseta tavoitepäivä, niin kiekko kertoo, paljonko tänään tarvitaan.';
                 runko += ' Kiekon alla oleva seitsemän palkin rivi on tämän viikon rytmi: täyttyneet päivät näkyvät siinä.';
-                if(tahti > 0 && o && o.dailyGoal > 0 && o.dailyGoal < tahti)
-                    runko += ' Huomaa: tavoitepäiväsi vaatisi ' + tahti + ' XP päivässä, eli oma tavoitteesi on sitä matalampi.';
                 runko += ' Jos tahti tuntuu kohtuuttomalta, siirrä tavoitepäivää tai pilko tavoite osatavoitteeseen. Kone ei moiti kummastakaan.';
                 return { val:(document.getElementById('dgCurrent')||{}).innerText + ' / ' + (document.getElementById('dgTarget')||{}).innerText + ' XP', body:runko };
             }};
@@ -3679,7 +3679,13 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     }catch(e){ return false; } })();
     var MAC = /Macintosh|Mac OS/i.test(navigator.userAgent || '');
     var LIITA = MAC ? '⌘ + V' : 'Ctrl + V';
-    var VIHJE_TYOPOYTA = 'Yksi painallus: kuvat leikepöydälle ja Claude auki kehote valmiina. Paina Claudessa ' + LIITA + ' ja Enter.';
+    function aiValinta(){ return window.mkTekoaly ? window.mkTekoaly.valinta() : 'claude'; }
+    function aiNimi(){ return window.mkTekoaly ? window.mkTekoaly.nimi() : 'Claude'; }
+    function aiVaiheittain(){ var t = aiValinta(); return t === 'gemini' || t === 'muu'; }
+    function vihjeTyopoyta(){
+        if(aiVaiheittain()) return 'Paina nappia: ensin kehote ja sitten kuvat tulevat leikepöydälle. Liitä ne tekoälyyn (' + LIITA + ').';
+        return 'Yksi painallus: kuvat leikepöydälle ja ' + aiNimi() + ' auki kehote valmiina. Paina siellä ' + LIITA + ' ja Enter.';
+    }
 
     /* ════ 1. Niityn ohje ════ */
     window.mkNiittyOhje = function(){
@@ -3853,7 +3859,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         b.onclick = function(){ window.mkJaa(kohde); };
         var v = document.createElement('div');
         v.className = 'mk-jaa-vihje'; v.id = 'mkJaaV_'+kohde;
-        v.textContent = TYOPOYTA ? VIHJE_TYOPOYTA : 'Avaa jakovalikon, josta valitset tekoälysovelluksen. Kehote kopioituu myös leikepöydälle, jos sovellus ottaa vastaan vain liitteet.';
+        v.textContent = TYOPOYTA ? vihjeTyopoyta() : 'Avaa jakovalikon, josta valitset tekoälysovelluksen. Kehote kopioituu myös leikepöydälle, jos sovellus ottaa vastaan vain liitteet.';
         f.appendChild(b); f.appendChild(v);
         if(TYOPOYTA){ var m = document.createElement('div'); m.innerHTML = muuRivi(kohde); f.appendChild(m.firstChild); }
         return f;
@@ -4030,7 +4036,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             '<div class="mk-kuvat-osa">Matkan varrelta</div><div class="mk-kuvat">'+rivi(id,'tilanne','+ Lisää')+'</div>' +
             '<div class="mk-kuvat-vihje">Kuvia, PDF-tiedostoja, CSV-taulukoita ja tekstitiedostoja (.txt). Ne tallentuvat vain tälle laitteelle'+(PILVI?' eivätkä siirry pilveen':'')+' ja kulkevat sparrauskehotteen mukana tekoälylle, kun jaat ne.</div>' +
             (onKuvia ? '<button class="btn-ai" type="button" id="mkJaa_kortti" style="margin-top:12px;" onclick="mkJaa(\'kortti\')">'+(TYOPOYTA?yksiTeksti(id):'Jaa liitteet ja sparrauskehote')+'</button>' +
-                       (TYOPOYTA ? '<div class="mk-jaa-vihje" id="mkJaaV_kortti" style="display:block;">'+VIHJE_TYOPOYTA+'</div>' + muuRivi('kortti', true) : '') : '');
+                       (TYOPOYTA ? '<div class="mk-jaa-vihje" id="mkJaaV_kortti" style="display:block;">'+vihjeTyopoyta()+'</div>' + muuRivi('kortti', true) : '') : '');
     }
     function piirra(){
         var s = el('mkKuvat_setup'); if(s) s.innerHTML = rivi('uusi','lahto','+ Kuva tai tiedosto');
@@ -4161,7 +4167,7 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(v.teksti); ok = true; } }catch(e){}
             if(!ok){ try{ var ta=document.createElement('textarea'); ta.value=v.teksti; ta.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} }
             asetaVihje(kohde, viimeinen ? 'Kehote on kopioitu. Liitä se tekoälyyn (Ctrl+V tai Cmd+V).' :
-                'Kehote on kopioitu. Liitä se tekoälyyn (Ctrl+V tai Cmd+V), esimerkiksi osoitteessa claude.ai. Paina sitten nappia uudelleen, niin saat kuvat.');
+                'Kehote on kopioitu. Liitä se tekoälyyn (Ctrl+V tai Cmd+V). Paina sitten nappia uudelleen, niin saat kuvat.');
         }else if(a.laji === 'kuvat'){
             var n = a.kuvat.length;
             try{
@@ -4204,11 +4210,13 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     function kohteenLista(kohde){ return jaettavat((kohde==='setup' || kohde==='ng') ? 'uusi' : gid()); }
     function yksiTeksti(id){
         var n = jaettavat(id).filter(onKuva).length;
-        return n === 0 ? 'Avaa Claude kehote valmiina' : n === 1 ? 'Kopioi kuva ja avaa Claude' : 'Kopioi kuvat ja avaa Claude';
+        if(aiVaiheittain()) return n === 0 ? 'Kopioi kehote' : 'Kopioi kehote ja kuvat';
+        var nm = aiNimi();
+        return n === 0 ? 'Avaa ' + nm + ' kehote valmiina' : n === 1 ? 'Kopioi kuva ja avaa ' + nm : 'Kopioi kuvat ja avaa ' + nm;
     }
     function muuRivi(kohde, nakyva){
         var a = function(laji, t){ return '<button type="button" class="mk-muu-l" onclick="mkMuuKopio(\''+kohde+'\',\''+laji+'\')">'+t+'</button>'; };
-        return '<div class="mk-muu" id="mkMuu_'+kohde+'"'+(nakyva?' style="display:block"':'')+'><span>Muu tekoäly:</span> ' + a('teksti','Kopioi kehote') + ' · ' + a('kuvat','Kopioi kuvat') + ' · ' + a('tallenna','Tallenna liitteet') + '</div>';
+        return '<div class="mk-muu" id="mkMuu_'+kohde+'"'+(nakyva?' style="display:block"':'')+'><span>Muu tekoäly:</span> ' + a('teksti','Kopioi kehote') + ' · ' + a('kuvat','Kopioi kuvat') + ' · ' + a('tallenna','Tallenna liitteet') + ' · <button type="button" class="mk-muu-l" onclick="mkTekoaly.kysy()">Vaihda tekoäly</button></div>';
     }
     function kopioiVanhallaKeinolla(url){
         try{
@@ -4252,9 +4260,16 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
     function kopioiYhdella(kohde, perus, l){
         var kuvat = l.filter(onKuva), pdf = l.filter(function(k){ return k.tyyppi==='application/pdf'; });
         var teksti = perus + koosteTeksti(l), q = encodeURIComponent(teksti);
-        if(q.length > URL_RAJA){ kopioiVaiheittain(kohde, perus, l); return; }
+        var ai = aiValinta() || 'claude', nm = aiNimi();
+        if(ai === 'gemini' || ai === 'muu'){
+            var vv = VAIHEET[kohde], eka = !vv || vv.valmis || Date.now()-vv.aika > 10*60*1000;
+            kopioiVaiheittain(kohde, perus, l);
+            if(eka && ai === 'gemini') setTimeout(function(){ window.mkTekoaly.avaaUrl('https://gemini.google.com/app'); }, 400);
+            return;
+        }
+        if(q.length > (ai === 'chatgpt' ? 8000 : URL_RAJA)){ kopioiVaiheittain(kohde, perus, l); return; }
         var lisa = pdf.length ? ' Raahaa myös ladattu PDF samaan viestiin.' : '';
-        var osoite = CLAUDE + '?q=' + q, avattu = false;
+        var osoite = (ai === 'chatgpt' ? 'https://chatgpt.com/' : CLAUDE) + '?q=' + q, avattu = false;
         /* Claude avataan vasta, kun kuva on varmasti leikepöydällä. Jos välilehti aukeaa heti,
            Muutoskone menettää kohdistuksen ja selain voi hylätä kuvan hiljaa: Claudeen tulee vain teksti. */
         function avaa(){
@@ -4270,16 +4285,16 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
             var sana = kuvat.length === 1 ? 'Kuva on' : 'Kuvat ovat';
             asetaVihje(kohde, 'Kopioidaan kuvaa…');
             kuvaLeikepoydalle(kuvat, function(){
-                asetaVihje(kohde, sana + ' leikepöydällä ja Claude aukesi kehote valmiina. Paina siellä ' + LIITA + ', niin kuvat tulevat samaan viestiin, ja sitten Enter.' + lisa);
+                asetaVihje(kohde, sana + ' leikepöydällä ja ' + nm + ' aukesi kehote valmiina. Paina siellä ' + LIITA + ', niin kuvat tulevat samaan viestiin, ja sitten Enter.' + lisa);
                 avaa();
             }, function(){
                 lataaKooste(kuvat);
-                asetaVihje(kohde, 'Selain ei antanut kopioida kuvaa, joten koostekuva ladattiin. Claude aukesi kehote valmiina: raahaa ladattu kuva sen viestikenttään ja paina Enter.' + lisa);
+                asetaVihje(kohde, 'Selain ei antanut kopioida kuvaa, joten koostekuva ladattiin. ' + nm + ' aukesi kehote valmiina: raahaa ladattu kuva sen viestikenttään ja paina Enter.' + lisa);
                 avaa();
             });
             setTimeout(avaa, 2500);
         }else{
-            asetaVihje(kohde, 'Claude aukesi kehote valmiina. Paina siellä Enter.' + lisa);
+            asetaVihje(kohde, nm + ' aukesi kehote valmiina. Paina siellä Enter.' + lisa);
             avaa();
         }
         pdf.forEach(function(k){ lataaTiedosto(k); });
@@ -4301,7 +4316,13 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
         }
     };
 
+    window.mkPaivitaAiTekstit = function(){
+        if(!TYOPOYTA) return;
+        ['setup','ng','sparraus','kortti'].forEach(function(k){ var v = el('mkJaaV_'+k); var w = VAIHEET[k]; if(v && !(w && !w.valmis)) v.textContent = vihjeTyopoyta(); });
+        try{ piirra(); }catch(e){}
+    };
     window.mkJaa = function(kohde){
+        if(TYOPOYTA && window.mkTekoaly && !window.mkTekoaly.valinta()){ window.mkTekoaly.kysy(function(){ window.mkJaa(kohde); }); return; }
         var uusi = (kohde==='setup' || kohde==='ng');
         var l = jaettavat(uusi ? 'uusi' : gid());
         var fn = kohde==='setup' ? window.copySetupAiPrompt : kohde==='ng' ? window.copyNewGoalPrompt : window.copyMentorPrompt;
@@ -5707,6 +5728,87 @@ function importData(ev){const r=new FileReader();r.onload=e=>{try{const p=JSON.p
 })();
 </script>
 
+<!-- ═══ TEKOÄLYN VALINTA (v58) ═══
+     Käyttäjä valitsee kerran, mitä tekoälyä käyttää (Claude, ChatGPT, Gemini tai muu). Valinta muistetaan (mk_tekoaly).
+     Claude ja ChatGPT aukeavat kehote valmiina (?q=). Geminillä ei ole virallista tapaa esitäyttää kehotetta,
+     joten se avataan tyhjänä ja kehote liitetään leikepöydältä. Muu = kehote vain kopioidaan. -->
+<style>
+#mkAiValinta{position:fixed;inset:0;z-index:9700;background:rgba(7,7,13,0.82);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:22px;}
+#mkAiValinta.on{display:flex;}
+:root[data-theme="light"] #mkAiValinta{background:rgba(244,244,249,0.86);}
+#mkAiValinta .mkai{background:var(--bg);border:1px solid var(--border-2);border-radius:20px;padding:24px 22px 18px;width:100%;max-width:380px;font-family:Inter,-apple-system,sans-serif;color:var(--text-1);}
+#mkAiValinta h2{font-size:22px;font-weight:300;margin:0 0 8px;letter-spacing:-0.3px;}
+#mkAiValinta p{font-size:13px;line-height:1.55;color:var(--text-2);margin:0 0 18px;font-weight:300;}
+#mkAiValinta .mkai-v{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:14px 16px;margin-bottom:9px;cursor:pointer;font-family:inherit;color:var(--text-1);}
+#mkAiValinta .mkai-v.val{border-color:var(--cyan);background:var(--cyan-dim);}
+#mkAiValinta .mkai-v b{font-weight:400;font-size:15px;}
+#mkAiValinta .mkai-v span{font-size:11px;color:var(--text-3);}
+#mkAiValinta .mkai-peru{display:block;margin:10px auto 0;background:none;border:0;color:var(--text-3);font-size:12px;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px;}
+</style>
+<script>
+(function(){
+    'use strict';
+    var AIT = {
+        claude:  {nimi:'Claude',  osoite:'https://claude.ai/new', q:true,  raja:14000, kuvaus:'Kehote valmiina'},
+        chatgpt: {nimi:'ChatGPT', osoite:'https://chatgpt.com/',  q:true,  raja:8000,  kuvaus:'Kehote valmiina'},
+        gemini:  {nimi:'Gemini',  osoite:'https://gemini.google.com/app', q:false, kuvaus:'Liität kehotteen itse'},
+        muu:     {nimi:'Muu tekoäly', osoite:null, q:false, kuvaus:'Kehote kopioidaan'}
+    };
+    var MAC = /Macintosh|Mac OS/i.test(navigator.userAgent || '');
+    var LIITA = MAC ? '⌘ + V' : 'Ctrl + V';
+    function valinta(){ try{ var v = localStorage.getItem('mk_tekoaly'); return AIT[v] ? v : null; }catch(e){ return null; } }
+    function nimi(v){ v = v === undefined ? valinta() : v; return v && v !== 'muu' ? AIT[v].nimi : 'tekoäly'; }
+    function kopioi(t){
+        try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).catch(function(){ vanha(t); }); return; } }catch(e){}
+        vanha(t);
+        function vanha(x){ try{ var ta = document.createElement('textarea'); ta.value = x; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} }
+    }
+    function osoite(v, teksti){
+        var a = AIT[v]; if(!a || !a.osoite) return {url:null, valmiina:false};
+        if(a.q && teksti){ var q = encodeURIComponent(teksti); if(q.length <= a.raja) return {url:a.osoite + '?q=' + q, valmiina:true}; }
+        return {url:a.osoite, valmiina:false};
+    }
+    function avaaUrl(url){ if(!url) return; try{ var w = window.open(url, '_blank'); if(w) w.opener = null; }catch(e){} }
+    /* Kopioi kehotteen ja avaa valitun tekoälyn. Palauttaa tiedon viestiä varten. */
+    function avaa(teksti){
+        var v = valinta() || 'muu', o = osoite(v, teksti);
+        kopioi(teksti); avaaUrl(o.url);
+        return {v:v, valmiina:o.valmiina, avattu:!!o.url};
+    }
+    function viesti(r){
+        var n = AIT[r.v] ? AIT[r.v].nimi : 'Tekoäly';
+        if(r.valmiina) return n + ' aukesi, ja kehote on valmiina.';
+        if(r.avattu) return n + ' aukesi. Liitä kehote sen kenttään (' + LIITA + ' tai pitkä painallus).';
+        return 'Liitä kehote haluamaasi tekoälyyn (' + LIITA + ' tai pitkä painallus).';
+    }
+    var kerros = null, jatko = null;
+    function kysy(kun){
+        jatko = kun || null;
+        if(!kerros){ kerros = document.createElement('div'); kerros.id = 'mkAiValinta'; document.body.appendChild(kerros); }
+        var nyt = valinta();
+        kerros.innerHTML = '<div class="mkai" role="dialog" aria-label="Valitse tekoäly"><h2>Mitä tekoälyä käytät?</h2>' +
+            '<p>Muutoskone kopioi kehotteen ja avaa valitsemasi tekoälyn. Voit vaihtaa valintaa myöhemmin.</p>' +
+            ['claude','chatgpt','gemini','muu'].map(function(k){
+                return '<button type="button" class="mkai-v'+(nyt===k?' val':'')+'" onclick="mkTekoaly._valitse(\''+k+'\')"><b>'+AIT[k].nimi+'</b><span>'+AIT[k].kuvaus+'</span></button>';
+            }).join('') + '<button type="button" class="mkai-peru" onclick="mkTekoaly._peru()">Peruuta</button></div>';
+        kerros.classList.add('on');
+    }
+    window.mkTekoaly = {
+        valinta: valinta, nimi: nimi, avaa: avaa, viesti: viesti, kysy: kysy, osoite: osoite, avaaUrl: avaaUrl, LIITA: LIITA,
+        /* Kysyy valinnan ensin, jos sitä ei vielä ole. Valintanapin painallus on käyttäjän ele, joten välilehti saa aueta. */
+        varmista: function(kun){ if(valinta()) kun(); else kysy(kun); },
+        _valitse: function(k){
+            try{ localStorage.setItem('mk_tekoaly', k); }catch(e){}
+            kerros.classList.remove('on');
+            var f = jatko; jatko = null;
+            try{ if(window.mkPaivitaAiTekstit) window.mkPaivitaAiTekstit(); }catch(e){}
+            if(f) f(k);
+        },
+        _peru: function(){ jatko = null; kerros.classList.remove('on'); }
+    };
+})();
+</script>
+
 <!-- ═══ LEMPEÄ ALOITUS (v57) ═══
      Uusi aloitus: yksi kysymys kerrallaan (tavoite, tavoitepäivä, pienin teko), ensimmäinen kuittaus,
      ensimmäinen kukka, retkeilijän värit ja valinta suunnitella loput nyt tai päivä kerrallaan.
@@ -6004,17 +6106,26 @@ body.mka-auki #firstToast{display:none!important;}
         try{ t = fn() || ''; }catch(e){ t = ''; } finally{ window.mkVainTeksti = false; }
         return t;
     }
-    var CLAUDE = 'https://claude.ai/new';
     function leikepoydalle(t){
         try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).catch(function(){ vanha(t); }); return; } }catch(e){}
         vanha(t);
         function vanha(x){ try{ var ta = document.createElement('textarea'); ta.value = x; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} }
     }
-    function avaaClaude(teksti){
-        leikepoydalle(teksti);
-        var q = encodeURIComponent(teksti), osoite = q.length < 14000 ? CLAUDE + '?q=' + q : CLAUDE;
-        try{ var w = window.open(osoite, '_blank'); if(w) w.opener = null; }catch(e){}
+    var viimeKehote = '', viimeTulos = null;
+    function avaaAI(teksti, kun){
+        viimeKehote = teksti;
+        window.mkTekoaly.varmista(function(){ viimeTulos = window.mkTekoaly.avaa(teksti); if(kun) kun(viimeTulos); });
     }
+    function aiViesti(){ return viimeTulos ? window.mkTekoaly.viesti(viimeTulos) : ''; }
+    var VAIHDA = ' <button type="button" class="ma-linkki" style="padding:0;font-size:inherit" onclick="mkaVaihdaAI()">Vaihda tekoäly</button>';
+    window.mkaVaihdaAI = function(){
+        window.mkTekoaly.kysy(function(){
+            if(!viimeKehote) return;
+            viimeTulos = window.mkTekoaly.avaa(viimeKehote);
+            var a = el('mkaAiViesti'); if(a) a.innerHTML = esc(aiViesti()) + ' Mukana on kaikki, mitä olet jo kirjoittanut.' + VAIHDA;
+            document.querySelectorAll('.ma-viesti[data-ai]').forEach(function(m){ m.innerHTML = esc(aiViesti()) + ' Kun saat vastauksen, kopioi se ja liitä tähän.' + VAIHDA; });
+        });
+    };
     function lueLeikepoyta(ta, kun){
         var t = el(ta); if(!t) return;
         if(navigator.clipboard && navigator.clipboard.readText){
@@ -6171,7 +6282,7 @@ body.mka-auki #firstToast{display:none!important;}
         var h = '<div class="ma-sisa">' + yla('Muutoskone', n, 4);
         if(n === 1){
             h += '<div class="ma-tila"><div class="ma-vaihe">Tavoite · 1 / 4</div><h1>Mitä haluat saavuttaa?<button type="button" class="ma-ohje" onclick="mkaOhje(\'tavoite\')" aria-label="Ohje">?</button></h1>' +
-                '<div class="ma-ali">Yksi tavoite = yksi peli. Älä huoli, jos mielessä on useampi tavoite: voit pelata Muutoskoneella jopa viittä peliä yhtä aikaa. Muille tavoitteillesi ehdit luoda pelit tuota pikaa.</div>' +
+                '<div class="ma-ali">Yksi tavoite = yksi peli. Älä huoli, jos mielessä on useampi tavoite: voit pelata Muutoskoneella jopa viittä tavoitepeliä yhtä aikaa. Muille tavoitteillesi ehdit luoda pelit tuota pikaa.</div>' +
                 '<input type="text" class="ma-kentta" id="mkaGoal" maxlength="120" placeholder="Esim. Säästöpuskurissa on 3 000 €" value="'+esc(D.goal||'')+'" oninput="mkaAseta(\'goal\',this.value)" onkeydown="if(event.key===\'Enter\')mkaSeuraava()">' +
                 '<div><button type="button" class="ma-linkki" onclick="mkaEnTieda()">En tiedä, mitä haluan</button></div>' +
                 '<div class="ma-vinkki" id="mkaEnTiedaBox" style="display:none">Kysy itseltäsi: mitä tekisit, jos et voisi epäonnistua eikä kukaan katsoisi? Mikä toisten elämässä tekee sinut hieman kateelliseksi? Ne tunteet osoittavat usein suoraan kohti sitä, mitä oikeasti haluat.' +
@@ -6218,7 +6329,7 @@ body.mka-auki #firstToast{display:none!important;}
     window.mkaEiPaivaa = function(){ D.deadline = ''; tallennaD(); piirraAlku(3); };
     window.mkaKokoAuki = function(){ var b = el('mkaKokoBox'); if(b) b.style.display = b.style.display === 'none' ? '' : 'none'; };
     window.mkaEnTieda = function(){ var b = el('mkaEnTiedaBox'); if(b) b.style.display = b.style.display === 'none' ? '' : 'none'; };
-    window.mkaPohdi = function(){ sparrattu = true; avaaClaude(pohdiKehote()); avaaPaneeli('alku', true); };
+    window.mkaPohdi = function(){ avaaAI(pohdiKehote(), function(){ sparrattu = true; avaaPaneeli('alku', true); }); };
     window.mkaEdellinen = function(){ if(NYT && NYT.paikka === 'alku' && NYT.n > 1) piirraAlku(NYT.n - 1); };
     window.mkaSeuraava = function(){
         if(!NYT || NYT.paikka !== 'alku') return;
@@ -6376,9 +6487,10 @@ body.mka-auki #firstToast{display:none!important;}
     /* ── Ideat ── */
     var ideaPx = null;
     window.mkaIdeat = function(taso, px){
-        avaaClaude(ideaKehote(taso));
-        var l = el(px+'Liitto'); if(l){ l.style.display = ''; }
-        var m = el(px+'IdeaMsg'); if(m){ m.className = 'ma-viesti'; m.textContent = 'Kehote on kopioitu, ja Claude aukesi. Jos käytät muuta tekoälyä, liitä kehote sinne. Kun saat vastauksen, kopioi se ja liitä tähän.'; }
+        avaaAI(ideaKehote(taso), function(){
+            var l = el(px+'Liitto'); if(l){ l.style.display = ''; }
+            var m = el(px+'IdeaMsg'); if(m){ m.className = 'ma-viesti'; m.setAttribute('data-ai','1'); m.innerHTML = 'Kehote on kopioitu. ' + esc(aiViesti()) + ' Kun saat vastauksen, kopioi se ja liitä tähän.' + VAIHDA; }
+        });
     };
     window.mkaLiitaIdeat = function(px){ lueLeikepoyta(px+'IdeaTa', function(virhe){ if(virhe){ var m = el(px+'IdeaMsg'); if(m){ m.className='ma-viesti'; m.textContent = virhe; } return; } mkaLueIdeat(px); }); };
     window.mkaLueIdeat = function(px){
@@ -6403,17 +6515,15 @@ body.mka-auki #firstToast{display:none!important;}
     /* ════ Sparrauspaneeli ════ */
     var paluuKohde = null;
     window.mkaSparraa = function(kohde){
-        sparrattu = true;
         var k = NYT && NYT.k, n = NYT && NYT.n;
         var rutiini = (kohde === 'alku' && n === 3) || (k && /^r\d/.test(k));
-        avaaClaude(rutiini ? strategiaKehote() : tarkennusKehote());
-        avaaPaneeli(kohde, true);
+        avaaAI(rutiini ? strategiaKehote() : tarkennusKehote(), function(){ sparrattu = true; avaaPaneeli(kohde, true); });
     };
     window.mkaLiitaVastaus = function(kohde){ avaaPaneeli(kohde, false); };
     function avaaPaneeli(kohde, kopioitu){
         paluuKohde = {kohde:kohde, NYT:NYT, T:T};
         var h = yla('Sparraa tekoälyn kanssa') + '<div class="ma-tila">' +
-            (kopioitu ? '<div class="ma-askel"><div class="nro ok">✓</div><div><b>Kehote on kopioitu</b><span>Claude aukesi, ja kehote on valmiina. Mukana on kaikki, mitä olet jo kirjoittanut. Jos käytät muuta tekoälyä, liitä kehote sinne.</span></div></div>' : '') +
+            (kopioitu ? '<div class="ma-askel"><div class="nro ok">✓</div><div><b>Kehote on kopioitu</b><span id="mkaAiViesti">' + esc(aiViesti()) + ' Mukana on kaikki, mitä olet jo kirjoittanut.' + VAIHDA + '</span></div></div>' : '') +
             '<div class="ma-askel"><div class="nro">'+(kopioitu?'2':'1')+'</div><div><b>Liitä vastaus tähän</b><span>Kun tekoäly on antanut lopullisen suosituksen, kopioi koko vastaus ja liitä se tähän.</span></div></div>' +
             '<div class="ma-liitto"><textarea id="mkaSpTa" placeholder="Liitä tähän…" oninput="mkaLueSparraus()" style="min-height:120px"></textarea></div>' +
             '<button type="button" class="ma-nappi" style="padding:13px;letter-spacing:3px;margin-top:10px;" onclick="mkaLiitaSparraus()">Liitä leikepöydältä</button><div class="ma-viesti" id="mkaSpMsg"></div></div>' +
@@ -6537,5 +6647,78 @@ body.mka-auki #firstToast{display:none!important;}
     piirraAlku(D.vaihe && D.vaihe <= 3 ? D.vaihe : 1);
 })();
 </script>
+<!-- ═══ OMA PÄIVÄTAVOITE MATKA-NÄKYMÄÄN (v59) ═══
+     Tänään-näkymän kiekko näyttää aina tavoitepäivän vaatiman tahdin (mkPaivaTahti), kun tavoitepäivä on asetettu.
+     Itse asetettu päivätavoite (g().dailyGoal) näkyy omana korttinaan Matka-näkymässä purkkikortin alla. -->
+<script>
+(function(){
+    'use strict';
+    function el(i){ return document.getElementById(i); }
+    function go(){ try{ return (typeof g === 'function') ? g() : null; }catch(e){ return null; } }
+    function pv(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    var R = 17, KEHA = 2*Math.PI*R;
+    var kortti = null;
+    function rakenna(){
+        var vM = el('mkV-matka'); if(!vM) return null;
+        kortti = document.createElement('div');
+        kortti.id = 'mkOmaDg'; kortti.className = 'daily-goal-bar'; kortti.style.cssText = 'margin-bottom:9px;flex:none;';
+        kortti.innerHTML = '<div class="dgr"><div class="dgr-ringwrap" id="mkOdgWrap"><svg class="dgr-ring" viewBox="0 0 42 42" aria-hidden="true">' +
+            '<circle class="dgr-bg" cx="21" cy="21" r="'+R+'"></circle><circle class="dgr-fg" id="mkOdgArc" cx="21" cy="21" r="'+R+'" stroke-dasharray="'+KEHA.toFixed(1)+'" stroke-dashoffset="'+KEHA.toFixed(1)+'"></circle></svg>' +
+            '<div class="dgr-pct" id="mkOdgPct"></div><div class="dgr-tick"><svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div></div>' +
+            '<div class="dgr-mid"><div class="dgr-top"><div class="dg-label" onclick="openStatGuide(\'omapaiva\')" style="cursor:pointer;">Oma päivätavoite <button class="stat-help-btn">?</button></div>' +
+            '<div class="dg-vals"><strong id="mkOdgNyt">0</strong> / <span id="mkOdgTav">aseta</span> XP <span onclick="editDailyGoal()" style="color:var(--text-3);cursor:pointer;margin-left:5px;font-size:10px;">✎</span></div></div>' +
+            '<div class="dgr-week" id="mkOdgViikko"></div></div></div>';
+        var jar = el('mkJarCard');
+        if(jar && jar.parentNode === vM) vM.insertBefore(kortti, jar.nextSibling); else vM.insertBefore(kortti, vM.firstChild);
+        return kortti;
+    }
+    function piirra(){
+        var o = go(); if(!o) return;
+        if(!kortti && !rakenna()) return;
+        var nyt = new Date(); nyt.setHours(0,0,0,0);
+        var tanaan = pv(nyt), xp = (o.weekLog && o.weekLog[tanaan]) || 0, t = o.dailyGoal || 0;
+        el('mkOdgNyt').innerText = xp;
+        el('mkOdgTav').innerText = t > 0 ? t : 'aseta';
+        var osuus = t > 0 ? Math.min(1, xp/t) : 0;
+        el('mkOdgArc').setAttribute('stroke-dashoffset', (KEHA*(1-osuus)).toFixed(1));
+        el('mkOdgPct').innerText = t > 0 ? Math.round(osuus*100)+'%' : '';
+        el('mkOdgWrap').classList.toggle('done', t > 0 && xp >= t);
+        var ma = new Date(nyt); ma.setDate(nyt.getDate() - ((nyt.getDay()+6)%7));
+        var h = '';
+        for(var i=0;i<7;i++){
+            var d = new Date(ma); d.setDate(ma.getDate()+i);
+            var s = pv(d), x = (o.weekLog && o.weekLog[s]) || 0, lk = 'dgr-day', sisa = '';
+            if(s === tanaan){ lk += ' tanaan'; if(t > 0 && x >= t) lk += ' full'; sisa = '<div class="dgr-now" style="width:'+Math.round(osuus*100)+'%"></div>'; }
+            else if(t > 0 && x >= t) lk += ' done';
+            else if(d < nyt) lk += ' miss';
+            h += '<div class="'+lk+'" title="'+s+'">'+sisa+'</div>';
+        }
+        el('mkOdgViikko').innerHTML = h;
+    }
+    if(typeof window.initDailyGoal === 'function'){
+        var alk = window.initDailyGoal;
+        window.initDailyGoal = function(){ var r = alk.apply(this, arguments); try{ piirra(); }catch(e){} return r; };
+    }
+    /* Tänään-kiekon kynä: tavoitepäivätilassa avaa tavoitteen asetukset (tavoitepäivä), muuten oman päivätavoitteen */
+    window.mkDgMuokkaa = function(){
+        if(window.mkPaivaTahti && window.mkPaivaTahti() > 0){ try{ openEditGoalOverlay(); }catch(e){} return; }
+        try{ editDailyGoal(); }catch(e){}
+    };
+    try{
+        if(typeof STAT_DATA !== 'undefined'){
+            STAT_DATA.omapaiva = { title:'Oma päivätavoite', fn:function(){
+                var o = go(), t = o ? (o.dailyGoal||0) : 0, tahti = window.mkPaivaTahti ? window.mkPaivaTahti() : 0;
+                var runko = t > 0
+                    ? 'Tämä on itse asettamasi päivätavoite. Kiekko täyttyy sitä mukaa kuin kerrytät XP:tä, ja rivi sen vieressä näyttää tämän viikon päivät, joina tavoite täyttyi.'
+                    : 'Voit asettaa itsellesi oman päivätavoitteen kynästä. Se on oma lisätavoitteesi. Tänään-näkymän kiekko näyttää edelleen tavoitepäivän vaatiman tahdin.';
+                if(t > 0 && tahti > 0 && t < tahti) runko += ' Huomaa: tavoitepäiväsi vaatii tänään ' + tahti + ' XP, eli oma tavoitteesi on sitä matalampi.';
+                return { val:(el('mkOdgNyt')||{}).innerText + ' / ' + (el('mkOdgTav')||{}).innerText + ' XP', body:runko };
+            }};
+        }
+    }catch(e){}
+    try{ piirra(); }catch(e){}
+})();
+</script>
 </body>
+
 </html>
